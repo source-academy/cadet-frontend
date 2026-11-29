@@ -12,7 +12,7 @@ import { type Notification, NotificationTypes } from '../notificationBadge/Notif
  * value is returned for invalid tokens. Fetching a particular
  * role can be simluated using an optional paramter.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param mockRole a role to mock retrieval for.
  */
 export const mockFetchRole = (accessToken: string, role: Role = Role.Staff): Role | null => {
@@ -397,7 +397,7 @@ export const mockCourseConfigurations: CourseConfiguration[] = [
  * Mock for fetching a students.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  */
 export const mockFetchStudents = (accessToken: string): User[] | null => {
   // const permittedRoles: Role[] = [Role.Admin, Role.Staff, Role.Student];
@@ -414,7 +414,7 @@ export const mockFetchStudents = (accessToken: string): User[] | null => {
  * Mock for fetching a trainer/admin's student information. A null value
  * is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  */
 export const mockFetchStudentInfo = (accessToken: string): StudentInfo[] | null => {
   // mocks backend role fetching

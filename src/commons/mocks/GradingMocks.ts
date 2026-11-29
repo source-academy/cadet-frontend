@@ -91,7 +91,7 @@ export const mockGradingOverviews: GradingOverview[] = [
  * Mock for fetching a trainer/admin's student grading information.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param group a boolean if true, only fetches submissions from the grader's group
  * @param pageParams contains pagination details on offset and page index.
  * @param backendParams contains filters to set conditions in SQL query.
@@ -454,7 +454,7 @@ export const mockGradingQuery: GradingQuery = {
  * Mock for fetching a trainer/admin's student grading information.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  */
 export const mockFetchGrading = (
   accessToken: string,

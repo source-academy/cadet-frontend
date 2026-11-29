@@ -38,7 +38,7 @@ export const mockTeamFormationOverviews: TeamFormationOverview[] = [
  * Mock for fetching a trainer/admin's student grading information.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param group a boolean if true, only fetches submissions from the grader's group
  */
 export const mockFetchTeamFormationOverview = (
@@ -64,7 +64,7 @@ export const mockFetchTeamFormationOverview = (
  * Mock for creating a team.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param assessmentId the id of an existing assessment
  * @param studentIds the ids of existing students
  */
@@ -117,7 +117,7 @@ type CsvData = string[][];
  * Mock for creating a team.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param assessmentId the id of an existing assessment
  * @param studentIds the ids of existing students
  */
@@ -210,7 +210,7 @@ const readFileAsArrayBuffer = async (file: File): Promise<ArrayBuffer> => {
  * Mock for creating a team.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param teamId the id of an existing team
  * @param assessmentId the id of an existing assessment
  * @param studentIds the ids of existing students
@@ -262,7 +262,7 @@ export const mockUpdateTeam = (
  * Mock function for deleting a team.
  * A null value is returned for invalid token or role.
  *
- * @param accessToken a valid access token for the cadet backend.
+ * @param accessToken a valid access token for the backend.
  * @param teamId a valid id of an existing team
  */
 export const mockDeleteTeam = (
