@@ -43,7 +43,7 @@ type SideContentProviderProps = {
  *
  * If not, the component, will automatically handle dispatching events to the Redux store
  */
-export default function SideContentProvider({
+function SideContentProvider({
   tabs,
   defaultTab,
   children,
@@ -92,3 +92,5 @@ export default function SideContentProvider({
     height,
   });
 }
+
+export default SideContentProvider;

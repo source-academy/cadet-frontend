@@ -22,7 +22,7 @@ import 'ace-builds/src-noconflict/keybinding-vim';
 import { Card } from '@blueprintjs/core';
 import * as AceBuilds from 'ace-builds';
 import { Ace, require as acequire, createEditSession } from 'ace-builds';
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IAceEditorProps, IEditorProps } from 'react-ace';
 import AceEditor from 'react-ace';
 import type { IAceEditor } from 'react-ace/lib/types';
@@ -315,7 +315,7 @@ const makeCompleter = (handlePromptAutocomplete: DispatchProps['handlePromptAuto
   },
 });
 
-const EditorBase = memo((props: EditorProps & LocalStateProps) => {
+function EditorBase(props: EditorProps & LocalStateProps) {
   const reactAceRef: React.RefObject<AceEditor | null> = useRef(null);
   const filePathRef = useRef<string | undefined>(undefined);
 
@@ -679,7 +679,7 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
       </div>
     </Card>
   );
-});
+}
 EditorBase.displayName = 'EditorBase';
 
 function createEditorSession(value: string) {

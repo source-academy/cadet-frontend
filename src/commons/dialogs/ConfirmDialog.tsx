@@ -25,9 +25,7 @@ export interface ConfirmDialogProps<T> {
   props?: Omit<DialogProps, 'isOpen'>;
 }
 
-export function ConfirmDialog<T>(
-  props: ConfirmDialogProps<T>,
-): React.ReactElement<ConfirmDialogProps<T>> {
+export function ConfirmDialog<T>(props: ConfirmDialogProps<T>) {
   const buttons = props.choices.map((choice, i) => (
     <Button
       key={i}

@@ -1,7 +1,6 @@
 import { Classes } from '@blueprintjs/core';
 import classNames from 'classnames';
 import DOMPurify from 'dompurify';
-import { memo } from 'react';
 import { Converter } from 'showdown';
 
 type Props = {
@@ -35,4 +34,4 @@ function Markdown(props: Props) {
   );
 }
 
-export default memo(Markdown);
+export default Markdown;

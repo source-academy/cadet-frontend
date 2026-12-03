@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { Constants } from 'src/features/game/commons/CommonConstants';
 import { toS3Path } from 'src/features/game/utils/GameUtils';
 import type { AssetProps } from 'src/features/gameSimulator/GameSimulatorTypes';
@@ -24,4 +23,4 @@ function AssetViewerPreview({ assetPath }: AssetProps) {
   );
 }
 
-export default memo(AssetViewerPreview);
+export default AssetViewerPreview;

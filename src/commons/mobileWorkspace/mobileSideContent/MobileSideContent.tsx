@@ -1,6 +1,6 @@
 import { Classes, Icon, Tab, Tabs, Tooltip } from '@blueprintjs/core';
 import classNames from 'classnames';
-import { cloneElement, memo } from 'react';
+import { cloneElement } from 'react';
 import type { SideContentProps } from 'src/commons/sideContent/SideContent';
 import { generateIconId } from 'src/commons/sideContent/SideContentHelper';
 import SideContentProvider from 'src/commons/sideContent/SideContentProvider';
@@ -12,7 +12,6 @@ import {
   type SideContentTab,
   type SideContentTabId,
 } from '../../sideContent/SideContentTypes';
-import { propsAreEqual } from '../../utils/MemoizeHelper';
 import MobileControlBar from './MobileControlBar';
 
 export type MobileSideContentProps = Omit<SideContentProps, 'onChange'> & {
@@ -118,4 +117,4 @@ function MobileSideContent({
   );
 }
 
-export default memo(MobileSideContent, propsAreEqual);
+export default MobileSideContent;

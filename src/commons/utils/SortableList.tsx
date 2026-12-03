@@ -15,13 +15,12 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { memo } from 'react';
 
 type SortableItemProps = {
   id: string;
 };
 
-const SortableItem = memo(({ id }: SortableItemProps) => {
+function SortableItem({ id }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
 
   const style = {
@@ -34,15 +33,14 @@ const SortableItem = memo(({ id }: SortableItemProps) => {
       <Button>{id}</Button>
     </div>
   );
-});
-SortableItem.displayName = 'SortableItem';
+}
 
 type SortableListProps = {
   items: string[];
   onSortEnd: (event: DragEndEvent) => void;
 };
 
-export const SortableList = memo(({ items, onSortEnd }: SortableListProps) => {
+export function SortableList({ items, onSortEnd }: SortableListProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -59,5 +57,4 @@ export const SortableList = memo(({ items, onSortEnd }: SortableListProps) => {
       </SortableContext>
     </DndContext>
   );
-});
-SortableList.displayName = 'SortableList';
+}

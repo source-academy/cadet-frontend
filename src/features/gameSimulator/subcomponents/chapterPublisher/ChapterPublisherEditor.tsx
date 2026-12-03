@@ -1,5 +1,5 @@
 import { Button, Classes, Intent, Switch } from '@blueprintjs/core';
-import { memo, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { DatePicker } from 'src/commons/DateTimePickers';
 import { getStandardDateTime } from 'src/commons/utils/DateHelper';
 import { useInput } from 'src/commons/utils/Hooks';
@@ -186,4 +186,4 @@ function ChapterPublisherEditor({ chapterDetail, chapterFilenames }: ChapterSimP
   );
 }
 
-export default memo(ChapterPublisherEditor);
+export default ChapterPublisherEditor;

@@ -8,7 +8,7 @@ import {
   Tooltip,
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { createRef, PureComponent } from 'react';
+import { useRef, useState } from 'react';
 import CopyToClipboard from 'src/commons/utils/CopyToClipboard';
 
 import ControlButton from '../ControlButton';
@@ -23,119 +23,104 @@ type Props = {
   isSicp?: boolean;
 };
 
-type State = {
-  keyword: string;
-  isLoading: boolean;
-};
+function ControlBarShareButton({
+  handleGenerateLz,
+  handleShortenURL,
+  handleUpdateShortURL,
+  queryString,
+  shortURL,
+  isSicp,
+}: Props) {
+  const shareInputElem = useRef<HTMLInputElement>(null);
+  const [keyword, setKeyword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [previousShortURL, setPreviousShortURL] = useState(shortURL);
 
-class ControlBarShareButton extends PureComponent<Props, State> {
-  private shareInputElem: React.RefObject<HTMLInputElement | null>;
-
-  constructor(props: Props) {
-    super(props);
-    this.selectShareInputText = this.selectShareInputText.bind(this);
-    this.handleChange = this.handleChange.bind(this);
-    this.toggleButton = this.toggleButton.bind(this);
-    this.shareInputElem = createRef();
-    this.state = { keyword: '', isLoading: false };
+  if (previousShortURL !== shortURL) {
+    setPreviousShortURL(shortURL);
+    setKeyword('');
+    setIsLoading(false);
   }
 
-  public render() {
-    const shareButtonPopoverContent =
-      this.props.queryString === undefined ? (
-        <Text>
-          Share your programs! Type something into the editor (left), then click on this button
-          again.
-        </Text>
-      ) : this.props.isSicp ? (
-        <div>
-          <input defaultValue={this.props.queryString!} readOnly ref={this.shareInputElem} />
-          <Tooltip content="Copy link to clipboard">
-            <CopyToClipboard text={this.props.queryString!}>
-              <ControlButton icon={IconNames.DUPLICATE} onClick={this.selectShareInputText} />
-            </CopyToClipboard>
-          </Tooltip>
-        </div>
-      ) : (
-        <>
-          {!this.props.shortURL || this.props.shortURL === 'ERROR' ? (
-            !this.state.isLoading || this.props.shortURL === 'ERROR' ? (
-              <div>
-                {Constants.urlShortenerBase}&nbsp;
-                <input
-                  placeholder={'custom string (optional)'}
-                  onChange={this.handleChange}
-                  style={{ width: 175 }}
-                />
-                <ControlButton
-                  label="Get Link"
-                  icon={IconNames.SHARE}
-                  onClick={() => {
-                    this.props.handleShortenURL(this.state.keyword);
-                    this.setState({ isLoading: true });
-                  }}
-                />
-              </div>
-            ) : (
-              <div>
-                <NonIdealState
-                  description="Generating Shareable Link..."
-                  icon={<Spinner size={SpinnerSize.SMALL} />}
-                />
-              </div>
-            )
-          ) : (
-            <div key={this.props.shortURL}>
-              <input defaultValue={this.props.shortURL} readOnly ref={this.shareInputElem} />
-              <Tooltip content="Copy link to clipboard">
-                <CopyToClipboard text={this.props.shortURL}>
-                  <ControlButton icon={IconNames.DUPLICATE} onClick={this.selectShareInputText} />
-                </CopyToClipboard>
-              </Tooltip>
-            </div>
-          )}
-        </>
-      );
+  function toggleButton() {
+    handleGenerateLz?.();
+    handleUpdateShortURL('');
+    setKeyword('');
+    setIsLoading(false);
+  }
 
-    return (
-      <Popover
-        popoverClassName="Popover-share"
-        inheritDarkTheme={false}
-        content={shareButtonPopoverContent}
-      >
-        <Tooltip content="Get shareable link" placement={Position.TOP}>
-          <ControlButton label="Share" icon={IconNames.SHARE} onClick={() => this.toggleButton()} />
+  function selectShareInputText() {
+    shareInputElem.current?.focus();
+    shareInputElem.current?.select();
+  }
+
+  const shareButtonPopoverContent =
+    queryString === undefined ? (
+      <Text>
+        Share your programs! Type something into the editor (left), then click on this button again.
+      </Text>
+    ) : isSicp ? (
+      <div>
+        <input defaultValue={queryString} readOnly ref={shareInputElem} />
+        <Tooltip content="Copy link to clipboard">
+          <CopyToClipboard text={queryString}>
+            <ControlButton icon={IconNames.DUPLICATE} onClick={selectShareInputText} />
+          </CopyToClipboard>
         </Tooltip>
-      </Popover>
+      </div>
+    ) : (
+      <>
+        {!shortURL || shortURL === 'ERROR' ? (
+          !isLoading || shortURL === 'ERROR' ? (
+            <div>
+              {Constants.urlShortenerBase}&nbsp;
+              <input
+                placeholder="custom string (optional)"
+                value={keyword}
+                onChange={event => setKeyword(event.currentTarget.value)}
+                style={{ width: 175 }}
+              />
+              <ControlButton
+                label="Get Link"
+                icon={IconNames.SHARE}
+                onClick={() => {
+                  handleShortenURL(keyword);
+                  setIsLoading(true);
+                }}
+              />
+            </div>
+          ) : (
+            <div>
+              <NonIdealState
+                description="Generating Shareable Link..."
+                icon={<Spinner size={SpinnerSize.SMALL} />}
+              />
+            </div>
+          )
+        ) : (
+          <div key={shortURL}>
+            <input defaultValue={shortURL} readOnly ref={shareInputElem} />
+            <Tooltip content="Copy link to clipboard">
+              <CopyToClipboard text={shortURL}>
+                <ControlButton icon={IconNames.DUPLICATE} onClick={selectShareInputText} />
+              </CopyToClipboard>
+            </Tooltip>
+          </div>
+        )}
+      </>
     );
-  }
 
-  public componentDidUpdate(prevProps: Props) {
-    if (this.props.shortURL !== prevProps.shortURL) {
-      this.setState({ keyword: '', isLoading: false });
-    }
-  }
-
-  private toggleButton() {
-    if (this.props.handleGenerateLz) {
-      this.props.handleGenerateLz();
-    }
-
-    // reset state
-    this.props.handleUpdateShortURL('');
-    this.setState({ keyword: '', isLoading: false });
-  }
-
-  private handleChange(event: React.FormEvent<HTMLInputElement>) {
-    this.setState({ keyword: event.currentTarget.value });
-  }
-
-  private selectShareInputText() {
-    if (this.shareInputElem.current !== null) {
-      this.shareInputElem.current.focus();
-      this.shareInputElem.current.select();
-    }
-  }
+  return (
+    <Popover
+      popoverClassName="Popover-share"
+      inheritDarkTheme={false}
+      content={shareButtonPopoverContent}
+    >
+      <Tooltip content="Get shareable link" placement={Position.TOP}>
+        <ControlButton label="Share" icon={IconNames.SHARE} onClick={toggleButton} />
+      </Tooltip>
+    </Popover>
+  );
 }
 
 export default ControlBarShareButton;
