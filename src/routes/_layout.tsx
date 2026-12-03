@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useLocalStorageState } from 'src/commons/hooks/useLocalStorageState';
 import { useOrientationChangeHandler } from 'src/commons/hooks/useOrientationChangeHandler';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 import Messages, {
   type MessageType,
   MessageTypeNames,
@@ -13,7 +14,6 @@ import SessionActions from '../commons/application/actions/SessionActions';
 import VscodeActions from '../commons/application/actions/VscodeActions';
 import NavigationBar from '../commons/navigationBar/NavigationBar';
 import Constants from '../commons/utils/Constants';
-import { useSession } from '../commons/utils/Hooks';
 import WorkspaceActions from '../commons/workspace/WorkspaceActions';
 import {
   defaultWorkspaceSettings,

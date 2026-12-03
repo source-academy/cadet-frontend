@@ -11,8 +11,9 @@ import { IconNames } from '@blueprintjs/icons';
 import { type ColDef, type GridApi, type GridReadyEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useMemo, useRef, useState } from 'react';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import { themeSource } from 'src/commons/ui/agGrid/theme';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
 
 import SessionActions from '../../../commons/application/actions/SessionActions';
 import type { AssessmentOverview } from '../../../commons/assessment/AssessmentTypes';

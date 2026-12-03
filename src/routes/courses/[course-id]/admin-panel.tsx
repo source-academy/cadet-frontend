@@ -1,6 +1,7 @@
 import { Button, Divider, H1, Intent, Tab, Tabs } from '@blueprintjs/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import AcademyActions from 'src/features/academy/AcademyActions';
 
 import SessionActions from '../../../commons/application/actions/SessionActions';

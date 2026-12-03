@@ -1,7 +1,7 @@
 import { Button } from '@blueprintjs/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Tokens } from 'src/commons/application/types/SessionTypes';
-import { useTokens } from 'src/commons/utils/Hooks';
+import { useTokens } from 'src/commons/hooks/useTokens';
 import { v4 as uuid } from 'uuid';
 
 import classes from './ChatBox.module.css';

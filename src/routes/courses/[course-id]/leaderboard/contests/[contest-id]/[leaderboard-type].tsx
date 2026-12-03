@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import ContestLeaderboard from '../../../../../../pages/leaderboard/subcomponents/ContestLeaderboard';
 import { Component as NotFound } from '../../../../../not-found';

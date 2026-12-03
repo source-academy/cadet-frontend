@@ -3,7 +3,7 @@ import 'katex/dist/katex.min.css';
 import { Button } from '@blueprintjs/core';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router';
-import { useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { getNext, getPrev } from 'src/features/sicp/TableOfContentsHelper';
 import { SICPJS_ROUTE, textbookLanguageAt } from 'src/features/textbook/textbooks';
 import { queries } from 'src/queryKeys';

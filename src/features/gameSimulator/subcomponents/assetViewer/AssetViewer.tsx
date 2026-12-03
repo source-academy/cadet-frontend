@@ -2,7 +2,7 @@ import type { TreeNodeInfo } from '@blueprintjs/core';
 import { Icon, Tab, Tabs, Tooltip, Tree } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
 import { useMemo, useState } from 'react';
-import { useRequest } from 'src/commons/utils/Hooks';
+import { useRequest } from 'src/commons/hooks/useRequest';
 import {
   deleteS3File,
   fetchAssetPaths,

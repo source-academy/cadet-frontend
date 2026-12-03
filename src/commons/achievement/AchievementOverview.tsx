@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import type { AchievementUser } from 'src/features/achievement/AchievementTypes';
 
 import SessionActions from '../application/actions/SessionActions';
-import { useAppDispatch, useAppSelector } from '../utils/Hooks';
 import AchievementLevel from './overview/AchievementLevel';
 
 type Props = {

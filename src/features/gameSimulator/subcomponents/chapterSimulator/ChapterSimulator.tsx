@@ -1,5 +1,5 @@
 import { Button } from '@blueprintjs/core';
-import { useRequest } from 'src/commons/utils/Hooks';
+import { useRequest } from 'src/commons/hooks/useRequest';
 import SourceAcademyGame from 'src/features/game/SourceAcademyGame';
 import { gameSimulatorMenuConstants } from 'src/features/gameSimulator/GameSimulatorConstants';
 import GameSimulatorMenu from 'src/features/gameSimulator/GameSimulatorMenu';

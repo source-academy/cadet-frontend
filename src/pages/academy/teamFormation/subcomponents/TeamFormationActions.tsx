@@ -4,8 +4,9 @@ import { useCallback } from 'react';
 import { Link } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import GradingFlex from 'src/commons/grading/GradingFlex';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import { showSimpleConfirmDialog } from 'src/commons/utils/DialogHelper';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
 
 type Props = {
   teamId: number;

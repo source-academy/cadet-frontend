@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 
 import { CodeSnippetContext } from './useCodeSnippetContext';

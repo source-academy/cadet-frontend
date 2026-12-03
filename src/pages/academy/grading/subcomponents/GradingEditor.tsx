@@ -15,7 +15,8 @@ import { useMemo, useState } from 'react';
 import type { ReactMdeProps } from 'react-mde';
 import ReactMde from 'react-mde';
 import type { AutogradingResult, LLMPrompt } from 'src/commons/assessment/AssessmentTypes';
-import { useAppDispatch, useTokens } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useTokens } from 'src/commons/hooks/useTokens';
 
 import SessionActions from '../../../../commons/application/actions/SessionActions';
 import { postGenerateComments, saveFinalComment } from '../../../../commons/sagas/RequestsSaga';

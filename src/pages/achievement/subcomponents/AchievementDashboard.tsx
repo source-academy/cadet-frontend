@@ -1,7 +1,10 @@
 import { IconNames } from '@blueprintjs/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Role } from 'src/commons/application/ApplicationTypes';
-import { useAppDispatch, useAppSelector, useResponsive, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import AchievementFilter from '../../../commons/achievement/AchievementFilter';
 import AchievementManualEditor from '../../../commons/achievement/AchievementManualEditor';

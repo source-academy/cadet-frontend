@@ -1,8 +1,8 @@
 import { H2, UL } from '@blueprintjs/core';
+import { useSession } from 'src/commons/hooks/useSession';
 import ItalicLink from 'src/commons/ui/ItalicLink';
 import { PageCard, PageWrapper } from 'src/commons/ui/page';
 import Constants, { Links } from 'src/commons/utils/Constants';
-import { useSession } from 'src/commons/utils/Hooks';
 
 function WelcomePage() {
   const { name } = useSession();

@@ -5,6 +5,7 @@ import type { Enable, NumberSize, ResizeCallback } from 're-resizable';
 import { Resizable } from 're-resizable';
 import type { Direction } from 're-resizable/lib/resizer';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import ControlBar, { type ControlBarProps } from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
@@ -14,7 +15,6 @@ import Repl, { type ReplProps } from '../repl/Repl';
 import SideContent, { type SideContentProps } from '../sideContent/SideContent';
 import { Prompt } from '../ui/ReactRouterPrompt';
 import SideBar, { type SideBarTab } from '../ui/sideBar/SideBar';
-import { useAppSelector } from '../utils/Hooks';
 
 export type WorkspaceProps = {
   handleSideContentHeightChange: (height: number) => void;

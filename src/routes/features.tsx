@@ -16,8 +16,9 @@ import { useRef, useState } from 'react';
 import { FeatureFlagsActions } from 'src/commons/featureFlags';
 import { FeatureFlag } from 'src/commons/featureFlags/FeatureFlag';
 import { publicFlags } from 'src/commons/featureFlags/publicFlags';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { PageCard, PageWrapper } from 'src/commons/ui/page';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 
 type FlagCardProps<T> = React.PropsWithChildren<{
   flag: FeatureFlag<T>;

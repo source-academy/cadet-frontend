@@ -9,11 +9,12 @@ import { useNavigate } from 'react-router';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
 import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import ColumnHeader from 'src/commons/ui/agGrid/ColumnHeader';
 import HiddenColumnsBar from 'src/commons/ui/agGrid/HiddenColumnsBar';
 import { themeSource } from 'src/commons/ui/agGrid/theme';
 import { useColumnVisibility } from 'src/commons/ui/agGrid/useColumnVisibility';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type {
   ColumnFieldsKeys,

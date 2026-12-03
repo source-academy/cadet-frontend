@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { editDevice, registerDevice } from '../../commons/sagas/RequestsSaga';
 import RemoteExecutionDeviceDialog from './RemoteExecutionDeviceDialog';
 
-vi.mock('src/commons/utils/Hooks', () => ({ useAppDispatch: () => vi.fn() }));
+vi.mock('src/commons/hooks/useAppDispatch', () => ({ useAppDispatch: () => vi.fn() }));
 vi.mock('../../commons/sagas/RequestsSaga', () => ({
   editDevice: vi.fn(),
   registerDevice: vi.fn(),

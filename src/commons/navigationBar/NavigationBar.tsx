@@ -16,6 +16,9 @@ import { type IconName, IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useMemo, useState } from 'react';
 import { type Location, NavLink, useLocation, useMatch } from 'react-router';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import SicpNavigationBar from '../../features/textbook/navigationBar/SicpNavigationBar';
 import SicPyNavigationBar from '../../features/textbook/navigationBar/SicPyNavigationBar';
@@ -24,7 +27,6 @@ import Dropdown from '../dropdown/Dropdown';
 import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
 import { filterNotificationsByType } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
-import { useAppSelector, useResponsive, useSession } from '../utils/Hooks';
 import classes from './NavigationBar.module.css';
 import AcademyNavigationBar from './subcomponents/AcademyNavigationBar';
 import {

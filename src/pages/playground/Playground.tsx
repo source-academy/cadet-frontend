@@ -16,10 +16,12 @@ import {
   setSessionDetails,
   setSharedbConnected,
 } from 'src/commons/collabEditing/CollabEditingActions';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 import { changeSideContentHeight } from 'src/commons/sideContent/SideContentActions';
 import { useSideContent } from 'src/commons/sideContent/SideContentHelper';
 import sideContentManager, { useTabOwnerPath } from 'src/commons/sideContent/SideContentManager';
-import { useAppDispatch, useAppSelector, useResponsive } from 'src/commons/utils/Hooks';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type { WorkspaceLocation } from 'src/commons/workspace/WorkspaceTypes';
 import { isToolEvaluator } from 'src/features/conductor/toolEvaluators';

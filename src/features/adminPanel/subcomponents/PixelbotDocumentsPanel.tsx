@@ -16,7 +16,7 @@ import {
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import type { Tokens } from '../../../commons/application/types/SessionTypes';
 import {

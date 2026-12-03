@@ -1,8 +1,9 @@
 import type { ColDef } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { startCase } from 'lodash-es';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { themeSource } from 'src/commons/ui/agGrid/theme';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 
 import ContentDisplay from '../../../commons/ui/ContentDisplay';
 import { fetchGroupGradingSummary } from '../../../features/dashboard/DashboardActions';

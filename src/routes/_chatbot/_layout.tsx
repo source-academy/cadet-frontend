@@ -1,6 +1,6 @@
 import { Outlet, useMatches } from 'react-router';
+import { useSession } from 'src/commons/hooks/useSession';
 import Constants from 'src/commons/utils/Constants';
-import { useSession } from 'src/commons/utils/Hooks';
 import { convertParamToInt } from 'src/commons/utils/ParamParseHelper';
 import RagChatbot from 'src/pages/academy/ragChatbot/RagChatbot';
 

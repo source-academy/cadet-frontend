@@ -2,8 +2,8 @@ import { Button, ButtonGroup, Card, Divider, Elevation, H1, H3 } from '@blueprin
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import Constants from 'src/commons/utils/Constants';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
 
 import sourceAcademyLogo from '../assets/SA.jpg';
 import classes from './nus-login.module.css';

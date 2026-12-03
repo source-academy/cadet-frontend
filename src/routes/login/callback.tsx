@@ -3,7 +3,8 @@ import classNames from 'classnames';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import classes from 'src/styles/Login.module.scss';
 
 import { parseQuery } from '../../commons/utils/QueryHelper';

@@ -1,7 +1,7 @@
 import { IconNames } from '@blueprintjs/icons';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import ControlButton from '../ui/ControlButton';
-import { useResponsive } from '../utils/Hooks';
 import ControlBarRunButton from './ControlBarRunButton';
 
 type Props = {

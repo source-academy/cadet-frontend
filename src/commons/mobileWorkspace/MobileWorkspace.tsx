@@ -4,6 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { Ace } from 'ace-builds';
 import { useCallback, useEffect, useState } from 'react';
 import type { DraggableEvent } from 'react-draggable';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import { tabBehaviour } from '../../features/directory/toolTabs';
 import ControlBar from '../controlBar/ControlBar';
@@ -17,7 +18,6 @@ import {
 } from '../sideContent/SideContentTypes';
 import { Prompt } from '../ui/ReactRouterPrompt';
 import type { SideBarTab } from '../ui/sideBar/SideBar';
-import { useAppSelector } from '../utils/Hooks';
 import DraggableRepl from './DraggableRepl';
 import MobileKeyboard from './MobileKeyboard';
 import { mobileReplBehaviour } from './mobileReplBehaviour';

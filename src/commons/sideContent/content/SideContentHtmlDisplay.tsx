@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import { alertSideContent } from '../SideContentActions';
 import { type SideContentLocation, SideContentType } from '../SideContentTypes';

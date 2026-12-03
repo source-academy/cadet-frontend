@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import type { Assessment } from '../assessment/AssessmentTypes';
-import { useAppSelector } from '../utils/Hooks';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 import { assessmentTypeLink } from '../utils/ParamParseHelper';
 

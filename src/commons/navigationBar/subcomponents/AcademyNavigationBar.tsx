@@ -1,7 +1,7 @@
 import { Alignment, Navbar, NavbarGroup } from '@blueprintjs/core';
 import { useMemo } from 'react';
 import type { AssessmentType } from 'src/commons/assessment/AssessmentTypes';
-import { useSession } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import { DesktopNavLink, type NavbarEntryInfo } from '../NavigationBar';
 import {

@@ -1,6 +1,6 @@
 import { Button, Icon, Tooltip } from '@blueprintjs/core';
 import type { CustomHeaderProps } from 'ag-grid-react';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type { ColumnFieldsKeys, SortStateProperties } from 'src/features/grading/GradingTypes';
 import { SortStates } from 'src/features/grading/GradingTypes';

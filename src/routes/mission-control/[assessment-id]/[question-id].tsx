@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import { useState } from 'react';
 import { Navigate, useParams } from 'react-router';
-import { useSession } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 import { numberRegExp } from 'src/features/academy/AcademyTypes';
 import academyClasses from 'src/pages/academy/Academy.module.scss';
 

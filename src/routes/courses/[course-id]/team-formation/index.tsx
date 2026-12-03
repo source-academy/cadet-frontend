@@ -1,5 +1,5 @@
 import { NonIdealState, Spinner, SpinnerSize } from '@blueprintjs/core';
-import { useSession } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import ContentDisplay from '../../../../commons/ui/ContentDisplay';
 import TeamFormationDashboard from '../../../../pages/academy/teamFormation/subcomponents/TeamFormationDashboard';

@@ -2,11 +2,11 @@ import { Button, Menu, MenuItem } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { type ItemListRenderer, type ItemRenderer, Select } from '@blueprintjs/select';
 import type { IEvaluatorDefinition } from '@sourceacademy/language-directory/dist/types';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import { isToolEvaluator } from '../../features/conductor/toolEvaluators';
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
-import { useAppSelector } from '../utils/Hooks';
 
 type Props = {
   disabled?: boolean;

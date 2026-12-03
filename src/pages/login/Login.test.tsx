@@ -4,7 +4,7 @@ import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import type { OverallState } from 'src/commons/application/ApplicationTypes';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
 import { mockInitialStore } from '../../commons/mocks/StoreMocks';
@@ -12,7 +12,7 @@ import { Component as LoginCallback } from '../../routes/login/callback';
 import { Component as LoginPage } from '../../routes/login/index';
 import Login from './Login';
 
-vi.mock('src/commons/utils/Hooks', async importActual => ({
+vi.mock('src/commons/hooks/useAppDispatch', async importActual => ({
   ...(await importActual()),
   useAppDispatch: vi.fn(),
 }));

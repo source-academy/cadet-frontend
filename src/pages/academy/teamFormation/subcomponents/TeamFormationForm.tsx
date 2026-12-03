@@ -6,6 +6,8 @@ import Select from 'react-select';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import type { User } from 'src/commons/application/types/SessionTypes';
 import type { AssessmentOverview } from 'src/commons/assessment/AssessmentTypes';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import {
   FormContainer,
   FormField,
@@ -15,7 +17,6 @@ import {
   RemoveButton,
   StudentFormField,
 } from 'src/commons/ui/form';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
 import type { TeamFormationOverview } from 'src/features/teamFormation/TeamFormationTypes';
 
 export type OptionType = {

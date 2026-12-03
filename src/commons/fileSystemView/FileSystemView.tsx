@@ -2,9 +2,9 @@ import { Icon } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import path from 'path';
 import { useState } from 'react';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import { showSimpleErrorDialog } from '../utils/DialogHelper';
-import { useAppSelector } from '../utils/Hooks';
 import type { WorkspaceLocation } from '../workspace/WorkspaceTypes';
 import classes from './FileSystemView.module.css';
 import FileSystemViewContextMenu from './FileSystemViewContextMenu';

@@ -1,12 +1,12 @@
 import { Button } from '@blueprintjs/core';
 import { type IconName, IconNames } from '@blueprintjs/icons';
 import { NavLink } from 'react-router';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import SessionActions from '../application/actions/SessionActions';
 import { filterNotificationsByAssessment } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
-import { useAppSelector } from '../utils/Hooks';
 import { assessmentTypeLink } from '../utils/ParamParseHelper';
 import { type AssessmentOverview, AssessmentStatuses } from './AssessmentTypes';
 

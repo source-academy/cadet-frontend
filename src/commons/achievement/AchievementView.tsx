@@ -1,6 +1,8 @@
 import { Icon } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { useContext, useEffect } from 'react';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import {
   AchievementContext,
@@ -13,7 +15,6 @@ import {
 } from '../../features/achievement/AchievementTypes';
 import SessionActions from '../application/actions/SessionActions';
 import type { Assessment } from '../assessment/AssessmentTypes';
-import { useAppDispatch, useAppSelector } from '../utils/Hooks';
 import AchievementCommentCard from './AchievementCommentCard';
 import { prettifyDate } from './utils/DateHelper';
 import AchievementViewCompletion from './view/AchievementViewCompletion';

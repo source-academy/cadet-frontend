@@ -13,7 +13,7 @@ import {
 import classNames from 'classnames';
 import { useState } from 'react';
 import { QrReader } from 'react-qr-reader';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import { editDevice, registerDevice } from '../../commons/sagas/RequestsSaga';
 import { actions } from '../../commons/utils/ActionsHelper';

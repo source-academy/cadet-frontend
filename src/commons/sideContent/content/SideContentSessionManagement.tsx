@@ -7,8 +7,9 @@ import {
   changeDefaultEditable,
   getPlaygroundSessionUrl,
 } from 'src/commons/collabEditing/CollabEditingHelper';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import CopyToClipboard from 'src/commons/utils/CopyToClipboard';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 import { showSuccessMessage } from 'src/commons/utils/notifications/NotificationsHelper';
 import classes from 'src/styles/SideContentSessionManagement.module.scss';
 

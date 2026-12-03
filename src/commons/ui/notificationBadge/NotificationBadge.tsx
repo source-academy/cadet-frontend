@@ -1,8 +1,8 @@
 import { Intent, Popover, PopoverInteractionKind, Position, Tag } from '@blueprintjs/core';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import SessionActions from '../../application/actions/SessionActions';
-import { useSession } from '../../utils/Hooks';
 import { filterNotificationsById } from './NotificationBadgeHelper';
 import type { Notification, NotificationType } from './NotificationBadgeTypes';
 import { NotificationTypes } from './NotificationBadgeTypes';

@@ -5,8 +5,9 @@ import { useNavigate } from 'react-router';
 import Select from 'react-select';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import type { AssessmentOverview } from 'src/commons/assessment/AssessmentTypes';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { FormContainer, FormField, FormFieldRow } from 'src/commons/ui/form';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 
 function TeamFormationImport() {
   const navigate = useNavigate();

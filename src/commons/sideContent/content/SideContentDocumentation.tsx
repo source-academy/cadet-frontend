@@ -2,9 +2,9 @@ import { Button, ButtonGroup, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useState } from 'react';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import { useLanguageDocumentation } from '../../../features/directory/useLanguageDocumentation';
-import { useResponsive } from '../../utils/Hooks';
 import { useSideContent } from '../SideContentHelper';
 import { type SideContentLocation, SideContentType } from '../SideContentTypes';
 

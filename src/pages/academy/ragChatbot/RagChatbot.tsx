@@ -3,7 +3,8 @@ import pixelLogo from 'src/assets/pixel.jpg';
 import type { Tokens } from 'src/commons/application/types/SessionTypes';
 import ChatBox from 'src/commons/chatbot/ChatBox';
 import FloatingChatbot from 'src/commons/chatbot/FloatingChatbot';
-import { useAppSelector, useSession } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useSession } from 'src/commons/hooks/useSession';
 import { initRagChat, sendRagMessage } from 'src/features/ragChat/api';
 
 import RagMessageRenderer from './RagMessageRenderer';

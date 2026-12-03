@@ -176,6 +176,7 @@ There are a few additional environment variables that are used when building and
 - `src/routes/`: route configuration, lazy route modules, and shared route layouts. Use kebab-case for route filenames and folders, retaining layout/group markers such as `_layout` and `_chatbot`. URL paths and parameter names are mapped explicitly in the router configuration.
 - `src/pages/`: existing screen implementations and their supporting components.
 - `src/commons/ui/`: reusable UI elements such as controls, forms, dialogs, sidebars, and notification badges, with their local hooks, styles, tests, and snapshots.
+- `src/commons/hooks/`: focused hook modules. Import hooks from their individual files so generic hooks stay separate from session, Redux, and viewport dependencies.
 - Other `src/commons/` folders: application-specific modules such as grading, editors, and workspaces, plus application state, domain types, sagas, shared hooks, and infrastructure utilities.
 - `src/features/`: feature-specific models, services, and components.
 

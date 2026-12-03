@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DraggableData, DraggableEvent } from 'react-draggable';
 import Draggable from 'react-draggable';
-import { useSession } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import { CHATBOT_BUTTON_DRAG_HANDLE_CLASS_NAME } from './constants';
 import FloatingChatbotButton from './FloatingChatbotButton';
