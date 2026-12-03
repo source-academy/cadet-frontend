@@ -1,58 +1,51 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { createStore } from 'src/commons/application/store';
 import { getFullAcademyRouterConfig, playgroundOnlyRouterConfig } from 'src/routes/router-config';
 import { beforeEach, describe, expect, test } from 'vitest';
 
-// JSDOM does not implement window.matchMedia, so we have to mock it.
-window.matchMedia =
-  window.matchMedia ||
-  function () {
-    return {
-      matches: false,
-      addListener: function () {},
-      removeListener: function () {},
-    };
-  };
+async function expectUnknownRoute(
+  routerConfig: RouteObject[],
+  store: ReturnType<typeof createStore>,
+) {
+  const router = createMemoryRouter(routerConfig, { initialEntries: ['/unknown'] });
+  let view: ReturnType<typeof render> | undefined;
+  try {
+    // Route modules load asynchronously. Finish initialization before rendering the route under test.
+    await waitFor(() => expect(router.state.initialized).toBe(true));
+    await act(async () => {
+      view = render(
+        <Provider store={store}>
+          <RouterProvider router={router} />
+        </Provider>,
+      );
+    });
+    expect(await screen.findByTestId('NotFound-Component')).toBeInTheDocument();
+    expect(router.state.navigation.state).toBe('idle');
+  } finally {
+    // Own the router's lifetime and flush React cleanup before Vitest closes the worker RPC.
+    await act(async () => {
+      view?.unmount();
+      router.dispose();
+    });
+  }
+}
 
 describe('ApplicationWrapper', () => {
-  let store = createStore();
+  let store: ReturnType<typeof createStore>;
   beforeEach(() => {
     store = createStore();
   });
 
   test('ApplicationWrapper renders NotFound on unknown routes (Full Academy)', async () => {
-    const routerConfig = getFullAcademyRouterConfig({
-      name: 'Bob',
-      isLoggedIn: true,
-      courseId: 1,
-    });
-
-    const app = (
-      <Provider store={store}>
-        <RouterProvider
-          router={createMemoryRouter(routerConfig, { initialEntries: ['/unknown'] })}
-        />
-      </Provider>
+    await expectUnknownRoute(
+      getFullAcademyRouterConfig({ name: 'Bob', isLoggedIn: true, courseId: 1 }),
+      store,
     );
-    render(app);
-    const element = await screen.findByTestId('NotFound-Component', {}, { timeout: 5000 });
-    expect(element).toBeTruthy();
   });
 
   test('ApplicationWrapper renders NotFound on unknown routes (Playground Only)', async () => {
-    const routerConfig = playgroundOnlyRouterConfig;
-
-    const app = (
-      <Provider store={store}>
-        <RouterProvider
-          router={createMemoryRouter(routerConfig, { initialEntries: ['/unknown'] })}
-        />
-      </Provider>
-    );
-    render(app);
-    const element = await screen.findByTestId('NotFound-Component', {}, { timeout: 5000 });
-    expect(element).toBeTruthy();
+    await expectUnknownRoute(playgroundOnlyRouterConfig, store);
   });
 });

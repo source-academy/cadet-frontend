@@ -4,11 +4,7 @@ import { AchievementContext } from 'src/features/achievement/AchievementConstant
 import EditableGoal from './goalEditor/EditableGoal';
 import GoalAdder from './goalEditor/GoalAdder';
 
-type Props = {
-  requestPublish: () => void;
-};
-
-function GoalEditor({ requestPublish }: Props) {
+function GoalEditor() {
   const inferencer = useContext(AchievementContext);
   const [addedUuids, setAddedUuids] = useState<string[]>([]);
   const [removedUuids, setRemovedUuids] = useState<string[]>([]);
@@ -45,7 +41,6 @@ function GoalEditor({ requestPublish }: Props) {
       uuid={goalUuid}
       isNewGoal={isNewGoal}
       releaseUuid={releaseUuid}
-      requestPublish={requestPublish}
       removeCard={removeCard}
     />
   );

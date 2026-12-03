@@ -1,13 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import ThrowingChild from './__fixtures__/ThrowingChild';
 import SicpErrorBoundary from './SicpErrorBoundary';
 
 const error = new Error('Failed to render textbook content');
-
-function ThrowingChild(): never {
-  throw error;
-}
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -25,7 +22,7 @@ test('catches a child render error, shows the existing fallback and logs it', ()
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   const { rerender } = render(
     <SicpErrorBoundary>
-      <ThrowingChild />
+      <ThrowingChild error={error} />
     </SicpErrorBoundary>,
   );
 

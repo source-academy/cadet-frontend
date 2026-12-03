@@ -6,39 +6,13 @@ import AchievementInferencer from '../utils/AchievementInferencer';
 import AchievementEditor from './AchievementEditor';
 import GoalEditor from './GoalEditor';
 
-type MockAdderProps = { setNewUuid: (uuid: string) => void };
-type MockCardProps = { uuid: string; removeCard: (uuid: string) => void };
-
-vi.mock('./achievementEditor/AchievementAdder', () => ({
-  default: function MockAdder({ setNewUuid }: MockAdderProps) {
-    return <button onClick={() => setNewUuid('new')}>Add new</button>;
-  },
-}));
-vi.mock('./goalEditor/GoalAdder', () => ({
-  default: function MockAdder({ setNewUuid }: MockAdderProps) {
-    return <button onClick={() => setNewUuid('new')}>Add new</button>;
-  },
-}));
-vi.mock('./achievementEditor/EditableCard', () => ({
-  default: function MockCard({ uuid, removeCard }: MockCardProps) {
-    return (
-      <li>
-        {uuid}
-        <button onClick={() => removeCard(uuid)}>Remove {uuid}</button>
-      </li>
-    );
-  },
-}));
-vi.mock('./goalEditor/EditableGoal', () => ({
-  default: function MockGoal({ uuid, removeCard }: MockCardProps) {
-    return (
-      <li>
-        {uuid}
-        <button onClick={() => removeCard(uuid)}>Remove {uuid}</button>
-      </li>
-    );
-  },
-}));
+vi.mock(
+  './achievementEditor/AchievementAdder',
+  () => import('./__fixtures__/MockAchievementAdder'),
+);
+vi.mock('./goalEditor/GoalAdder', () => import('./__fixtures__/MockGoalAdder'));
+vi.mock('./achievementEditor/EditableCard', () => import('./__fixtures__/MockAchievementCard'));
+vi.mock('./goalEditor/EditableGoal', () => import('./__fixtures__/MockGoalCard'));
 
 describe.each([
   {
@@ -53,7 +27,7 @@ describe.each([
     const list = vi.spyOn(inferencer, method).mockReturnValue([]);
     const view = () => (
       <AchievementContext.Provider value={inferencer}>
-        <Editor requestPublish={vi.fn()} />
+        <Editor />
       </AchievementContext.Provider>
     );
     const { rerender } = render(view());
@@ -80,10 +54,10 @@ describe.each([
     render(
       <>
         <AchievementContext.Provider value={first}>
-          <Editor requestPublish={vi.fn()} />
+          <Editor />
         </AchievementContext.Provider>
         <AchievementContext.Provider value={second}>
-          <Editor requestPublish={vi.fn()} />
+          <Editor />
         </AchievementContext.Provider>
       </>,
     );

@@ -12,7 +12,7 @@ import { useState } from 'react';
 import GradingFlex from '../../grading/GradingFlex';
 import TimePicker from './TimePicker';
 
-type DatePickerProps = {
+type Props = {
   value?: Date;
   onChange: (date: Date | null) => void;
   showActionsBar?: boolean;
@@ -35,13 +35,15 @@ function DatePicker({
   timePickerProps,
   minDate,
   maxDate,
-}: DatePickerProps) {
-  const [selectedDatetime, setSelectedDatetime] = useState<Date | undefined>(value);
-  const [previousValue, setPreviousValue] = useState(value?.getTime());
+}: Props) {
+  const timestamp = value?.getTime();
+  const validValue = timestamp !== undefined && Number.isFinite(timestamp) ? value : undefined;
+  const [selectedDatetime, setSelectedDatetime] = useState<Date | undefined>(validValue);
+  const [previousValue, setPreviousValue] = useState(timestamp);
 
-  if (previousValue !== value?.getTime()) {
-    setPreviousValue(value?.getTime());
-    setSelectedDatetime(value);
+  if (!Object.is(previousValue, timestamp)) {
+    setPreviousValue(timestamp);
+    setSelectedDatetime(validValue);
   }
 
   const handleSelectDate = (date: Date | undefined) => {
@@ -153,7 +155,7 @@ function DatePicker({
           <Divider />
           <GradingFlex justifyContent="center">
             <TimePicker
-              value={value}
+              value={validValue}
               onChange={handleTimeChange}
               showArrowButtons={timePickerProps?.showArrowButtons}
             />

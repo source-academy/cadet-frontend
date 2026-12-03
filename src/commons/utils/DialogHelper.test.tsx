@@ -1,16 +1,10 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 
+import TestDialog from './__fixtures__/TestDialog';
 import { closeDialog, promisifyDialog, showDialog, showSimpleConfirmDialog } from './DialogHelper';
 
-type Props = {
-  message: string;
-  onConfirm: () => void;
-};
-
-function TestDialog({ message, onConfirm }: Props) {
-  return <button onClick={onConfirm}>{message}</button>;
-}
+type Props = React.ComponentProps<typeof TestDialog>;
 
 afterEach(async () => {
   await act(async () => closeDialog());

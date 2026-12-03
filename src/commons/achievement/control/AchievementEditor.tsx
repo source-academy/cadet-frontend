@@ -4,11 +4,7 @@ import { AchievementContext } from 'src/features/achievement/AchievementConstant
 import AchievementAdder from './achievementEditor/AchievementAdder';
 import EditableCard from './achievementEditor/EditableCard';
 
-type Props = {
-  requestPublish: () => void;
-};
-
-function AchievementEditor({ requestPublish }: Props) {
+function AchievementEditor() {
   const inferencer = useContext(AchievementContext);
   const [addedUuids, setAddedUuids] = useState<string[]>([]);
   const [removedUuids, setRemovedUuids] = useState<string[]>([]);
@@ -46,7 +42,6 @@ function AchievementEditor({ requestPublish }: Props) {
       isNewAchievement={isNewAchievement}
       releaseUuid={releaseUuid}
       removeCard={removeCard}
-      requestPublish={requestPublish}
     />
   );
 

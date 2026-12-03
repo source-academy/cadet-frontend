@@ -33,12 +33,22 @@ function AchievementDashboard() {
     assessmentConfigurations: assessmentConfigs,
   } = useSession();
 
-  const { assessmentOverviews: achievementAssessmentOverviews, users } = useAppSelector(
-    state => state.achievement,
+  const achievementAssessmentOverviews = useAppSelector(
+    state => state.achievement.assessmentOverviews,
   );
-  const inferencer = useAppSelector(
-    state => new AchievementInferencer(state.achievement.achievements, state.achievement.goals),
-  );
+  const users = useAppSelector(state => state.achievement.users);
+  const achievements = useAppSelector(state => state.achievement.achievements);
+  const goals = useAppSelector(state => state.achievement.goals);
+  const userAssessmentOverviews = selectedUser
+    ? achievementAssessmentOverviews
+    : assessmentOverviews;
+  const inferencer = useMemo(() => {
+    const value = new AchievementInferencer(achievements, goals);
+    if (userAssessmentOverviews && assessmentConfigs) {
+      insertFakeAchievements(userAssessmentOverviews, assessmentConfigs, value);
+    }
+    return value;
+  }, [achievements, goals, userAssessmentOverviews, assessmentConfigs]);
 
   const dispatch = useAppDispatch();
   const {
@@ -89,16 +99,6 @@ function AchievementDashboard() {
     handleGetUserAssessmentOverviews,
     selectedUser,
   ]);
-
-  const userAssessmentOverviews = selectedUser
-    ? achievementAssessmentOverviews
-    : assessmentOverviews;
-
-  // Inserts assessment achievements for each assessment retrieved
-  // Note that assessmentConfigs is updated when the page loads (see Application.tsx)
-  if (userAssessmentOverviews && assessmentConfigs) {
-    insertFakeAchievements(userAssessmentOverviews, assessmentConfigs, inferencer);
-  }
 
   const filterState = useState<FilterStatus>(FilterStatus.ALL);
   const [filterStatus] = filterState;

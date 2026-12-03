@@ -20,6 +20,8 @@ import {
   WorkspaceSettingsContext,
 } from '../commons/WorkspaceSettingsContext';
 
+const VSCODE_WEBVIEW_ORIGIN_PREFIX = 'vscode-webview://';
+
 function RootLayout() {
   const dispatch = useAppDispatch();
   const { isLoggedIn } = useSession();
@@ -54,10 +56,10 @@ function RootLayout() {
     const message = Messages.ExtensionPing(window.origin);
     sendToWebview(message);
 
-    window.addEventListener('message', event => {
+    const handleMessage = (event: MessageEvent) => {
       const message: MessageType = event.data;
       // Only accept messages from the vscode webview
-      if (!event.origin.startsWith('vscode-webview://')) {
+      if (!event.origin.startsWith(VSCODE_WEBVIEW_ORIGIN_PREFIX)) {
         return;
       }
       // console.log(`FRONTEND: Message from ${event.origin}: ${JSON.stringify(message)}`);
@@ -112,9 +114,10 @@ function RootLayout() {
           );
           break;
       }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [dispatch]);
 
   return (
     <WorkspaceSettingsContext.Provider value={[workspaceSettings, setWorkspaceSettings]}>
