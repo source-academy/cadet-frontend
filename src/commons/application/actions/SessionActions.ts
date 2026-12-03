@@ -21,7 +21,7 @@ import type {
 import type {
   Notification,
   NotificationFilterFunction,
-} from '../../notificationBadge/NotificationBadgeTypes';
+} from '../../ui/notificationBadge/NotificationBadgeTypes';
 import { generateOctokitInstance } from '../../utils/GitHubPersistenceHelper';
 import { Role } from '../ApplicationTypes';
 import type {

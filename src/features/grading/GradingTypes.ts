@@ -10,7 +10,7 @@ import type {
   Question,
   Testcase,
 } from '../../commons/assessment/AssessmentTypes';
-import type { Notification } from '../../commons/notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../../commons/ui/notificationBadge/NotificationBadgeTypes';
 
 export enum ColumnFields {
   assessmentName = 'assessmentName',

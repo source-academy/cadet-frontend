@@ -4,7 +4,7 @@ import { type ItemRenderer, Select } from '@blueprintjs/select';
 import { useCallback, useState } from 'react';
 import { useAppDispatch, useAppSelector, useSession } from 'src/commons/utils/Hooks';
 
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 import WorkspaceActions from '../../../../commons/workspace/WorkspaceActions';
 
 /** A language directory entry, identified by its 1-based position in the directory. */

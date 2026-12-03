@@ -171,6 +171,14 @@ There are a few additional environment variables that are used when building and
 1. `REACT_APP_CADET_LOGGER`: Log server URL. To test with cadet-logger on localhost, set it to `http://localhost:8001/assessment-logger`.
 1. `REACT_APP_CADET_LOGGER_INTERVAL`: The interval (in ms) that the frontend should upload logs.
 
+## Source layout
+
+- `src/routes/`: route configuration, lazy route modules, and shared route layouts. Use kebab-case for route filenames and folders, retaining layout/group markers such as `_layout` and `_chatbot`. URL paths and parameter names are mapped explicitly in the router configuration.
+- `src/pages/`: existing screen implementations and their supporting components.
+- `src/commons/ui/`: reusable UI elements such as controls, forms, dialogs, sidebars, and notification badges, with their local hooks, styles, tests, and snapshots.
+- Other `src/commons/` folders: application-specific modules such as grading, editors, and workspaces, plus application state, domain types, sagas, shared hooks, and infrastructure utilities.
+- `src/features/`: feature-specific models, services, and components.
+
 ## Codebase maintenance
 
 This project uses [Knip](https://knip.dev/) to detect dead code — unused files, unused exports, unused (dev)dependencies, and dependencies that are imported but not declared in `package.json` ("unlisted aka phantom dependencies"). Knip's configuration lives in `knip.json` at the repo root.

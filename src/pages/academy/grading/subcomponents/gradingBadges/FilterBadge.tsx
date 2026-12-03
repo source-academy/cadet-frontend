@@ -1,4 +1,4 @@
-import { DismissibleBadge } from 'src/components/ui/badge';
+import { DismissibleBadge } from 'src/commons/ui/badge';
 import type { ColumnFilter } from 'src/features/grading/GradingTypes';
 
 import { getBadgeColorFromLabel } from './gradingBadgeColors';

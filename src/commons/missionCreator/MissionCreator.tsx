@@ -11,7 +11,7 @@ import {
   assessmentTemplate,
   overviewTemplate,
 } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import {
   makeEntireAssessment,
   retrieveLocalAssessment,

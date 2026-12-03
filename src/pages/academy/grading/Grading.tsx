@@ -7,7 +7,7 @@ import { Role } from 'src/commons/application/ApplicationTypes';
 import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
 import { getAllGradingOverviews } from 'src/commons/sagas/RequestsSaga';
-import SimpleDropdown from 'src/commons/SimpleDropdown';
+import SimpleDropdown from 'src/commons/ui/SimpleDropdown';
 import { useAppDispatch, useAppSelector, useSession } from 'src/commons/utils/Hooks';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import { numberRegExp } from 'src/features/academy/AcademyTypes';
@@ -19,7 +19,7 @@ import {
   unpublishedToBackendParams,
 } from 'src/features/grading/GradingUtils';
 
-import ContentDisplay from '../../../commons/ContentDisplay';
+import ContentDisplay from '../../../commons/ui/ContentDisplay';
 import { convertParamToInt } from '../../../commons/utils/ParamParseHelper';
 import { freshSortState } from '../../../features/grading/gradingSortState';
 import GradingSubmissionsTable from './subcomponents/GradingSubmissionsTable';

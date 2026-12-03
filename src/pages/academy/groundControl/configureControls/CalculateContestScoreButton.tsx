@@ -1,6 +1,6 @@
 import { IconNames } from '@blueprintjs/icons';
-import ControlButton from 'src/commons/ControlButton';
 import { calculateContestScore } from 'src/commons/sagas/RequestsSaga';
+import ControlButton from 'src/commons/ui/ControlButton';
 import { useTokens } from 'src/commons/utils/Hooks';
 
 type Props = {

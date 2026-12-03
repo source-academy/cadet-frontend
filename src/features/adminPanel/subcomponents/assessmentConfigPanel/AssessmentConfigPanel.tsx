@@ -8,8 +8,8 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { isEqual } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { themeSource } from 'src/commons/agGrid/theme';
 import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentTypes';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
 import { showWarningMessage } from 'src/commons/utils/notifications/NotificationsHelper';
 import type { KeysOfType } from 'src/commons/utils/TypeHelper';
 

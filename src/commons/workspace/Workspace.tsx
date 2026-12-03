@@ -10,10 +10,10 @@ import ControlBar, { type ControlBarProps } from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import { useDimensions } from '../hooks/useDimensions';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
-import { Prompt } from '../ReactRouterPrompt';
 import Repl, { type ReplProps } from '../repl/Repl';
-import SideBar, { type SideBarTab } from '../sideBar/SideBar';
 import SideContent, { type SideContentProps } from '../sideContent/SideContent';
+import { Prompt } from '../ui/ReactRouterPrompt';
+import SideBar, { type SideBarTab } from '../ui/sideBar/SideBar';
 import { useAppSelector } from '../utils/Hooks';
 
 export type WorkspaceProps = {

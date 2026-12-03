@@ -4,7 +4,7 @@ import { NavLink } from 'react-router';
 import { useAppDispatch } from 'src/commons/utils/Hooks';
 
 import SessionActions from '../application/actions/SessionActions';
-import { filterNotificationsByAssessment } from '../notificationBadge/NotificationBadgeHelper';
+import { filterNotificationsByAssessment } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
 import { useAppSelector } from '../utils/Hooks';
 import { assessmentTypeLink } from '../utils/ParamParseHelper';

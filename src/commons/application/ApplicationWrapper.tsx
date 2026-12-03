@@ -7,7 +7,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { useAppDispatch } from 'src/commons/utils/Hooks';
 import { academyRoutes } from 'src/pages/academy/academyRoutes';
 
-import { getFullAcademyRouterConfig, playgroundOnlyRouterConfig } from '../../routes/routerConfig';
+import { getFullAcademyRouterConfig, playgroundOnlyRouterConfig } from '../../routes/router-config';
 import { getHealth } from '../sagas/RequestsSaga';
 import Constants from '../utils/Constants';
 import { useSession } from '../utils/Hooks';

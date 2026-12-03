@@ -11,7 +11,7 @@ import { IconNames } from '@blueprintjs/icons';
 import { useRef, useState } from 'react';
 import CopyToClipboard from 'src/commons/utils/CopyToClipboard';
 
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import Constants from '../utils/Constants';
 
 type Props = {

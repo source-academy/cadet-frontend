@@ -18,10 +18,10 @@ import type { AutogradingResult, LLMPrompt } from 'src/commons/assessment/Assess
 import { useAppDispatch, useTokens } from 'src/commons/utils/Hooks';
 
 import SessionActions from '../../../../commons/application/actions/SessionActions';
-import ControlButton from '../../../../commons/ControlButton';
-import Markdown from '../../../../commons/Markdown';
-import { Prompt } from '../../../../commons/ReactRouterPrompt';
 import { postGenerateComments, saveFinalComment } from '../../../../commons/sagas/RequestsSaga';
+import ControlButton from '../../../../commons/ui/ControlButton';
+import Markdown from '../../../../commons/ui/Markdown';
+import { Prompt } from '../../../../commons/ui/ReactRouterPrompt';
 import { getPrettyDate } from '../../../../commons/utils/DateHelper';
 import { showSimpleConfirmDialog } from '../../../../commons/utils/DialogHelper';
 import {

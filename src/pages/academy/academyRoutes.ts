@@ -5,7 +5,7 @@ import { Role } from 'src/commons/application/ApplicationTypes';
 import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentTypes';
 import { assessmentTypeLink } from 'src/commons/utils/ParamParseHelper';
 import { assessmentRegExp } from 'src/features/academy/AcademyTypes';
-import { createRoutes } from 'src/routes/routeUtils';
+import { createRoutes } from 'src/routes/route-utils';
 
 import { store } from '../createStore';
 import {
@@ -16,11 +16,11 @@ import {
 const notFoundPath = 'not-found';
 
 const Assessment = () => import('../../commons/assessment/Assessment');
-const Game = () => import('../../new_routes/courses/[courseId]/game');
-const OverallLeaderboard = () => import('../../new_routes/courses/[courseId]/leaderboard/overall');
+const Game = () => import('../../routes/courses/[course-id]/game');
+const OverallLeaderboard = () => import('../../routes/courses/[course-id]/leaderboard/overall');
 const ContestLeaderboardWrapper = () =>
-  import('../../new_routes/courses/[courseId]/leaderboard/contests/[contestId]/[leaderboardType]');
-const NotFound = () => import('../../new_routes/not-found');
+  import('../../routes/courses/[course-id]/leaderboard/contests/[contest-id]/[leaderboard-type]');
+const NotFound = () => import('../../routes/not-found');
 
 // Memoized for efficiency. Relies on immutability of Redux store to ensure
 // that `assessmentConfigurations` is not mutated, thereby ensuring correct
@@ -136,21 +136,20 @@ const staffRoutes: RouteObject = {
   middleware: [ensureRoleOneOf(Role.Staff, Role.Admin)],
   children: createRoutes({
     'grading/:submissionId?/:questionId?': () => import('./grading/Grading'),
-    gamesimulator: () => import('../../new_routes/courses/[courseId]/gamesimulator'),
-    teamformation: () => import('../../new_routes/courses/[courseId]/teamformation'),
+    gamesimulator: () => import('../../routes/courses/[course-id]/game-simulator'),
+    teamformation: () => import('../../routes/courses/[course-id]/team-formation'),
     'teamformation/create': () => import('./teamFormation/subcomponents/TeamFormationForm'),
     'teamformation/edit/:teamId?': () => import('./teamFormation/subcomponents/TeamFormationForm'),
-    'teamformation/import': () =>
-      import('../../new_routes/courses/[courseId]/teamformation/import'),
-    dashboard: () => import('../../new_routes/courses/[courseId]/dashboard'),
+    'teamformation/import': () => import('../../routes/courses/[course-id]/team-formation/import'),
+    dashboard: () => import('../../routes/courses/[course-id]/dashboard'),
   }),
 };
 
 const adminRoutes: RouteObject = {
   middleware: [ensureRoleOneOf(Role.Admin)],
   children: createRoutes({
-    groundcontrol: () => import('../../new_routes/courses/[courseId]/groundcontrol'),
-    adminpanel: () => import('../../new_routes/courses/[courseId]/adminpanel'),
+    groundcontrol: () => import('../../routes/courses/[course-id]/ground-control'),
+    adminpanel: () => import('../../routes/courses/[course-id]/admin-panel'),
   }),
 };
 

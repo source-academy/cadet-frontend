@@ -17,8 +17,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { uniqBy } from 'lodash-es';
 import { useState } from 'react';
 import { useCSVReader } from 'react-papaparse';
-import { themeSource } from 'src/commons/agGrid/theme';
 import { Role } from 'src/commons/application/ApplicationTypes';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
 
 import Constants from '../../../commons/utils/Constants';
 

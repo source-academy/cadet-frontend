@@ -6,7 +6,7 @@ import type { FileRejection } from 'react-dropzone';
 import { useDropzone } from 'react-dropzone';
 import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentTypes';
 
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 import { showWarningMessage } from '../../../../commons/utils/notifications/NotificationsHelper';
 
 export type DropzoneProps = {

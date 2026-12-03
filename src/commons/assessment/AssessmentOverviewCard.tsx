@@ -3,9 +3,9 @@ import { type IconName, IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 
 import defaultCoverImage from '../../assets/default_cover_image.jpg';
-import Markdown from '../Markdown';
-import NotificationBadge from '../notificationBadge/NotificationBadge';
-import { filterNotificationsByAssessment } from '../notificationBadge/NotificationBadgeHelper';
+import Markdown from '../ui/Markdown';
+import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
+import { filterNotificationsByAssessment } from '../ui/notificationBadge/NotificationBadgeHelper';
 import { beforeNow, getPrettyDate, getPrettyDateAfterHours } from '../utils/DateHelper';
 import { useResponsive } from '../utils/Hooks';
 import AssessmentInteractButton from './AssessmentInteractButton';

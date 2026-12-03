@@ -32,9 +32,8 @@ import ControlBarPreviousButton from '../controlBar/ControlBarPreviousButton';
 import ControlBarQuestionViewButton from '../controlBar/ControlBarQuestionViewButton';
 import ControlBarResetButton from '../controlBar/ControlBarResetButton';
 import ControlBarRunButton from '../controlBar/ControlBarRunButton';
-import ControlButtonSaveButton from '../controlBar/ControlBarSaveButton';
+import ControlBarSaveButton from '../controlBar/ControlBarSaveButton';
 import ControlBarToggleEditModeButton from '../controlBar/ControlBarToggleEditModeButton';
-import ControlButton from '../ControlButton';
 import { AutograderTab } from '../editingWorkspaceSideContent/EditingWorkspaceSideContentAutograderTab';
 import DeploymentTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentDeploymentTab';
 import GradingTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentGradingTab';
@@ -43,12 +42,13 @@ import MCQQuestionTemplateTab from '../editingWorkspaceSideContent/EditingWorksp
 import ProgrammingQuestionTemplateTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentProgrammingQuestionTemplateTab';
 import { TextAreaContent } from '../editingWorkspaceSideContent/EditingWorkspaceSideContentTextAreaContent';
 import { convertEditorTabStateToProps } from '../editor/editorTabs';
-import Markdown from '../Markdown';
 import type { SideContentProps } from '../sideContent/SideContent';
 import { changeSideContentHeight, resetSideContent } from '../sideContent/SideContentActions';
 import { useSideContent } from '../sideContent/SideContentHelper';
 import type { SideContentTab } from '../sideContent/SideContentTypes';
 import { SideContentType } from '../sideContent/SideContentTypes';
+import ControlButton from '../ui/ControlButton';
+import Markdown from '../ui/Markdown';
 import { useAppSelector } from '../utils/Hooks';
 import Workspace, { type WorkspaceProps } from '../workspace/Workspace';
 import WorkspaceActions from '../workspace/WorkspaceActions';
@@ -599,7 +599,7 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     );
 
     const saveButton = (
-      <ControlButtonSaveButton
+      <ControlBarSaveButton
         hasUnsavedChanges={hasUnsavedChanges}
         onClickSave={handleSave}
         key="save"

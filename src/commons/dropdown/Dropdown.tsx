@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { useAppDispatch } from 'src/commons/utils/Hooks';
 
 import { logOut } from '../application/actions/CommonsActions';
-import ControlButton from '../ControlButton';
 import Profile from '../profile/Profile';
+import ControlButton from '../ui/ControlButton';
 import { useSession } from '../utils/Hooks';
 import DropdownAbout from './DropdownAbout';
 import DropdownCourses from './DropdownCourses';

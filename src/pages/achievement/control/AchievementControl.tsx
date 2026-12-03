@@ -5,7 +5,7 @@ import AchievementEditor from '../../../commons/achievement/control/AchievementE
 import AchievementPreview from '../../../commons/achievement/control/AchievementPreview';
 import GoalEditor from '../../../commons/achievement/control/GoalEditor';
 import AchievementInferencer from '../../../commons/achievement/utils/AchievementInferencer';
-import { Prompt } from '../../../commons/ReactRouterPrompt';
+import { Prompt } from '../../../commons/ui/ReactRouterPrompt';
 import AchievementActions from '../../../features/achievement/AchievementActions';
 import { AchievementContext } from '../../../features/achievement/AchievementConstants';
 import type {

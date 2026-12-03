@@ -5,8 +5,8 @@ import { useNavigate } from 'react-router';
 
 import type { Assessment } from '../assessment/AssessmentTypes';
 import { mcqTemplate, programmingTemplate } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
-import Markdown from '../Markdown';
+import ControlButton from '../ui/ControlButton';
+import Markdown from '../ui/Markdown';
 
 type Props = {
   updateAssessment: (assessment: Assessment) => void;

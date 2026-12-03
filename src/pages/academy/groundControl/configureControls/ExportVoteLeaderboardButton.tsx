@@ -1,7 +1,7 @@
 import { IconNames } from '@blueprintjs/icons';
 import { createGrid, type GridOptions } from 'ag-grid-community';
-import ControlButton from 'src/commons/ControlButton';
 import { getPopularVoteLeaderboard } from 'src/commons/sagas/RequestsSaga';
+import ControlButton from 'src/commons/ui/ControlButton';
 import { useAppSelector, useTokens } from 'src/commons/utils/Hooks';
 
 type Props = {

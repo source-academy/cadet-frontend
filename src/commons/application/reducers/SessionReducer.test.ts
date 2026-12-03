@@ -8,7 +8,7 @@ import {
   AssessmentStatuses,
   ProgressStatuses,
 } from '../../assessment/AssessmentTypes';
-import type { Notification } from '../../notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../../ui/notificationBadge/NotificationBadgeTypes';
 import CommonsActions from '../actions/CommonsActions';
 import SessionActions from '../actions/SessionActions';
 import { defaultSession, type GameState, Role, type Story } from '../ApplicationTypes';

@@ -6,13 +6,13 @@ import classNames from 'classnames';
 import { debounce } from 'lodash-es';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import ColumnHeader from 'src/commons/agGrid/ColumnHeader';
-import HiddenColumnsBar from 'src/commons/agGrid/HiddenColumnsBar';
-import { themeSource } from 'src/commons/agGrid/theme';
-import { useColumnVisibility } from 'src/commons/agGrid/useColumnVisibility';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
 import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
+import ColumnHeader from 'src/commons/ui/agGrid/ColumnHeader';
+import HiddenColumnsBar from 'src/commons/ui/agGrid/HiddenColumnsBar';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
+import { useColumnVisibility } from 'src/commons/ui/agGrid/useColumnVisibility';
 import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type {

@@ -1,7 +1,7 @@
 import { Button, ButtonGroup, Icon } from '@blueprintjs/core';
 import { IconNames, InfoSign } from '@blueprintjs/icons';
 import { useCallback, useState } from 'react';
-import ControlButton from 'src/commons/ControlButton';
+import ControlButton from 'src/commons/ui/ControlButton';
 
 type Props = {
   handleAssignEntriesForVoting: (id: number) => void;

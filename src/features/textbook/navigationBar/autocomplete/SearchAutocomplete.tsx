@@ -4,7 +4,7 @@ import { Omnibar } from '@blueprintjs/select';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import Latex from 'react-latex-next';
-import ControlButton from 'src/commons/ControlButton';
+import ControlButton from 'src/commons/ui/ControlButton';
 
 import { emptySearchData } from './query';
 import type { IndexSearchResult, SearchData } from './types';

@@ -50,14 +50,12 @@ import ControlBarPreviousButton from '../controlBar/ControlBarPreviousButton';
 import ControlBarQuestionViewButton from '../controlBar/ControlBarQuestionViewButton';
 import ControlBarResetButton from '../controlBar/ControlBarResetButton';
 import ControlBarRunButton from '../controlBar/ControlBarRunButton';
-import ControlButtonSaveButton from '../controlBar/ControlBarSaveButton';
+import ControlBarSaveButton from '../controlBar/ControlBarSaveButton';
 import ControlBarSaveStatusIndicator from '../controlBar/ControlBarSaveStatusIndicator';
 import ControlBarVersionHistoryButton from '../controlBar/ControlBarVersionHistoryButton';
 import VersionHistoryPanel from '../controlBar/VersionHistoryPanel';
-import ControlButton from '../ControlButton';
 import { type NormalEditorContainerProps } from '../editor/EditorContainer';
 import { convertEditorTabStateToProps } from '../editor/editorTabs';
-import Markdown from '../Markdown';
 import type { MobileSideContentProps } from '../mobileWorkspace/mobileSideContent/MobileSideContent';
 import MobileWorkspace, { type MobileWorkspaceProps } from '../mobileWorkspace/MobileWorkspace';
 import SideContentAutograder from '../sideContent/content/SideContentAutograder';
@@ -72,6 +70,8 @@ import {
   type SideContentTabId,
   SideContentType,
 } from '../sideContent/SideContentTypes';
+import ControlButton from '../ui/ControlButton';
+import Markdown from '../ui/Markdown';
 import { useAppSelector, useResponsive } from '../utils/Hooks';
 import { assessmentTypeLink } from '../utils/ParamParseHelper';
 import { assertType } from '../utils/TypeHelper';
@@ -835,7 +835,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       question.type === QuestionTypes.programming && (isTeamAssessment || !isAutosaveEnabled);
 
     const saveButton = showSaveButton ? (
-      <ControlButtonSaveButton
+      <ControlBarSaveButton
         key="save"
         hasUnsavedChanges={hasUnsavedChanges}
         onClickSave={onClickSave}

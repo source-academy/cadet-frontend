@@ -30,7 +30,6 @@ import ControlBarRunButton from '../../../../commons/controlBar/ControlBarRunBut
 import ControlBarVersionHistoryButton from '../../../../commons/controlBar/ControlBarVersionHistoryButton';
 import VersionHistoryPanel from '../../../../commons/controlBar/VersionHistoryPanel';
 import { convertEditorTabStateToProps } from '../../../../commons/editor/editorTabs';
-import Markdown from '../../../../commons/Markdown';
 import SideContentAutograder from '../../../../commons/sideContent/content/SideContentAutograder';
 import type { SideContentProps } from '../../../../commons/sideContent/SideContent';
 import { useSideContent } from '../../../../commons/sideContent/SideContentHelper';
@@ -39,6 +38,7 @@ import {
   type SideContentTabId,
   SideContentType,
 } from '../../../../commons/sideContent/SideContentTypes';
+import Markdown from '../../../../commons/ui/Markdown';
 import Workspace, { type WorkspaceProps } from '../../../../commons/workspace/Workspace';
 import type {
   CodeVersion,

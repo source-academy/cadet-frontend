@@ -16,8 +16,8 @@ import { objectKeys } from 'src/commons/utils/TypeHelper';
 import type { TeamFormationOverview } from 'src/features/teamFormation/TeamFormationTypes';
 
 import AssessmentTypeBadge from '../../grading/subcomponents/gradingBadges/AssessmentTypeBadge';
-import TeamFormationFilters from '../../teamFormation/subcomponents/TeamFormationFilters';
 import TeamFormationActions from './TeamFormationActions';
+import TeamFormationFilters from './TeamFormationFilters';
 
 const columnHelper = createColumnHelper<TeamFormationOverview>();
 

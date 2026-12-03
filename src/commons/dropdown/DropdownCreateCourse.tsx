@@ -19,7 +19,7 @@ import AcademyActions from 'src/features/academy/AcademyActions';
 
 import { CourseHelpTextEditorTab } from '../../features/adminPanel/subcomponents/CourseConfigTypes';
 import type { UpdateCourseConfiguration } from '../application/types/SessionTypes';
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 type Props = {

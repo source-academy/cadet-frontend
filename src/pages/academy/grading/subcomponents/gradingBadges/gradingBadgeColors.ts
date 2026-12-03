@@ -1,5 +1,5 @@
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
-import type { BadgeColor } from 'src/components/ui/badge';
+import type { BadgeColor } from 'src/commons/ui/badge';
 
 const BADGE_COLORS = {
   missions: 'indigo',

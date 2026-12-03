@@ -10,7 +10,7 @@ import type {
   SideContentTabId,
 } from './SideContentTypes';
 
-type SideContentProviderProps = {
+type Props = {
   tabs?: PredefinedTabs;
   children: (args: {
     tabs: SideContentTab[];
@@ -50,7 +50,7 @@ function SideContentProvider({
   onChange,
   selectedTab: propsSelectedTab,
   workspaceLocation,
-}: SideContentProviderProps) {
+}: Props) {
   const { alerts, height, setSelectedTab, selectedTab } = useSideContent(
     workspaceLocation,
     defaultTab,

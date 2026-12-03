@@ -5,7 +5,10 @@ import type {
   CourseRegistration,
   User,
 } from '../application/types/SessionTypes';
-import { type Notification, NotificationTypes } from '../notificationBadge/NotificationBadgeTypes';
+import {
+  type Notification,
+  NotificationTypes,
+} from '../ui/notificationBadge/NotificationBadgeTypes';
 
 /**
  * Mock for fetching a role, given an access token. A null

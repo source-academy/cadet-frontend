@@ -2,7 +2,7 @@ import { expectSaga } from 'redux-saga-test-plan';
 import { describe, test } from 'vitest';
 
 import type { OverallState } from '../application/ApplicationTypes';
-import { createFeatureFlag } from '.';
+import { createFeatureFlag } from './';
 import { selectFeatureSaga } from './selectFeatureSaga';
 
 const makeState = (modifiedFlags: Record<string, unknown>) =>

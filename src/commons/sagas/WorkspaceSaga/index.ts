@@ -6,8 +6,6 @@ import { call, delay, put, race, select, take } from 'redux-saga/effects';
 import AutoCompletePlugin from 'src/features/conductor/AutocompletePlugin';
 import { BrowserHostPlugin } from 'src/features/conductor/BrowserHostPlugin';
 
-import { combineSagaHandlers } from '../../../commons/redux/utils';
-import WorkspaceActions from '../../../commons/workspace/WorkspaceActions';
 import { EventType } from '../../../features/achievement/AchievementTypes';
 import LanguageDirectoryActions from '../../../features/directory/LanguageDirectoryActions';
 import { selectDefaultFileExtension } from '../../../features/directory/LanguageDirectoryTypes';
@@ -17,11 +15,13 @@ import { WORKSPACE_BASE_PATHS } from '../../../pages/fileSystem/createInBrowserF
 import { defaultEditorValue, type OverallState } from '../../application/ApplicationTypes';
 import type { Testcase } from '../../assessment/AssessmentTypes';
 import { writeFileRecursively } from '../../fileSystem/utils';
+import { combineSagaHandlers } from '../../redux/utils';
 import { actions } from '../../utils/ActionsHelper';
 import {
   showSuccessMessage,
   showWarningMessage,
 } from '../../utils/notifications/NotificationsHelper';
+import WorkspaceActions from '../../workspace/WorkspaceActions';
 import { getPreparedConductorSaga } from '../helpers/conductorEvaluatorCache';
 import { selectWorkspace } from '../SafeEffects';
 import { evalCodeConductorSaga } from './helpers/evalCode';

@@ -50,8 +50,8 @@ import FileSystemView from '../../commons/fileSystemView/FileSystemView';
 import MobileWorkspace, {
   type MobileWorkspaceProps,
 } from '../../commons/mobileWorkspace/MobileWorkspace';
-import type { SideBarTab } from '../../commons/sideBar/SideBar';
 import { type SideContentTab, SideContentType } from '../../commons/sideContent/SideContentTypes';
+import type { SideBarTab } from '../../commons/ui/sideBar/SideBar';
 import Constants, { Links } from '../../commons/utils/Constants';
 import { DEFAULT_WELCOME_TEXT } from '../../commons/utils/IntroductionHelper';
 import Workspace, { type WorkspaceProps } from '../../commons/workspace/Workspace';

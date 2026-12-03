@@ -18,7 +18,7 @@ import { useCallback, useState } from 'react';
 import { useResponsive } from 'src/commons/utils/Hooks';
 
 import type { UpdateCourseConfiguration } from '../../../commons/application/types/SessionTypes';
-import Markdown from '../../../commons/Markdown';
+import Markdown from '../../../commons/ui/Markdown';
 import { CourseHelpTextEditorTab } from './CourseConfigTypes';
 
 type Props = {

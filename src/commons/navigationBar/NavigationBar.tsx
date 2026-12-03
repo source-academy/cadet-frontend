@@ -21,8 +21,8 @@ import SicpNavigationBar from '../../features/textbook/navigationBar/SicpNavigat
 import SicPyNavigationBar from '../../features/textbook/navigationBar/SicPyNavigationBar';
 import { SICPJS_ROUTE, SICPY_ROUTE, textbookRoutes } from '../../features/textbook/textbooks';
 import Dropdown from '../dropdown/Dropdown';
-import NotificationBadge from '../notificationBadge/NotificationBadge';
-import { filterNotificationsByType } from '../notificationBadge/NotificationBadgeHelper';
+import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
+import { filterNotificationsByType } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
 import { useAppSelector, useResponsive, useSession } from '../utils/Hooks';
 import classes from './NavigationBar.module.css';

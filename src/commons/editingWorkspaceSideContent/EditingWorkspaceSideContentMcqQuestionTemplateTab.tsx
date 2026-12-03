@@ -2,7 +2,7 @@ import { Card } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 
 import type { Assessment, IMCQQuestion } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import { limitNumberRange } from './EditingWorkspaceSideContentHelper';
 import TextAreaContent from './EditingWorkspaceSideContentTextAreaContent';
 

@@ -1,7 +1,7 @@
 import { Dialog, DialogBody } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { Links } from '../utils/Constants';
 import { useAppSelector } from '../utils/Hooks';
 

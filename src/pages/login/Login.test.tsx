@@ -8,8 +8,8 @@ import { useAppDispatch } from 'src/commons/utils/Hooks';
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
 import { mockInitialStore } from '../../commons/mocks/StoreMocks';
-import { Component as LoginCallback } from '../../new_routes/login/callback';
-import { Component as LoginPage } from '../../new_routes/login/index';
+import { Component as LoginCallback } from '../../routes/login/callback';
+import { Component as LoginPage } from '../../routes/login/index';
 import Login from './Login';
 
 vi.mock('src/commons/utils/Hooks', async importActual => ({

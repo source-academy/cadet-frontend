@@ -37,7 +37,7 @@ import {
 } from '../mocks/AssessmentMocks';
 import { mockGradingSummary } from '../mocks/GradingMocks';
 import { mockNotifications, mockStudents } from '../mocks/UserMocks';
-import type { Notification } from '../notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../ui/notificationBadge/NotificationBadgeTypes';
 import { AuthProviderType, computeFrontendRedirectUri } from '../utils/AuthHelper';
 import Constants from '../utils/Constants';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';

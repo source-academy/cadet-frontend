@@ -25,8 +25,8 @@ import { Role } from '../application/ApplicationTypes';
 import AssessmentWorkspace, {
   type AssessmentWorkspaceProps,
 } from '../assessmentWorkspace/AssessmentWorkspace';
-import ContentDisplay from '../ContentDisplay';
-import ControlButton from '../ControlButton';
+import ContentDisplay from '../ui/ContentDisplay';
+import ControlButton from '../ui/ControlButton';
 import Constants from '../utils/Constants';
 import { beforeNow } from '../utils/DateHelper';
 import { useAppSelector, useSession } from '../utils/Hooks';

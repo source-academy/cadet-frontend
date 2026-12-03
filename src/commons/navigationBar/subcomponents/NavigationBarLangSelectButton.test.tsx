@@ -4,10 +4,10 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
-import { mockInitialStore } from '../../../commons/mocks/StoreMocks';
-import { renderTreeJson } from '../../../commons/utils/TestUtils';
 import LanguageDirectoryActions from '../../../features/directory/LanguageDirectoryActions';
 import { createStore } from '../../../pages/createStore';
+import { mockInitialStore } from '../../mocks/StoreMocks';
+import { renderTreeJson } from '../../utils/TestUtils';
 import NavigationBarLangSelectButton from './NavigationBarLangSelectButton';
 
 // Mock inspector

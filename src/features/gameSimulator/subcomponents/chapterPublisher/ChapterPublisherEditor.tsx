@@ -1,9 +1,9 @@
 import { Button, Classes, Intent, Switch } from '@blueprintjs/core';
 import { useCallback, useState } from 'react';
-import { DatePicker } from 'src/commons/DateTimePickers';
+import { DatePicker } from 'src/commons/ui/dateTimePickers';
+import { SortableList } from 'src/commons/ui/SortableList';
 import { getStandardDateTime } from 'src/commons/utils/DateHelper';
 import { useInput } from 'src/commons/utils/Hooks';
-import { SortableList } from 'src/commons/utils/SortableList';
 import { useSortableList } from 'src/commons/utils/useSortableList';
 import { defaultChapter } from 'src/features/gameSimulator/GameSimulatorConstants';
 import {

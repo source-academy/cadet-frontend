@@ -4,7 +4,7 @@ import { Octokit } from '@octokit/rest';
 import { useResponsive } from 'src/commons/utils/Hooks';
 
 import type { GitHubSaveInfo } from '../../../features/github/GitHubTypes';
-import ControlButton from '../../ControlButton';
+import ControlButton from '../../ui/ControlButton';
 
 type Props = {
   isFolderModeEnabled: boolean;

@@ -4,7 +4,7 @@ import { normalizeAceModeId } from '../conductor/autocompleteModeStore';
 
 /**
  * The routes of the textbooks that the frontend has a page for: one folder of routes each
- * (`new_routes/sicpjs`, `new_routes/sicpy`). Which language a textbook is in, and what it looks like
+ * (`routes/sicpjs`, `routes/sicpy`). Which language a textbook is in, and what it looks like
  * (its name, its cover), is the language directory's: a textbook is a `textbook` of a language, at
  * its `route`.
  */

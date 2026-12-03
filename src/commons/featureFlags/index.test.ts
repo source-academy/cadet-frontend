@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { createFeatureFlag, FeatureFlagsActions, FeatureFlagsReducer } from '.';
+import { createFeatureFlag, FeatureFlagsActions, FeatureFlagsReducer } from './';
 
 describe('FeatureFlagsReducer', () => {
   test('setFlag stores the value of an unlocked flag', () => {

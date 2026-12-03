@@ -5,7 +5,7 @@ import type {
   PersistenceFile,
   PersistenceState,
 } from '../../features/persistence/PersistenceTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import { useResponsive } from '../utils/Hooks';
 
 const stateToIntent: { [state in PersistenceState]: Intent } = {

@@ -9,14 +9,14 @@ import { tabBehaviour } from '../../features/directory/toolTabs';
 import ControlBar from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
-import { Prompt } from '../ReactRouterPrompt';
 import type { ReplProps } from '../repl/Repl';
-import type { SideBarTab } from '../sideBar/SideBar';
 import {
   type SideContentTab,
   type SideContentTabId,
   SideContentType,
 } from '../sideContent/SideContentTypes';
+import { Prompt } from '../ui/ReactRouterPrompt';
+import type { SideBarTab } from '../ui/sideBar/SideBar';
 import { useAppSelector } from '../utils/Hooks';
 import DraggableRepl from './DraggableRepl';
 import MobileKeyboard from './MobileKeyboard';
