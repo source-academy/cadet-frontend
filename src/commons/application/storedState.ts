@@ -1,11 +1,11 @@
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 
-import type { OverallState } from '../commons/application/ApplicationTypes';
-import type { SessionState } from '../commons/application/types/SessionTypes';
-import type { FeatureFlagsState } from '../commons/featureFlags';
-import { showWarningMessage } from '../commons/utils/notifications/NotificationsHelper';
-import type { EditorTabState } from '../commons/workspace/WorkspaceTypes';
-import type { AchievementItem } from '../features/achievement/AchievementTypes';
+import type { AchievementItem } from '../../features/achievement/AchievementTypes';
+import type { FeatureFlagsState } from '../featureFlags';
+import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
+import type { EditorTabState } from '../workspace/WorkspaceTypes';
+import type { OverallState } from './ApplicationTypes';
+import type { SessionState } from './types/SessionTypes';
 
 // In JSON, missing keys & keys with the value 'null' are both
 // deserialised into 'null'. In order to differentiate between

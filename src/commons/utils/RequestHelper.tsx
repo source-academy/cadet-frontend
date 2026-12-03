@@ -1,14 +1,13 @@
 import { Button } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
+import { store } from 'src/commons/application/store';
 import { assessmentFullPathRegex } from 'src/features/academy/AcademyTypes';
-import { store } from 'src/pages/createStore';
 
 import type { Tokens } from '../application/types/SessionTypes';
-import { postRefresh } from '../sagas/RequestsSaga';
+import { refreshTokens } from '../auth/refreshTokens';
 import { actions } from './ActionsHelper';
 import Constants from './Constants';
 import { dismiss, showWarningMessage } from './notifications/NotificationsHelper';
-import type { MockResponse } from './RequestHelper.test';
 
 /**
  * @property accessToken - backend access token
@@ -72,7 +71,7 @@ export const request = async (
 
     // Unauthorized errors (trigger refresh token flow)
     if (!opts.refreshToken) {
-      // If no refreshToken passed in, we are in `postRefresh` itself AND the refresh token flow failed
+      // If no refreshToken passed in, we are in the token exchange itself AND the refresh token flow failed
       // (i.e. invalid refresh token sent)
       return null;
     }
@@ -81,7 +80,7 @@ export const request = async (
     // If refresh token flow or retried API call 401s again, determine whether to force logout.
     try {
       if (!refreshingTokensPromise) {
-        refreshingTokensPromise = postRefresh(opts.refreshToken);
+        refreshingTokensPromise = refreshTokens(opts.refreshToken, request);
       }
 
       // Blocks other API calls that failed due to expired access token, while performing a single refresh token flow
@@ -184,5 +183,5 @@ export const promptReloginMessage = (
   </div>
 );
 export const networkErrorMessage = 'Error while communicating with backend; check your network?';
-export const getResponseErrorMessage = (resp: Response | MockResponse) =>
+export const getResponseErrorMessage = (resp: Pick<Response, 'status' | 'statusText'>) =>
   `Error while communicating with backend: ${resp.status} ${resp.statusText}`;

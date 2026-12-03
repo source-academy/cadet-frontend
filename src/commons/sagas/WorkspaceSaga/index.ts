@@ -3,6 +3,7 @@ import type { IConduit } from '@sourceacademy/conductor/conduit';
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import type { EventChannel } from 'redux-saga';
 import { call, delay, put, race, select, take } from 'redux-saga/effects';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 import AutoCompletePlugin from 'src/features/conductor/AutocompletePlugin';
 import { BrowserHostPlugin } from 'src/features/conductor/BrowserHostPlugin';
 
@@ -11,7 +12,6 @@ import LanguageDirectoryActions from '../../../features/directory/LanguageDirect
 import { selectDefaultFileExtension } from '../../../features/directory/LanguageDirectoryTypes';
 import { selectTestCaseLanguage } from '../../../features/directory/testCaseLanguage';
 import type { DeviceSession } from '../../../features/remoteExecution/RemoteExecutionTypes';
-import { WORKSPACE_BASE_PATHS } from '../../../pages/fileSystem/createInBrowserFileSystem';
 import { defaultEditorValue, type OverallState } from '../../application/ApplicationTypes';
 import type { Testcase } from '../../assessment/AssessmentTypes';
 import { writeFileRecursively } from '../../fileSystem/utils';

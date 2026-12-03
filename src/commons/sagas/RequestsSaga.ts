@@ -34,7 +34,6 @@ import type {
   WebSocketEndpointInformation,
 } from '../../features/remoteExecution/RemoteExecutionTypes';
 import type { TeamFormationOverview } from '../../features/teamFormation/TeamFormationTypes';
-import { store } from '../../pages/createStore';
 import {
   backendifyAchievementItem,
   backendifyGoalDefinition,
@@ -42,6 +41,7 @@ import {
   frontendifyAchievementItem,
 } from '../achievement/utils/AchievementBackender';
 import { Role } from '../application/ApplicationTypes';
+import { store } from '../application/store';
 import type {
   AdminPanelCourseRegistration,
   CourseConfiguration,
@@ -101,25 +101,6 @@ export const postAuth = async (
     return null;
   }
   const tokens = await resp.json();
-  return {
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-  };
-};
-
-/**
- * POST /auth/refresh
- */
-export const postRefresh = async (refreshToken: string): Promise<Tokens | null> => {
-  const resp = await request('auth/refresh', 'POST', {
-    body: { refresh_token: refreshToken },
-  });
-  if (!resp) {
-    return null;
-  }
-
-  const tokens = await resp.json();
-
   return {
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token,

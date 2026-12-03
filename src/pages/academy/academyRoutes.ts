@@ -7,7 +7,7 @@ import { assessmentTypeLink } from 'src/commons/utils/ParamParseHelper';
 import { assessmentRegExp } from 'src/features/academy/AcademyTypes';
 import { createRoutes } from 'src/routes/route-utils';
 
-import { store } from '../createStore';
+import { store } from '../../commons/application/store';
 import {
   contestLeaderboardLoader,
   leaderboardLoader,

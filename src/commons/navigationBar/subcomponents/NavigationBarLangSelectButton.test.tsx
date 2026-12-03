@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import LanguageDirectoryActions from '../../../features/directory/LanguageDirectoryActions';
-import { createStore } from '../../../pages/createStore';
+import { createStore } from '../../application/store';
 import { mockInitialStore } from '../../mocks/StoreMocks';
 import { renderTreeJson } from '../../utils/TestUtils';
 import NavigationBarLangSelectButton from './NavigationBarLangSelectButton';

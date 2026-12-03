@@ -16,6 +16,7 @@ import {
   setSessionDetails,
   setSharedbConnected,
 } from 'src/commons/collabEditing/CollabEditingActions';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { useResponsive } from 'src/commons/hooks/useResponsive';
@@ -65,7 +66,6 @@ import type {
 } from '../../features/eventLogging/EventLoggingTypes';
 import { hashNamesLanguage, languageOfSnippetAt } from '../../features/sicp/snippetLanguage';
 import { snippetShareHash } from '../../features/sicp/snippetShareHash';
-import { WORKSPACE_BASE_PATHS } from '../fileSystem/createInBrowserFileSystem';
 import { handleHash } from './playgroundHash';
 import {
   desktopOnlyTabIds,

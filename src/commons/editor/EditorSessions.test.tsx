@@ -2,7 +2,7 @@ import { act, render, waitFor } from '@testing-library/react';
 import type { Ace } from 'ace-builds';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
-import { createStore } from 'src/pages/createStore';
+import { createStore } from 'src/commons/application/store';
 import { describe, expect, test, vi } from 'vitest';
 
 import Editor, { type EditorProps } from './Editor';

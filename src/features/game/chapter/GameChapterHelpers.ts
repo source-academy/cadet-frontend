@@ -1,7 +1,7 @@
 import { sortBy } from 'lodash-es';
 import { request } from 'src/commons/utils/RequestHelper';
 
-import { store } from '../../../pages/createStore';
+import { store } from '../../../commons/application/store';
 import { toTxtPath } from '../assets/TextAssets';
 import SourceAcademyGame from '../SourceAcademyGame';
 import type { GameChapter } from './GameChapterTypes';

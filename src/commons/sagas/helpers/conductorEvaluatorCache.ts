@@ -14,8 +14,8 @@ import { createConductor } from '../../../features/conductor/createConductor';
 import { DeferredConductorTabService } from '../../../features/conductor/deferredConductorTabService';
 import { importAndRegisterWebPlugin } from '../../../features/conductor/importExternalWebPlugin';
 import { registry } from '../../../features/conductor/Registry';
-import { store } from '../../../pages/createStore';
 import type { OverallState } from '../../application/ApplicationTypes';
+import { store } from '../../application/store';
 import sideContentManager from '../../sideContent/SideContentManager';
 import type { SideContentLocation } from '../../sideContent/SideContentTypes';
 

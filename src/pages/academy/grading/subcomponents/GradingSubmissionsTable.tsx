@@ -99,12 +99,12 @@ function GradingSubmissionTable({
 
   useEffect(() => () => debouncedSetPage.cancel(), [debouncedSetPage]);
 
-  // ensure only one request in flight
+  // Loading resets pendingPage during render, so cancellation must not depend on it.
   useEffect(() => {
-    if (isLoading && pendingPage !== page) {
+    if (isLoading) {
       debouncedSetPage.cancel();
     }
-  }, [isLoading, pendingPage, page, debouncedSetPage]);
+  }, [isLoading, debouncedSetPage]);
   if (isLoading && pendingPage !== page) {
     setPendingPage(page);
   }

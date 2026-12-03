@@ -4,13 +4,13 @@ import type {
   GetResponseTypeFromEndpointMethod,
 } from '@octokit/types';
 
+import { store } from '../../commons/application/store';
 import { actions } from '../../commons/utils/ActionsHelper';
 import { showSimpleConfirmDialog } from '../../commons/utils/DialogHelper';
 import {
   showSuccessMessage,
   showWarningMessage,
 } from '../../commons/utils/notifications/NotificationsHelper';
-import { store } from '../../pages/createStore';
 
 /**
  * Exchanges the Access Code with the back-end to receive an Auth-Token

@@ -1,8 +1,8 @@
 import { render, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
+import { store } from 'src/commons/application/store';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
-import { store } from 'src/pages/createStore';
 import { beforeAll, describe, expect, test } from 'vitest';
 
 import { selectTextbookLanguageMiddleware } from './router-config';

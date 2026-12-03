@@ -1,5 +1,6 @@
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import { decompressFromEncodedURIComponent } from 'lz-string';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 import type { SourceActionType } from 'src/commons/utils/ActionsHelper';
 import { recordLegacyUsage } from 'src/commons/utils/legacyUsage';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
@@ -11,7 +12,6 @@ import { getDefaultFilePath } from '../../commons/application/ApplicationTypes';
 import { ensureLeadingSlash, overwriteFilesInWorkspace } from '../../commons/fileSystem/utils';
 import { convertParamToBoolean, convertParamToInt } from '../../commons/utils/ParamParseHelper';
 import { type IParsedQuery, parseQuery } from '../../commons/utils/QueryHelper';
-import { WORKSPACE_BASE_PATHS } from '../fileSystem/createInBrowserFileSystem';
 
 export async function handleHash(
   hash: string,

@@ -6,8 +6,8 @@ import { call, put, select } from 'redux-saga/effects';
 
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
 import type { PersistenceFile } from '../../features/persistence/PersistenceTypes';
-import { store } from '../../pages/createStore';
 import type { OverallState } from '../application/ApplicationTypes';
+import { store } from '../application/store';
 import { combineSagaHandlers } from '../redux/utils';
 import { actions } from '../utils/ActionsHelper';
 import Constants from '../utils/Constants';

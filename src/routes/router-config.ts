@@ -1,7 +1,7 @@
 import { type MiddlewareFunction, redirect, replace, type RouteObject } from 'react-router';
+import { store } from 'src/commons/application/store';
 import Constants from 'src/commons/utils/Constants';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
-import { store } from 'src/pages/createStore';
 
 import { createRoutes } from './route-utils';
 

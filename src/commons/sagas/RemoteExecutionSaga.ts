@@ -1,6 +1,7 @@
 import { SlingClient } from '@sourceacademy/sling-client';
 import { pickBy } from 'lodash-es';
 import { call, put, race, select, take } from 'redux-saga/effects';
+import { store } from 'src/commons/application/store';
 import RemoteExecutionActions from 'src/features/remoteExecution/RemoteExecutionActions';
 import {
   type Ev3DevicePeripherals,
@@ -14,7 +15,6 @@ import {
   type DeviceSession,
   type WebSocketEndpointInformation,
 } from 'src/features/remoteExecution/RemoteExecutionTypes';
-import { store } from 'src/pages/createStore';
 
 import InterpreterActions from '../application/actions/InterpreterActions';
 import type { OverallState } from '../application/ApplicationTypes';

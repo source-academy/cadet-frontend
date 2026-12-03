@@ -1,10 +1,10 @@
 import { compressToUTF16 } from 'lz-string';
 import { describe, expect, test } from 'vitest';
 
-import type { OverallState } from '../commons/application/ApplicationTypes';
-import { defaultState } from '../commons/application/ApplicationTypes';
-import { createStore } from './createStore';
-import type { SavedState } from './localStorage';
+import type { OverallState } from './ApplicationTypes';
+import { defaultState } from './ApplicationTypes';
+import { createStore } from './store';
+import type { SavedState } from './storedState';
 
 const mockChangedStoredState: SavedState = {
   achievements: [],

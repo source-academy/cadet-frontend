@@ -1,3 +1,5 @@
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
+
 import type { AchievementState } from '../../features/achievement/AchievementTypes';
 import type { DashboardState } from '../../features/dashboard/DashboardTypes';
 import type { LanguageDirectoryState } from '../../features/directory/LanguageDirectoryTypes';
@@ -5,7 +7,6 @@ import type { PluginDirectoryState } from '../../features/directory/PluginDirect
 import { freshSortState } from '../../features/grading/gradingSortState';
 import type { LeaderboardState } from '../../features/leaderboard/LeaderboardTypes';
 import type { PlaygroundState } from '../../features/playground/PlaygroundTypes';
-import { WORKSPACE_BASE_PATHS } from '../../pages/fileSystem/createInBrowserFileSystem';
 import { type InterpreterError } from '../errors/InterpreterError';
 import { defaultFeatureFlags, type FeatureFlagsState } from '../featureFlags';
 import type { FileSystemState } from '../fileSystem/FileSystemTypes';

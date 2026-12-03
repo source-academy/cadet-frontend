@@ -6,7 +6,7 @@ import { actions } from '../utils/ActionsHelper';
 import GitHubPersistenceSaga from './GitHubPersistenceSaga';
 
 // mock away the store
-vi.mock('../../pages/createStore');
+vi.mock('../application/store');
 
 test('logoutGitHub results in REMOVE_GITHUB_OCTOKIT_OBJECT being dispatched', async () => {
   await expectSaga(GitHubPersistenceSaga)

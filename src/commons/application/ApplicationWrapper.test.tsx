@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { createStore } from 'src/pages/createStore';
+import { createStore } from 'src/commons/application/store';
 import { getFullAcademyRouterConfig, playgroundOnlyRouterConfig } from 'src/routes/router-config';
 import { beforeEach, describe, expect, test } from 'vitest';
 

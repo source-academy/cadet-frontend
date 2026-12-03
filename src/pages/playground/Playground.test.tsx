@@ -7,6 +7,7 @@ import { act } from 'react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
 import { defaultEditorValue, type OverallState } from 'src/commons/application/ApplicationTypes';
+import { createStore } from 'src/commons/application/store';
 import type { Router } from 'src/commons/application/types/CommonsTypes';
 import { visitSideContent } from 'src/commons/sideContent/SideContentActions';
 import sideContentManager from 'src/commons/sideContent/SideContentManager';
@@ -16,7 +17,6 @@ import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import { EditorBinding, WorkspaceSettingsContext } from 'src/commons/WorkspaceSettingsContext';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
 import PluginDirectoryActions from 'src/features/directory/PluginDirectoryActions';
-import { createStore } from 'src/pages/createStore';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import Playground from './Playground';

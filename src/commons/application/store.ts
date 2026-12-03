@@ -4,11 +4,11 @@ import { throttle } from 'lodash-es';
 import createSagaMiddleware from 'redux-saga';
 import type { SourceActionType } from 'src/commons/utils/ActionsHelper';
 
-import { defaultState, type OverallState } from '../commons/application/ApplicationTypes';
-import rootReducer from '../commons/application/reducers/RootReducer';
-import MainSaga from '../commons/sagas/MainSaga';
-import { generateOctokitInstance } from '../commons/utils/GitHubPersistenceHelper';
-import { loadStoredState, type SavedState, saveState } from './localStorage';
+import MainSaga from '../sagas/MainSaga';
+import { generateOctokitInstance } from '../utils/GitHubPersistenceHelper';
+import { defaultState, type OverallState } from './ApplicationTypes';
+import rootReducer from './reducers/RootReducer';
+import { loadStoredState, type SavedState, saveState } from './storedState';
 
 // FIXME: Hotfix: Disable auto freezing of states for RTK as this breaks the code evaluation sagas
 setAutoFreeze(false);

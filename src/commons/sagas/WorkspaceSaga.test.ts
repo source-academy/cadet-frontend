@@ -12,14 +12,15 @@ import { ErrorType, type InterpreterError } from '../errors/InterpreterError';
 // Mock createStore to prevent Immer auto-freeze from freezing defaultWorkspaceManager.
 // Importing RequestsSaga triggers store creation via createStore, and due to ES module
 // hoisting, rootReducer initializes (freezing shared state) before setAutoFreeze(false) runs.
-vi.mock('../../pages/createStore', () => ({
+vi.mock('../application/store', () => ({
   store: { getState: () => ({ session: {} }) },
   createStore: vi.fn(),
 }));
 
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
+
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
 import {} from '../../features/directory/testCaseLanguage';
-import { WORKSPACE_BASE_PATHS } from '../../pages/fileSystem/createInBrowserFileSystem';
 import InterpreterActions from '../application/actions/InterpreterActions';
 import SessionActions from '../application/actions/SessionActions';
 import {

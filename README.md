@@ -175,6 +175,8 @@ There are a few additional environment variables that are used when building and
 
 - `src/routes/`: route configuration, lazy route modules, and shared route layouts. Use kebab-case for route filenames and folders, retaining layout/group markers such as `_layout` and `_chatbot`. URL paths and parameter names are mapped explicitly in the router configuration.
 - `src/pages/`: existing screen implementations and their supporting components.
+- `src/bootstrap/`: startup integrations, including browser filesystem initialization.
+- `src/commons/application/`: the application store, persisted state, and application/session contracts.
 - `src/commons/ui/`: reusable UI elements such as controls, forms, dialogs, sidebars, and notification badges, with their local hooks, styles, tests, and snapshots.
 - `src/commons/hooks/`: focused hook modules. Import hooks from their individual files so generic hooks stay separate from session, Redux, and viewport dependencies.
 - Other `src/commons/` folders: application-specific modules such as grading, editors, and workspaces, plus application state, domain types, sagas, shared hooks, and infrastructure utilities.
@@ -219,7 +221,7 @@ When Knip reports something:
 
 The repo's `knip.json` has three pieces:
 
-- `entry` — the static entry points Knip starts analysis from. We list `src/index.tsx` (the React root), `src/service-worker.ts` (the PWA worker, referenced as `swSrc` in `rsbuild.config.ts`), and `src/sw/precache.ts` (imported by the service worker). Saga roots are reached transitively through `src/pages/createStore.ts`, which `index.tsx` imports.
+- `entry` — the static entry points Knip starts analysis from. We list `src/index.tsx` (the React root), `src/service-worker.ts` (the PWA worker, referenced as `swSrc` in `rsbuild.config.ts`), and `src/sw/precache.ts` (imported by the service worker). Saga roots are reached transitively through `src/commons/application/store.ts`, which `index.tsx` imports.
 - `ignore` — files that Knip should not try to analyse, e.g. test files,  test mocks under `src/commons/mocks/`, etc.
 - `ignoreDependencies` — packages that are reported by Knip as unused but that we have manually verified are genuinely used (transitive-only consumers, build-pipeline injections, CSS-only `@import` paths, alias references in `vitest.config.ts`, etc.). Add a new entry whenever Knip produces a false positive; remove an entry whenever the referenced package is finally deleted.
 
