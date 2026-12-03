@@ -1,21 +1,23 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { setAutoFreeze } from 'immer';
 import { throttle } from 'lodash-es';
-import createSagaMiddleware from 'redux-saga';
+import createSagaMiddleware, { type Saga } from 'redux-saga';
 import type { SourceActionType } from 'src/commons/utils/ActionsHelper';
 
-import MainSaga from '../sagas/MainSaga';
 import { generateOctokitInstance } from '../utils/GitHubPersistenceHelper';
 import { defaultState, type OverallState } from './ApplicationTypes';
 import rootReducer from './reducers/RootReducer';
 import { loadStoredState, type SavedState, saveState } from './storedState';
+
+const STORED_STATE_THROTTLE_MS = 1_000;
+const DEVTOOLS_HISTORY_LIMIT = 300;
 
 // FIXME: Hotfix: Disable auto freezing of states for RTK as this breaks the code evaluation sagas
 setAutoFreeze(false);
 
 export const store = createStore();
 
-export function createStore() {
+export function createStore(rootSaga?: Saga) {
   const sagaMiddleware = createSagaMiddleware();
   const middleware = [sagaMiddleware];
   const initialStore = loadStore(loadStoredState()) || defaultState;
@@ -25,21 +27,24 @@ export function createStore() {
     // Fix for redux-saga type incompatibility
     // See: https://github.com/reduxjs/redux-toolkit/issues/3950
     middleware: middleware as any,
-    devTools: { serialize: true, maxAge: 300 },
+    devTools: { serialize: true, maxAge: DEVTOOLS_HISTORY_LIMIT },
     // We already provide the generic type argument, so we put
     // `as any` to prevent excessively long type inference
     preloadedState: initialStore as any,
     // TODO: Sentry Redux integration once we update to RTK2
   });
-  sagaMiddleware.run(MainSaga);
+
+  if (rootSaga) {
+    sagaMiddleware.run(rootSaga);
+  }
 
   createdStore.subscribe(
     throttle(() => {
       saveState(createdStore.getState());
-    }, 1000),
+    }, STORED_STATE_THROTTLE_MS),
   );
 
-  return createdStore;
+  return Object.assign(createdStore, { runSaga: sagaMiddleware.run });
 }
 
 function loadStore(loadedStore: SavedState | undefined) {

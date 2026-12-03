@@ -5,10 +5,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import AchievementActions from 'src/features/achievement/AchievementActions';
+import { createSourceAcademyGame } from 'src/features/game/createSourceAcademyGame';
 import { saveData } from 'src/features/game/save/GameSaveRequests';
 import type { FullSaveState } from 'src/features/game/save/GameSaveTypes';
 import type { AccountInfo } from 'src/features/game/SourceAcademyGame';
-import SourceAcademyGame, { createSourceAcademyGame } from 'src/features/game/SourceAcademyGame';
+import SourceAcademyGame from 'src/features/game/SourceAcademyGame';
+
+const GAME_RESIZE_SETTLE_DELAY_MS = 100;
 
 function Game() {
   const session = useAppSelector(state => state.session);
@@ -113,7 +116,7 @@ function Game() {
   // is still the fullscreen height.
   // To fix this, we delay handleResize by 100ms.
   const delayedHandleResize = useCallback(() => {
-    setTimeout(handleResize, 100);
+    setTimeout(handleResize, GAME_RESIZE_SETTLE_DELAY_MS);
   }, [handleResize]);
 
   useEffect(() => {

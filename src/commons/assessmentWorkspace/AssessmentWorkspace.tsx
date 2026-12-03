@@ -86,6 +86,9 @@ import {
 } from '../workspace/WorkspaceTypes';
 import AssessmentWorkspaceGradingResult from './AssessmentWorkspaceGradingResult';
 
+const SAVE_BUTTON_RESET_DELAY_MS = 3_000;
+const ASSESSMENT_REFRESH_DELAY_MS = 1_000;
+
 export type AssessmentWorkspaceProps = {
   assessmentId: number;
   needsPassword: boolean;
@@ -733,7 +736,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       }
       setTimeout(() => {
         setIsSaving(false);
-      }, 3000);
+      }, SAVE_BUTTON_RESET_DELAY_MS);
     };
 
     const checkLastModified = () => {
@@ -767,7 +770,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       handleSave(question.id, editorTabs[0].value);
       setTimeout(() => {
         handleAssessmentFetch(props.assessmentId);
-      }, 1000);
+      }, ASSESSMENT_REFRESH_DELAY_MS);
     };
 
     const onClickResetTemplate = () => {

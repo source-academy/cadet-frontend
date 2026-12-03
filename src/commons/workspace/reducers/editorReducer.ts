@@ -2,7 +2,7 @@ import type { ActionReducerMapBuilder } from '@reduxjs/toolkit';
 
 import { ensureLeadingSlash } from '../../fileSystem/utils';
 import WorkspaceActions from '../WorkspaceActions';
-import { getWorkspaceLocation } from '../WorkspaceReducer';
+import { getWorkspaceLocation } from '../workspaceLocation';
 import type { EditorTabState, WorkspaceManagerState } from '../WorkspaceTypes';
 
 export const handleEditorActions = (builder: ActionReducerMapBuilder<WorkspaceManagerState>) => {

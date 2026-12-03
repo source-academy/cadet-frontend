@@ -17,6 +17,7 @@ import ReactMde from 'react-mde';
 import type { AutogradingResult, LLMPrompt } from 'src/commons/assessment/AssessmentTypes';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useTokens } from 'src/commons/hooks/useTokens';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
 import SessionActions from '../../../../commons/application/actions/SessionActions';
 import { postGenerateComments, saveFinalComment } from '../../../../commons/sagas/RequestsSaga';
@@ -224,7 +225,7 @@ function GradingEditor(props: Props) {
       setXpAdjustmentInput(props.xpAdjustment!.toString());
       setEditorValue(props.comments);
       // TODO: Check (not sure how) if this results in a regression.
-      showSuccessMessage('Discarded!', 1000);
+      showSuccessMessage('Discarded!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     }
   };
 

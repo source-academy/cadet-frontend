@@ -13,6 +13,8 @@ import {
 import { showDangerMessage } from '../../utils/notifications/NotificationsHelper';
 import { isExpired, isReleased } from './DateHelper';
 
+const CIRCULAR_DEPENDENCY_WARNING_TIMEOUT_MS = 30_000;
+
 /**
  * An AchievementNode item encapsulates all important information of an achievement item
  *
@@ -802,7 +804,10 @@ class AchievementInferencer {
         // Note: not the best error handling practice, but as long as admin verifies the
         // data in AchievementPreview and do not publish new achievements with circular
         // dependency error, it should be suffice
-        showDangerMessage(`Circular dependency detected in achievement ${title}`, 30000);
+        showDangerMessage(
+          `Circular dependency detected in achievement ${title}`,
+          CIRCULAR_DEPENDENCY_WARNING_TIMEOUT_MS,
+        );
       }
       for (const grandchildUuid of this.getDescendants(childUuid)) {
         // Newly added grandchild is appended to the back of the set.

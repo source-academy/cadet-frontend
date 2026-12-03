@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { createGame } from 'src/features/game/createSourceAcademyGame';
 import type { AccountInfo } from 'src/features/game/SourceAcademyGame';
 import SourceAcademyGame, { GameType } from 'src/features/game/SourceAcademyGame';
-import { gameSimulatorConfig } from 'src/features/gameSimulator/GameSimulatorConstants';
+import { gameSimulatorConfig } from 'src/features/gameSimulator/gameSimulatorConfig';
 import { GameSimulatorState } from 'src/features/gameSimulator/GameSimulatorTypes';
 
 import AssetViewer from '../../../features/gameSimulator/subcomponents/assetViewer/AssetViewer';
@@ -10,7 +11,7 @@ import ChapterPublisher from '../../../features/gameSimulator/subcomponents/chap
 import ChapterSimulator from '../../../features/gameSimulator/subcomponents/chapterSimulator/ChapterSimulator';
 
 const createGameSimulatorGame = () => {
-  return new SourceAcademyGame(gameSimulatorConfig, GameType.Simulator);
+  return createGame(gameSimulatorConfig, GameType.Simulator);
 };
 
 /**

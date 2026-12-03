@@ -2,7 +2,7 @@ import { AnimType, AssetType } from '../assets/AssetsTypes';
 import { screenCenter, screenSize } from '../commons/CommonConstants';
 import { createEmptyLocation } from '../location/GameMapHelper';
 import StringUtils from '../utils/StringUtils';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 
 /**
  * This class parses the "locations" paragraphs,
@@ -20,16 +20,16 @@ export default class LocationDetailsParser {
   public static parse(locationDetails: string[]) {
     locationDetails.forEach(locationDetail => {
       const [id, shortPath, name, type, frame] = StringUtils.splitByChar(locationDetail, ',');
-      Parser.validator.registerId(id);
+      ParserContext.validator.registerId(id);
 
-      Parser.checkpoint.map.addLocation(id, {
+      ParserContext.checkpoint.map.addLocation(id, {
         ...createEmptyLocation(),
         id,
         name,
         assetKey: this.locationAssetKey(shortPath),
       });
 
-      Parser.checkpoint.map.addMapAsset(this.locationAssetKey(shortPath), {
+      ParserContext.checkpoint.map.addMapAsset(this.locationAssetKey(shortPath), {
         type: AssetType[type as keyof typeof AssetType] || AssetType.Image,
         key: id,
         path: this.locationPath(shortPath),

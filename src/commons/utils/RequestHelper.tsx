@@ -1,6 +1,7 @@
 import { Button } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
 import { store } from 'src/commons/application/store';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
 import { assessmentFullPathRegex } from 'src/features/academy/AcademyTypes';
 
 import type { Tokens } from '../application/types/SessionTypes';
@@ -59,12 +60,12 @@ export const request = async (
   try {
     const url = rawUrl ? rawUrl : `${Constants.backendUrl}/v2/${path}`;
     const resp = await fetch(url, fetchOptions);
-    if (resp.ok || resp.status === 409) {
+    if (resp.ok || resp.status === HTTP_STATUS.CONFLICT) {
       return resp;
     }
 
     // Non-unauthorized errors (these don't need to trigger refresh token flow)
-    if (resp.status !== 401) {
+    if (resp.status !== HTTP_STATUS.UNAUTHORIZED) {
       showWarningMessage(opts.errorMessage ? opts.errorMessage : getResponseErrorMessage(resp));
       return null;
     }
@@ -98,7 +99,7 @@ export const request = async (
         return retriedResp;
       }
 
-      if (retriedResp.status === 401) {
+      if (retriedResp.status === HTTP_STATUS.UNAUTHORIZED) {
         // Something went wrong with the refreshed access token (this should never happen)
         throw Error('Invalid refreshed access token');
       }

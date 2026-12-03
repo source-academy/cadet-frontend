@@ -2,6 +2,7 @@ import { Icon } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import path from 'path';
 import { useState } from 'react';
+import { BROWSER_FS_DIRECTORY_MODE } from 'src/commons/fileSystem/fileSystemConstants';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import { showSimpleErrorDialog } from '../utils/DialogHelper';
@@ -82,7 +83,7 @@ function FileSystemView({ workspaceLocation, basePath }: Props) {
         return;
       }
 
-      fileSystem.mkdir(newDirectoryPath, 777, err => {
+      fileSystem.mkdir(newDirectoryPath, BROWSER_FS_DIRECTORY_MODE, err => {
         if (err) {
           console.error(err);
         }

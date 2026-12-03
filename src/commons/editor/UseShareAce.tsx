@@ -18,6 +18,8 @@ import { getDocInfoFromSessionId, getSessionUrl } from '../collabEditing/CollabE
 import { showSuccessMessage } from '../utils/notifications/NotificationsHelper';
 import type { EditorHook } from './Editor';
 
+const COLLABORATION_STATUS_POLL_INTERVAL_MS = 5_000;
+
 // The collaboration connection reads committed props without being recreated on every edit.
 
 const color = getColor();
@@ -143,7 +145,7 @@ const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
       }
     };
     // Checks connection status every 5sec
-    interval = setInterval(checkStatus, 5000);
+    interval = setInterval(checkStatus, COLLABORATION_STATUS_POLL_INTERVAL_MS);
 
     WS.addEventListener('open', () => {
       propsRef.current.handleSetSharedbConnected!(true);

@@ -9,6 +9,7 @@ import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-rout
 import { defaultEditorValue, type OverallState } from 'src/commons/application/ApplicationTypes';
 import { createStore } from 'src/commons/application/store';
 import type { Router } from 'src/commons/application/types/CommonsTypes';
+import MainSaga from 'src/commons/sagas/MainSaga';
 import { visitSideContent } from 'src/commons/sideContent/SideContentActions';
 import sideContentManager from 'src/commons/sideContent/SideContentManager';
 import { SideContentType } from 'src/commons/sideContent/SideContentTypes';
@@ -51,7 +52,7 @@ describe('Playground tests', () => {
     store.getState().workspaces.playground.editorTabs[0].value;
 
   beforeEach(() => {
-    mockStore = createStore();
+    mockStore = createStore(MainSaga);
     // The plugin directory is fetched at startup; the tabs of the tool evaluators come from it.
     mockStore.dispatch(PluginDirectoryActions.setPlugins(plugins));
     routes = [

@@ -32,8 +32,8 @@ import GithubActions from 'src/features/github/GitHubActions';
 import PersistenceActions from 'src/features/persistence/PersistenceActions';
 import {
   generateLzString,
+  resetShareLink,
   shortenURL,
-  updateShortURL,
 } from 'src/features/playground/PlaygroundActions';
 import Messages, { sendToWebview } from 'src/features/vscode/messages';
 
@@ -132,7 +132,7 @@ function Playground(props: PlaygroundProps) {
     return languages.findIndex(language => language.id === selectedLanguageId) + 1;
   });
   const fileSystem = useAppSelector(state => state.fileSystem.inBrowserFileSystem);
-  const { queryString, shortURL, persistenceFile, githubSaveInfo } = useAppSelector(
+  const { queryString, shareLink, persistenceFile, githubSaveInfo } = useAppSelector(
     state => state.playground,
   );
   const { googleUser: persistenceUser, githubOctokitObject } = useAppSelector(
@@ -437,9 +437,9 @@ function Playground(props: PlaygroundProps) {
       <ControlBarShareButton
         handleGenerateLz={() => dispatch(generateLzString())}
         handleShortenURL={s => dispatch(shortenURL(s))}
-        handleUpdateShortURL={s => dispatch(updateShortURL(s))}
+        handleResetShareLink={() => dispatch(resetShareLink())}
         queryString={qs}
-        shortURL={shortURL}
+        shareLink={shareLink}
         isSicp={isSicpEditor}
         key="share"
       />
@@ -451,7 +451,7 @@ function Playground(props: PlaygroundProps) {
     queryString,
     selectedEvaluatorId,
     selectedLanguageId,
-    shortURL,
+    shareLink,
   ]);
 
   // Language Directory's foldersEnabled (defaults to true when the field is

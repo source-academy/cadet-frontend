@@ -33,6 +33,8 @@ import GradingSortIcon from './GradingSortIcon';
 import GradingSubmissionFilters from './GradingSubmissionFilters';
 import { generateCols } from './gradingSubmissionsTableUtils';
 
+const FILTER_CHANGE_DEBOUNCE_MS = 300;
+
 const disabledEditModeCols: string[] = [ColumnFields.actionsIndex];
 
 const disabledFilterModeCols: string[] = [ColumnFields.xp, ColumnFields.actionsIndex];
@@ -139,7 +141,10 @@ function GradingSubmissionTable({
     suppressPaginationPanel: true,
   };
 
-  const debouncedUpdateCellFilters = useMemo(() => debounce(setCellFilters, 300), []);
+  const debouncedUpdateCellFilters = useMemo(
+    () => debounce(setCellFilters, FILTER_CHANGE_DEBOUNCE_MS),
+    [],
+  );
 
   // Converts the columnFilters array into backend query parameters.
   const backendFilterParams = useMemo(() => {

@@ -34,6 +34,9 @@ import {
   selectVersionSaga,
 } from './helpers/versionHistory';
 
+const AUTOCOMPLETE_TIMEOUT_MS = 3_000;
+const LOCAL_COMPLETION_SCORE_BONUS = 1_000;
+
 const WorkspaceSaga = combineSagaHandlers({
   [WorkspaceActions.addHtmlConsoleError.type]: function* (action) {
     yield put(actions.handleConsoleLog(action.payload.workspaceLocation, action.payload.errorMsg));
@@ -166,7 +169,7 @@ const WorkspaceSaga = combineSagaHandlers({
       //const names: AutoCompleteEntry[] = yield take(channel);
       const { names, timeout }: { names?: AutoCompleteEntry[]; timeout?: true } = yield race({
         names: take(channel),
-        timeout: delay(3000),
+        timeout: delay(AUTOCOMPLETE_TIMEOUT_MS),
       });
 
       if (timeout || !names) {
@@ -183,7 +186,9 @@ const WorkspaceSaga = combineSagaHandlers({
           value: name.name,
           caption: name.name,
           docHTML: name.docHTML,
-          score: name.score ? name.score + 1000 : 1000, // Prioritize suggestions from code
+          score: name.score
+            ? name.score + LOCAL_COMPLETION_SCORE_BONUS
+            : LOCAL_COMPLETION_SCORE_BONUS, // Prioritize suggestions from code
           name: undefined,
         })),
       );

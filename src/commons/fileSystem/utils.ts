@@ -1,6 +1,7 @@
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import Stats from 'browserfs/dist/node/core/node_fs_stats';
 import path from 'path';
+import { BROWSER_FS_DIRECTORY_MODE } from 'src/commons/fileSystem/fileSystemConstants';
 import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 
 import type { WorkspaceLocation } from '../workspace/WorkspaceTypes';
@@ -245,7 +246,7 @@ export const writeFileRecursively = (
             return;
           }
 
-          fileSystem.mkdir(dirPath, 777, err => {
+          fileSystem.mkdir(dirPath, BROWSER_FS_DIRECTORY_MODE, err => {
             if (err) {
               reject(err);
               return;

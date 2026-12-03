@@ -19,6 +19,9 @@ import { store } from '../../application/store';
 import sideContentManager from '../../sideContent/SideContentManager';
 import type { SideContentLocation } from '../../sideContent/SideContentTypes';
 
+const WEB_PLUGIN_DIRECTORY_RETRY_LIMIT = 50;
+const WEB_PLUGIN_DIRECTORY_POLL_INTERVAL_MS = 100;
+
 type PreparedConductor = {
   path: string;
   evaluatorUrl: string;
@@ -27,11 +30,9 @@ type PreparedConductor = {
   tabService: DeferredConductorTabService;
   moduleLoaderPlugin: ModuleLoaderWebPlugin;
   setFiles: (files: Record<string, string>) => void;
-  // Set the moment a Run actually uses this instance. evalCode.ts's own run-teardown terminates a
-  // consumed conductor's Worker unconditionally right after the run completes, so a consumed
-  // instance's conduit must never be handed out again for anything that needs a live one - only its
-  // tabs (already on screen) remain valid to reuse. See ensurePreparedConductorSaga.
-  consumed: boolean;
+  // Allocation transfers the live conduit to a REPL session. It may keep executing chunks,
+  // but must never be allocated again. Tabs can outlive that session until this resource is released.
+  lifecycle: 'prepared' | 'allocated' | 'released';
 };
 
 type GetPreparedConductorOptions = {
@@ -123,15 +124,14 @@ async function fetchEvaluatorObjectUrl(path: string): Promise<string> {
 }
 
 /**
- * Frees `conductor`'s Worker/blob/autocomplete-plugin, leaving its tabs registered. Deliberately
- * synchronous, not async - `IConduit.terminate()` is itself synchronous, and the pre-rewrite code's
- * `await` on it only turned a throw into a silently-swallowed unhandled rejection (see
- * `terminatePreparedConductor`'s doc comment). Always safe to call even when evalCode.ts's own
- * run-teardown already terminated this conductor's conduit directly - the ordinary case for any
- * conductor that was ever actually Run - since that just means `conduit.terminate()` throws here,
- * caught and ignored.
+ * Releases the worker, blob URL, and autocomplete plugin exactly once. A REPL session may
+ * already have terminated the conduit; that does not prevent releasing the other resources.
+ * Tab ownership is handled separately by terminatePreparedConductor.
  */
 function releasePreparedConductor(conductor: PreparedConductor): void {
+  if (conductor.lifecycle === 'released') {
+    return;
+  }
   // lookupPlugin throws (rather than returning null) when the plugin was never registered on this
   // conductor instance, e.g. if it was cleaned up before the runner ever requested the autocomplete
   // plugin.
@@ -145,16 +145,17 @@ function releasePreparedConductor(conductor: PreparedConductor): void {
   try {
     conductor.conduit.terminate();
   } catch {
-    // already terminated by evalCode.ts's own run teardown - the ordinary case, not exceptional
+    // already terminated by evalCode.ts's REPL-session teardown - the ordinary case, not exceptional
   }
   URL.revokeObjectURL(conductor.evaluatorUrl);
+  conductor.lifecycle = 'released';
 }
 
 /**
  * Tears `conductor` down completely: unregisters its tabs first, synchronously and unconditionally,
  * then releases its Worker/blob. Tabs must go first - this is the fix for a bug the pre-rewrite code
  * had: its single async `terminatePreparedConductor` awaited `conduit.terminate()` *before*
- * unregistering tabs, but evalCode.ts's own `finally` already terminates every Run's conduit - so for
+ * unregistering tabs, but evalCode.ts also terminates conduits when REPL sessions end - so for
  * any conductor that had ever been Run, that await threw, and because the whole call was fired via
  * `void terminatePreparedConductor(...)`, the rejection was silently swallowed and
  * `tabService.unregisterAll()` on the next line never ran. Its tabs, and its conduit, leaked for the
@@ -174,7 +175,7 @@ async function resolveWebPluginUrl(
   pluginId: string,
   moduleLoaderPlugin: ModuleLoaderWebPlugin,
 ): Promise<string | undefined> {
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; attempt < WEB_PLUGIN_DIRECTORY_RETRY_LIMIT; attempt++) {
     const url =
       store.getState().pluginDirectory.pluginMap?.[pluginId]?.resolutions?.[PluginType.WEB];
     if (url) {
@@ -189,7 +190,7 @@ async function resolveWebPluginUrl(
     if (moduleUrl) {
       return moduleUrl;
     }
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => setTimeout(resolve, WEB_PLUGIN_DIRECTORY_POLL_INTERVAL_MS));
   }
   return undefined;
 }
@@ -255,7 +256,7 @@ async function createPreparedConductor(path: string): Promise<PreparedConductor>
     conduit,
     tabService,
     moduleLoaderPlugin,
-    consumed: false,
+    lifecycle: 'prepared',
     setFiles: (files: Record<string, string>) => {
       currentFiles = files;
     },
@@ -271,7 +272,7 @@ async function createPreparedConductor(path: string): Promise<PreparedConductor>
  *    drives tab display), so reusing it is always safe and avoids rebuilding, and blanking, whatever
  *    the student is currently looking at.
  * 2. Failing that - or when `forceFresh` skips step 1 entirely, because the caller specifically needs
- *    a conduit that's actually alive (see `getPreparedConductorSaga`, used for both an actual Run and
+ *    an unallocated conduit (see `getPreparedConductorSaga`, used for both an actual Run and
  *    autocomplete requests) - the newest not-yet-consumed instance for this path is reused instead.
  *    This is what makes a post-Run warm spare actually get used by the *next* Run, rather than being
  *    ignored in favour of building yet another one from scratch.
@@ -287,7 +288,7 @@ function* ensurePreparedConductorSaga(
   }
   for (let i = session.conductors.length - 1; i >= 0; i--) {
     const candidate = session.conductors[i];
-    if (candidate.path === path && !candidate.consumed) {
+    if (candidate.path === path && candidate.lifecycle === 'prepared') {
       return candidate;
     }
   }
@@ -392,7 +393,7 @@ export function* preloadConductorEvaluatorSaga(
 function pruneConsumedConductors(session: ConductorSession): void {
   for (let i = session.conductors.length - 1; i >= 0; i--) {
     const conductor = session.conductors[i];
-    if (conductor === session.activeConductor || !conductor.consumed) {
+    if (conductor === session.activeConductor || conductor.lifecycle !== 'allocated') {
       continue;
     }
     if (conductor.tabService.hasForwardedTabs()) {
@@ -405,10 +406,10 @@ function pruneConsumedConductors(session: ConductorSession): void {
 
 /**
  * Returns a conductor for the current session's selected evaluator path, for either an actual Run
- * (`consume: true`) or an autocomplete request. Both need a conduit that's actually alive, so this
+ * (`consume: true`) or an autocomplete request. Both need an unallocated conduit, so this
  * always resolves via `ensurePreparedConductorSaga`'s `forceFresh` path rather than whatever's
  * currently displayed — see that function's doc comment for why a displayed conductor isn't
- * necessarily a *live* one (it may already have been consumed by an earlier Run).
+ * necessarily available for allocation (it may belong to an earlier REPL session or have ended).
  */
 export function* getPreparedConductorSaga(options?: GetPreparedConductorOptions): SagaIterator<{
   hostPlugin: BrowserHostPlugin;
@@ -435,7 +436,7 @@ export function* getPreparedConductorSaga(options?: GetPreparedConductorOptions)
   // this conductor's tabs to the UI so a Run shows the conductor that actually executed.
   const consume = options?.consume ?? false;
   if (consume) {
-    prepared.consumed = true;
+    prepared.lifecycle = 'allocated';
     activateConductor(session, prepared);
     pruneConsumedConductors(session);
   }

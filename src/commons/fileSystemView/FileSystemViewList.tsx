@@ -82,6 +82,15 @@ function FileSystemViewList({ workspaceLocation, fileSystem, basePath, indentati
             directoryName={dirName}
             indentationLevel={indentationLevel}
             refreshParentDirectory={readDirectory}
+            renderChildren={(childPath, childLevel, refreshKey) => (
+              <FileSystemViewList
+                key={refreshKey}
+                workspaceLocation={workspaceLocation}
+                fileSystem={fileSystem}
+                basePath={childPath}
+                indentationLevel={childLevel}
+              />
+            )}
           />
         );
       })}

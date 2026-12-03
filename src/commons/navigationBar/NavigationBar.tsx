@@ -12,7 +12,7 @@ import {
   Popover,
   Position,
 } from '@blueprintjs/core';
-import { type IconName, IconNames } from '@blueprintjs/icons';
+import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useMemo, useState } from 'react';
 import { type Location, NavLink, useLocation, useMatch } from 'react-router';
@@ -28,21 +28,14 @@ import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
 import { filterNotificationsByType } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
 import classes from './NavigationBar.module.css';
+import type { NavbarEntryInfo } from './NavigationBarTypes';
 import AcademyNavigationBar from './subcomponents/AcademyNavigationBar';
 import {
   assessmentTypesToNavlinkInfo,
   getAcademyNavbarRightInfo,
 } from './subcomponents/academyNavigationBarUtils';
+import DesktopNavLink from './subcomponents/DesktopNavLink';
 import NavigationBarLangSelectButton from './subcomponents/NavigationBarLangSelectButton';
-
-export type NavbarEntryInfo = {
-  to: string;
-  icon: IconName;
-  text: string;
-  disabled?: boolean; // entry is not rendered when disabled
-  hasNotifications?: boolean; // whether to render NotificationBadge
-  hiddenInBreakpoints?: ('xs' | 'sm' | 'md' | 'lg')[]; // hide text in Blueprint breakpoints
-};
 
 function MobileHamburger({ navlinks }: { navlinks: NavbarEntryInfo[] }) {
   // Don't render drawer when there are 0 navlinks in it
@@ -347,29 +340,6 @@ function NavigationBar() {
         <AcademyNavigationBar assessmentTypes={assessmentTypes} />
       ) : null}
     </>
-  );
-}
-
-export function DesktopNavLink(props: NavbarEntryInfo) {
-  const responsive = useResponsive();
-  const shouldHide = props.hiddenInBreakpoints?.some(bp => responsive[bp]);
-  return props.disabled ? null : (
-    <NavLink
-      className={({ isActive }) => classNames(isActive && Classes.ACTIVE)}
-      to={props.to}
-      key={props.text}
-      title={props.text}
-    >
-      <Button variant="minimal" icon={props.icon}>
-        {!shouldHide && props.text}
-      </Button>
-      {props.hasNotifications && (
-        <NotificationBadge
-          notificationFilter={filterNotificationsByType(props.text)}
-          disableHover
-        />
-      )}
-    </NavLink>
   );
 }
 

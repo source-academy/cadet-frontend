@@ -7,7 +7,7 @@ import { GamePhaseType } from '../../phase/GamePhaseTypes';
 import SourceAcademyGame from '../../SourceAcademyGame';
 import { HexColor } from '../../utils/StyleUtils';
 import { createBitmapText } from '../../utils/TextUtils';
-import RoomPreview from './RoomPreview';
+import type RoomPreview from './RoomPreview';
 import { RoomConstants, roomDefaultCode, verifiedStyle } from './RoomPreviewConstants';
 
 /**

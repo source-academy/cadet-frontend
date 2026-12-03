@@ -1,6 +1,7 @@
 import { render, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, type RouteObject, RouterProvider } from 'react-router';
+import { startApplicationSagas } from 'src/bootstrap/sagas';
 import { store } from 'src/commons/application/store';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -31,6 +32,7 @@ const renderAtPath = (path: string) =>
 
 describe('textbook route language middleware', () => {
   beforeAll(async () => {
+    startApplicationSagas();
     // Let the init saga finish auto-selecting the default language, so its one-time
     // `setLanguages` -> `setSelectedLanguage` dispatch can't race with the middleware under test.
     await waitFor(() =>

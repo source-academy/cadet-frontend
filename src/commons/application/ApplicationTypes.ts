@@ -139,6 +139,7 @@ export const defaultLeaderboard: LeaderboardState = {
 };
 
 export const defaultPlayground: PlaygroundState = {
+  shareLink: { status: 'idle' },
   githubSaveInfo: { repoName: '', filePath: '' },
 };
 

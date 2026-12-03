@@ -1,54 +1,73 @@
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import { compressToEncodedURIComponent } from 'lz-string';
 import qs from 'query-string';
-import { call, delay, put, race, select } from 'redux-saga/effects';
+import type { SagaIterator } from 'redux-saga';
+import { call, delay, put, race, select, takeEvery, takeLatest } from 'redux-saga/effects';
 import { languageShareFields } from 'src/features/directory/languageIdCodec';
 
 import PlaygroundActions from '../../features/playground/PlaygroundActions';
 import type { OverallState } from '../application/ApplicationTypes';
 import { retrieveFilesInWorkspaceAsRecord } from '../fileSystem/utils';
-import { combineSagaHandlers } from '../redux/utils';
+import type { SourceActionType } from '../utils/ActionsHelper';
 import Constants from '../utils/Constants';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';
-import { selectWorkspace } from './SafeEffects';
+import { selectWorkspace, wrapSaga } from './SafeEffects';
 
-const PlaygroundSaga = combineSagaHandlers({
-  [PlaygroundActions.generateLzString.type]: updateQueryString,
-  [PlaygroundActions.shortenURL.type]: function* ({ payload: keyword }) {
-    const queryString = yield select((state: OverallState) => state.playground.queryString);
-    const errorMsg = 'ERROR';
+const SHORT_LINK_TIMEOUT_MS = 10_000;
 
-    let resp, timeout;
+function* PlaygroundSaga() {
+  yield takeEvery(PlaygroundActions.generateLzString.type, wrapSaga(updateQueryString));
+  // A reset or another request cancels the previous result before it can replace the new state.
+  yield takeLatest(
+    [PlaygroundActions.shortenURL.type, PlaygroundActions.resetShareLink.type],
+    wrapSaga(function* (action: SourceActionType) {
+      if (PlaygroundActions.shortenURL.match(action)) {
+        yield* generateShareLink(action);
+      }
+    }),
+  );
+}
 
-    //we catch and move on if there are errors (plus have a timeout in case)
-    try {
-      const { result, hasTimedOut } = yield race({
-        result: call(shortenURLRequest, queryString, keyword),
-        hasTimedOut: delay(10000),
-      });
+function* generateShareLink({
+  payload: keyword,
+}: ReturnType<typeof PlaygroundActions.shortenURL>): SagaIterator {
+  const queryString = yield select((state: OverallState) => state.playground.queryString);
 
-      resp = result;
-      timeout = hasTimedOut;
-    } catch (_) {
-      // Report a failed request through the same path as a timeout below.
-    }
+  let resp, timeout;
 
-    if (!resp || timeout) {
-      yield put(PlaygroundActions.updateShortURL(errorMsg));
-      return yield call(showWarningMessage, 'Something went wrong trying to create the link.');
-    }
+  //we catch and move on if there are errors (plus have a timeout in case)
+  try {
+    const { result, hasTimedOut } = yield race({
+      result: call(shortenURLRequest, queryString, keyword),
+      hasTimedOut: delay(SHORT_LINK_TIMEOUT_MS),
+    });
 
-    if (resp.status !== 'success' && !resp.shorturl) {
-      yield put(PlaygroundActions.updateShortURL(errorMsg));
-      return yield call(showWarningMessage, resp.message);
-    }
+    resp = result;
+    timeout = hasTimedOut;
+  } catch (_) {
+    // Report a failed request through the same path as a timeout below.
+  }
 
-    if (resp.status !== 'success') {
-      yield call(showSuccessMessage, resp.message);
-    }
-    yield put(PlaygroundActions.updateShortURL(Constants.urlShortenerBase + resp.url.keyword));
-  },
-});
+  if (!resp || timeout) {
+    yield put(PlaygroundActions.updateShareLink({ status: 'failed' }));
+    return yield call(showWarningMessage, 'Something went wrong trying to create the link.');
+  }
+
+  if (resp.status !== 'success' && !resp.shorturl) {
+    yield put(PlaygroundActions.updateShareLink({ status: 'failed' }));
+    return yield call(showWarningMessage, resp.message);
+  }
+
+  if (resp.status !== 'success') {
+    yield call(showSuccessMessage, resp.message);
+  }
+  yield put(
+    PlaygroundActions.updateShareLink({
+      status: 'ready',
+      url: Constants.urlShortenerBase + resp.url.keyword,
+    }),
+  );
+}
 
 export default PlaygroundSaga;
 

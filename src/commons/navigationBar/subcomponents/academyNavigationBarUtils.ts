@@ -2,7 +2,7 @@ import { type IconName, IconNames } from '@blueprintjs/icons';
 import { assessmentTypeLink } from 'src/commons/utils/ParamParseHelper';
 
 import { Role } from '../../application/ApplicationTypes';
-import { type NavbarEntryInfo } from '../NavigationBar';
+import type { NavbarEntryInfo } from '../NavigationBarTypes';
 
 const icons: IconName[] = [
   IconNames.FLAME,

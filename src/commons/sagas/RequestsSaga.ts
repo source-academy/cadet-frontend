@@ -1,4 +1,5 @@
 import { call } from 'redux-saga/effects';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 import { backendParamsToProgressStatus } from 'src/features/grading/GradingUtils';
 import type {
   ContestLeaderboardRow,
@@ -1853,7 +1854,7 @@ const courseId: () => string = () => {
     return `courses/${id}`;
   } else {
     // TODO: Rewrite this logic
-    showWarningMessage(`No course selected!`, 1000);
+    showWarningMessage(`No course selected!`, BRIEF_NOTIFICATION_TIMEOUT_MS);
     throw new Error(`No course selected`);
   }
 };
@@ -1864,7 +1865,7 @@ export const courseIdWithoutPrefix: () => string = () => {
     return `${id}`;
   } else {
     // TODO: Rewrite this logic
-    showWarningMessage(`No course selected!`, 1000);
+    showWarningMessage(`No course selected!`, BRIEF_NOTIFICATION_TIMEOUT_MS);
     throw new Error(`No course selected`);
   }
 };

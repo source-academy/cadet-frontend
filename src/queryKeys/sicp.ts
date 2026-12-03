@@ -1,6 +1,7 @@
 import type { TreeNodeInfo } from '@blueprintjs/core';
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import Constants from 'src/commons/utils/Constants';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
 import type { TocNavigation } from 'src/features/sicp/TableOfContentsHelper';
 
 const baseUrlJs = Constants.sicpBackendUrl + 'json/';
@@ -42,7 +43,7 @@ export const sicp = createQueryKeys('sicp', {
       if (!res.ok) {
         // statusText is blank on HTTP/2 responses (no reason phrase), which is how
         // GitHub Pages serves this content, so status is checked directly instead.
-        throw new Error(res.status === 404 ? 'Not Found' : res.statusText);
+        throw new Error(res.status === HTTP_STATUS.NOT_FOUND ? 'Not Found' : res.statusText);
       }
       return res.json();
     },
@@ -54,7 +55,7 @@ export const sicp = createQueryKeys('sicp', {
       if (!res.ok) {
         // statusText is blank on HTTP/2 responses (no reason phrase), which is how
         // GitHub Pages serves this content, so status is checked directly instead.
-        throw new Error(res.status === 404 ? 'Not Found' : res.statusText);
+        throw new Error(res.status === HTTP_STATUS.NOT_FOUND ? 'Not Found' : res.statusText);
       }
       return await res.json();
     },

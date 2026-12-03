@@ -22,6 +22,7 @@ import { triggerSyncLogs } from 'src/features/eventLogging/client';
 import App from './App';
 import { initializeAgGridModules } from './bootstrap/agGrid';
 import { createInBrowserFileSystem } from './bootstrap/fileSystem';
+import { startApplicationSagas } from './bootstrap/sagas';
 import { initializeSentryLogging } from './bootstrap/sentry';
 
 SyntaxHighlighter.registerLanguage('javascript', javascript);
@@ -29,6 +30,7 @@ SyntaxHighlighter.registerLanguage('python', python);
 
 initializeSentryLogging();
 initializeAgGridModules();
+startApplicationSagas();
 
 const rootContainer = document.getElementById('root') as HTMLElement;
 const root = createRoot(rootContainer);

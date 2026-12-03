@@ -1,9 +1,9 @@
 import type { SoundAsset } from '../assets/AssetsTypes';
 import SoundAssets from '../assets/SoundAssets';
+import type { GameCheckpoint } from '../chapter/GameChapterTypes';
 import type { ItemId } from '../commons/CommonTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import { GameSoundType } from '../sound/GameSoundTypes';
-import Parser from './Parser';
 
 export enum GameEntityType {
   locations = 'locations',
@@ -48,15 +48,20 @@ export default class ParserValidator {
   private gameItemAsserts: Map<GameItemType, AssertionDetail[]>;
   private gameEntityAsserts: Map<GameEntityType, AssertionDetail[]>;
   private gameAnimAsserts: AssertionDetail[];
-  private gameAnimMaps = [
-    // Game Locations Map
-    Parser.checkpoint.map.getLocations(),
-    // Game Object Prop Map
-    Parser.checkpoint.map[GameItemType.objects],
-  ];
+  private gameAnimMaps: (
+    | ReturnType<GameCheckpoint['map']['getObjectPropMap']>
+    | ReturnType<GameCheckpoint['map']['getLocations']>
+  )[];
   private allItemIds: Set<string>;
 
-  constructor() {
+  constructor(private readonly checkpoint: GameCheckpoint) {
+    this.gameAnimMaps = [
+      // Game Locations Map
+      this.checkpoint.map.getLocations(),
+      // Game Object Prop Map
+      this.checkpoint.map.getObjectPropMap(),
+    ];
+
     this.gameItemAsserts = new Map<GameItemType, AssertionDetail[]>();
     this.gameEntityAsserts = new Map<GameEntityType, AssertionDetail[]>();
     this.gameAnimAsserts = [];
@@ -124,7 +129,7 @@ export default class ParserValidator {
         assertionDetails.forEach((assertionDetail: AssertionDetail) => {
           const { itemId, actionType } = assertionDetail;
           // @ts-expect-error TS 5.0, violating abstraction of class and object using .has
-          if (!Parser.checkpoint.map[gameItemType].has(itemId)) {
+          if (!this.checkpoint.map[gameItemType].has(itemId)) {
             if (actionType) {
               this.actionAssertionError(itemId, gameItemType, actionType);
             }
@@ -183,11 +188,11 @@ export default class ParserValidator {
           const { itemId, actionType } = assertionDetail;
           switch (gameEntityType) {
             case GameEntityType.locations:
-              Parser.checkpoint.map.getLocationAtId(itemId);
+              this.checkpoint.map.getLocationAtId(itemId);
               break;
 
             case GameEntityType.objectives:
-              if (Parser.checkpoint.objectives.getObjectives().get(itemId) === undefined) {
+              if (this.checkpoint.objectives.getObjectives().get(itemId) === undefined) {
                 if (actionType) {
                   this.actionAssertionError(itemId, gameEntityType, actionType);
                 }
@@ -196,7 +201,7 @@ export default class ParserValidator {
               break;
 
             case GameEntityType.tasks:
-              if (Parser.checkpoint.tasks.getAllTasks().get(itemId) === undefined) {
+              if (this.checkpoint.tasks.getAllTasks().get(itemId) === undefined) {
                 if (actionType) {
                   this.actionAssertionError(itemId, gameEntityType, actionType);
                 }
@@ -206,7 +211,7 @@ export default class ParserValidator {
 
             case GameEntityType.bgms: {
               // Count BGMs matching itemId
-              const numberOfBgm = Parser.checkpoint.map
+              const numberOfBgm = this.checkpoint.map
                 .getSoundAssets()
                 .reduce((acc: number, sound: SoundAsset): number => {
                   return (
@@ -229,7 +234,7 @@ export default class ParserValidator {
 
             case GameEntityType.sfxs: {
               // Count SFXs matching itemId
-              const numberOfSfx = Parser.checkpoint.map
+              const numberOfSfx = this.checkpoint.map
                 .getSoundAssets()
                 .reduce((acc: number, sound: SoundAsset): number => {
                   return (

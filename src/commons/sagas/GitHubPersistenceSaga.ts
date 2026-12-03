@@ -3,6 +3,7 @@ import type {
   GetResponseTypeFromEndpointMethod,
 } from '@octokit/types';
 import { call, put, select } from 'redux-saga/effects';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 import GitHubActions from 'src/features/github/GitHubActions';
 
 import * as GitHubUtils from '../../features/github/GitHubUtils';
@@ -40,7 +41,7 @@ function* githubLoginSaga() {
   broadcastChannel.onmessage = receivedMessage => {
     store.dispatch(actions.setGitHubOctokitObject(receivedMessage.data));
     store.dispatch(actions.setGitHubAccessToken(receivedMessage.data));
-    showSuccessMessage('Logged in to GitHub', 1000);
+    showSuccessMessage('Logged in to GitHub', BRIEF_NOTIFICATION_TIMEOUT_MS);
   };
 
   if (!Constants.githubClientId) {
@@ -56,7 +57,7 @@ function* githubLoginSaga() {
 
 function* githubLogoutSaga() {
   yield put(actions.removeGitHubOctokitObjectAndAccessToken());
-  yield call(showSuccessMessage, `Logged out from GitHub`, 1000);
+  yield call(showSuccessMessage, `Logged out from GitHub`, BRIEF_NOTIFICATION_TIMEOUT_MS);
 }
 
 function* githubOpenFileSaga(): any {

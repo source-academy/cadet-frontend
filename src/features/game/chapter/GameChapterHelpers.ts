@@ -1,4 +1,5 @@
 import { sortBy } from 'lodash-es';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
 import { request } from 'src/commons/utils/RequestHelper';
 
 import { store } from '../../../commons/application/store';
@@ -20,7 +21,7 @@ export async function fetchGameChapters(): Promise<GameChapter[]> {
   if (!response) {
     return [];
   }
-  const chapterDetails = response.status === 200 ? await response.json() : [];
+  const chapterDetails = response.status === HTTP_STATUS.OK ? await response.json() : [];
   const sortedChapters = sortBy(chapterDetails, chapterDetail => new Date(chapterDetail.openAt));
   sortedChapters.forEach(chapter => (chapter.filenames = chapter.filenames.map(toTxtPath)));
   return sortedChapters;

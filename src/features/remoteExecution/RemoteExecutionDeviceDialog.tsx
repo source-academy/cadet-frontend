@@ -21,6 +21,8 @@ import { validateNotEmpty } from '../../commons/utils/FormHelper';
 import type { Device } from './RemoteExecutionTypes';
 import { deviceTypes } from './RemoteExecutionTypes';
 
+const QR_SCANNER_RESTART_DELAY_MS = 1;
+
 type Props = {
   isOpen: boolean;
   onClose: () => void;
@@ -195,7 +197,7 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
                     ? FACING_MODE.ENVIRONMENT
                     : FACING_MODE.USER,
                 );
-                setTimeout(() => setShowScanner(true), 1);
+                setTimeout(() => setShowScanner(true), QR_SCANNER_RESTART_DELAY_MS);
               }}
             >
               Change Camera

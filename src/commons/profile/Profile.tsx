@@ -9,6 +9,8 @@ import { AssessmentStatuses, type AssessmentType } from '../assessment/Assessmen
 import Constants from '../utils/Constants';
 import ProfileCard from './ProfileCard';
 
+const XP_PER_FULFILLMENT_LEVEL = 1_000;
+
 export type ProfileProps = OwnProps;
 
 type OwnProps = {
@@ -59,7 +61,7 @@ function Profile(props: ProfileProps) {
 
     const userXp = xp || 0;
     const caFulfillmentLevel = Constants.caFulfillmentLevel;
-    const fullXp = caFulfillmentLevel * 1000;
+    const fullXp = caFulfillmentLevel * XP_PER_FULFILLMENT_LEVEL;
 
     const userDetails = (
       <div className="profile-header shrink-0 text-center pb-[1.75em]">

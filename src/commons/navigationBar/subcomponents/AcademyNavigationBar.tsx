@@ -3,11 +3,12 @@ import { useMemo } from 'react';
 import type { AssessmentType } from 'src/commons/assessment/AssessmentTypes';
 import { useSession } from 'src/commons/hooks/useSession';
 
-import { DesktopNavLink, type NavbarEntryInfo } from '../NavigationBar';
+import type { NavbarEntryInfo } from '../NavigationBarTypes';
 import {
   assessmentTypesToNavlinkInfo,
   getAcademyNavbarRightInfo,
 } from './academyNavigationBarUtils';
+import DesktopNavLink from './DesktopNavLink';
 
 type Props = {
   assessmentTypes?: AssessmentType[];

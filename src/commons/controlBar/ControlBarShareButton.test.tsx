@@ -6,10 +6,10 @@ import ControlBarShareButton from './ControlBarShareButton';
 function shareProps() {
   return {
     queryString: 'https://example.com/playground#program',
-    shortURL: '',
+    shareLink: { status: 'idle' as const },
     handleGenerateLz: vi.fn(),
     handleShortenURL: vi.fn(),
-    handleUpdateShortURL: vi.fn(),
+    handleResetShareLink: vi.fn(),
   };
 }
 
@@ -22,15 +22,21 @@ describe('ControlBarShareButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(props.handleGenerateLz).toHaveBeenCalledOnce();
-    expect(props.handleUpdateShortURL).toHaveBeenCalledWith('');
+    expect(props.handleResetShareLink).toHaveBeenCalledWith();
     const input = await screen.findByPlaceholderText('custom string (optional)');
     fireEvent.change(input, { target: { value: 'my-program' } });
     fireEvent.click(screen.getByRole('button', { name: 'Get Link' }));
 
     expect(props.handleShortenURL).toHaveBeenCalledWith('my-program');
+    rerender(<ControlBarShareButton {...props} shareLink={{ status: 'generating' }} />);
     expect(screen.getByText('Generating Shareable Link...')).toBeInTheDocument();
 
-    rerender(<ControlBarShareButton {...props} shortURL="https://example.com/my-program" />);
+    rerender(
+      <ControlBarShareButton
+        {...props}
+        shareLink={{ status: 'ready', url: 'https://example.com/my-program' }}
+      />,
+    );
     expect(await screen.findByDisplayValue('https://example.com/my-program')).toHaveAttribute(
       'readonly',
     );
@@ -46,11 +52,14 @@ describe('ControlBarShareButton', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Get Link' }));
 
-    rerender(<ControlBarShareButton {...props} shortURL="ERROR" />);
+    rerender(<ControlBarShareButton {...props} shareLink={{ status: 'generating' }} />);
+    rerender(<ControlBarShareButton {...props} shareLink={{ status: 'failed' }} />);
 
     expect(await screen.findByPlaceholderText('custom string (optional)')).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: 'Get Link' }));
     expect(props.handleShortenURL).toHaveBeenLastCalledWith('');
+    rerender(<ControlBarShareButton {...props} shareLink={{ status: 'generating' }} />);
+    expect(screen.getByText('Generating Shareable Link...')).toBeInTheDocument();
   });
 
   test('selects the SICP link when the copy button is clicked', async () => {
@@ -66,5 +75,8 @@ describe('ControlBarShareButton', () => {
     await waitFor(() => expect(select).toHaveBeenCalledOnce());
     expect(input).toHaveFocus();
     expect(props.handleShortenURL).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    expect(input).toHaveValue(props.queryString);
   });
 });

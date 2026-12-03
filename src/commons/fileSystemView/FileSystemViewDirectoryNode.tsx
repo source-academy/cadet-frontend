@@ -3,6 +3,7 @@ import { IconNames } from '@blueprintjs/icons';
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import path from 'path';
 import { useState } from 'react';
+import { BROWSER_FS_DIRECTORY_MODE } from 'src/commons/fileSystem/fileSystemConstants';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import { rmdirRecursively } from '../fileSystem/utils';
@@ -13,7 +14,6 @@ import classes from './FileSystemView.module.css';
 import FileSystemViewContextMenu from './FileSystemViewContextMenu';
 import FileSystemViewFileName from './FileSystemViewFileName';
 import FileSystemViewIndentationPadding from './FileSystemViewIndentationPadding';
-import FileSystemViewList from './FileSystemViewList';
 import FileSystemViewPlaceholderNode from './FileSystemViewPlaceholderNode';
 
 type Props = {
@@ -23,6 +23,11 @@ type Props = {
   directoryName: string;
   indentationLevel: number;
   refreshParentDirectory: () => void;
+  renderChildren: (
+    basePath: string,
+    indentationLevel: number,
+    refreshKey: number,
+  ) => React.ReactNode;
 };
 
 function FileSystemViewDirectoryNode({
@@ -32,6 +37,7 @@ function FileSystemViewDirectoryNode({
   directoryName,
   indentationLevel,
   refreshParentDirectory,
+  renderChildren,
 }: Props) {
   const fullPath = path.join(basePath, directoryName);
 
@@ -134,7 +140,7 @@ function FileSystemViewDirectoryNode({
         return;
       }
 
-      fileSystem.mkdir(newDirectoryPath, 777, err => {
+      fileSystem.mkdir(newDirectoryPath, BROWSER_FS_DIRECTORY_MODE, err => {
         if (err) {
           console.error(err);
         }
@@ -188,15 +194,7 @@ function FileSystemViewDirectoryNode({
           />
         </div>
       )}
-      {isExpanded && (
-        <FileSystemViewList
-          workspaceLocation={workspaceLocation}
-          key={fileSystemViewListKey}
-          fileSystem={fileSystem}
-          basePath={fullPath}
-          indentationLevel={indentationLevel + 1}
-        />
-      )}
+      {isExpanded && renderChildren(fullPath, indentationLevel + 1, fileSystemViewListKey)}
     </div>
   );
 }
