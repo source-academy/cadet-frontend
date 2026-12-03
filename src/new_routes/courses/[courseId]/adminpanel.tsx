@@ -1,5 +1,5 @@
 import { Button, Divider, H1, Intent, Tab, Tabs } from '@blueprintjs/core';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
 import AcademyActions from 'src/features/academy/AcademyActions';
 
@@ -51,8 +51,8 @@ function AdminPanel() {
     dispatch(SessionActions.fetchAdminPanelCourseRegistrations());
   }, [dispatch]);
 
-  useEffect(() => {
-    setCourseConfiguration({
+  const savedCourseConfiguration = useMemo(
+    () => ({
       courseName: session.courseName,
       courseShortName: session.courseShortName,
       viewable: session.viewable,
@@ -71,33 +71,43 @@ function AdminPanel() {
       pixelbotRoutingPrompt: session.pixelbotRoutingPrompt,
       pixelbotAnswerPrompt: session.pixelbotAnswerPrompt,
       feedbackUrl: session.feedbackUrl,
-    });
-  }, [
-    session.courseName,
-    session.courseShortName,
-    session.enableAchievements,
-    session.enableOverallLeaderboard,
-    session.enableContestLeaderboard,
-    session.topLeaderboardDisplay,
-    session.topContestLeaderboardDisplay,
-    session.enableGame,
-    session.enableLlmGrading,
-    session.enablePixelbot,
-    session.moduleHelpText,
-    session.viewable,
-    session.llmModel,
-    session.llmApiUrl,
-    session.llmCourseLevelPrompt,
-    session.pixelbotRoutingPrompt,
-    session.pixelbotAnswerPrompt,
-    session.feedbackUrl,
-  ]);
+    }),
+    [
+      session.courseName,
+      session.courseShortName,
+      session.enableAchievements,
+      session.enableOverallLeaderboard,
+      session.enableContestLeaderboard,
+      session.topLeaderboardDisplay,
+      session.topContestLeaderboardDisplay,
+      session.enableGame,
+      session.enableLlmGrading,
+      session.enablePixelbot,
+      session.moduleHelpText,
+      session.viewable,
+      session.llmModel,
+      session.llmApiUrl,
+      session.llmCourseLevelPrompt,
+      session.pixelbotRoutingPrompt,
+      session.pixelbotAnswerPrompt,
+      session.feedbackUrl,
+    ],
+  );
+  const [previousCourseConfiguration, setPreviousCourseConfiguration] =
+    useState<typeof savedCourseConfiguration>();
+  if (previousCourseConfiguration !== savedCourseConfiguration) {
+    setPreviousCourseConfiguration(savedCourseConfiguration);
+    setCourseConfiguration(savedCourseConfiguration);
+  }
 
   // Re-sync local state whenever the backend's assessment configs change
   // (initial fetch, save round-trip, or another admin edited the same course).
-  useEffect(() => {
+  const [previousAssessmentConfigs, setPreviousAssessmentConfigs] =
+    useState<AssessmentConfiguration[]>();
+  if (previousAssessmentConfigs !== session.assessmentConfigurations) {
+    setPreviousAssessmentConfigs(session.assessmentConfigurations);
     setAssessmentConfigs(session.assessmentConfigurations ?? []);
-  }, [session.assessmentConfigurations]);
+  }
 
   const courseConfigPanelProps = {
     courseConfiguration: courseConfiguration,

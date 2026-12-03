@@ -7,7 +7,7 @@ import {
   Nav as DayPickerNav,
 } from '@daypicker/react';
 import classNames from 'classnames';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import GradingFlex from '../grading/GradingFlex';
 import TimePicker from './TimePicker';
@@ -37,10 +37,12 @@ function DatePicker({
   maxDate,
 }: DatePickerProps) {
   const [selectedDatetime, setSelectedDatetime] = useState<Date | undefined>(value);
+  const [previousValue, setPreviousValue] = useState(value?.getTime());
 
-  useEffect(() => {
+  if (previousValue !== value?.getTime()) {
+    setPreviousValue(value?.getTime());
     setSelectedDatetime(value);
-  }, [value]);
+  }
 
   const handleSelectDate = (date: Date | undefined) => {
     if (selectedDatetime && date) {

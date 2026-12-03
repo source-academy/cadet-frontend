@@ -1,9 +1,9 @@
 import { createActions } from 'src/commons/redux/utils';
+import { freshSortState } from 'src/features/grading/gradingSortState';
 import {
   paginationToBackendParams,
   unpublishedToBackendParams,
 } from 'src/features/grading/GradingUtils';
-import { freshSortState } from 'src/pages/academy/grading/subcomponents/GradingSubmissionsTable';
 import type { OptionType } from 'src/pages/academy/teamFormation/subcomponents/TeamFormationForm';
 
 import type {

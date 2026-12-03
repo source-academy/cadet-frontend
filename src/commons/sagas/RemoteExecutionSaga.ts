@@ -95,7 +95,9 @@ const RemoteExecutionSaga = combineSagaHandlers({
     if (oldClient) {
       try {
         oldClient.disconnect();
-      } catch {}
+      } catch {
+        // A client that has already disconnected still needs its worker torn down below.
+      }
       // Belt-and-braces alongside the remoteExecDisconnect handler's own dispatch of this: a
       // reconnect (picking a device again, or the automatic retry below) replaces `oldClient`
       // without ever going through remoteExecDisconnect, so without this the EV3 Conductor's Worker

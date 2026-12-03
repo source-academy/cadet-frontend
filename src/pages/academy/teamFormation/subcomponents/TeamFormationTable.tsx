@@ -102,6 +102,8 @@ function TeamFormationTable({ group, teams }: TeamFormationTableProps) {
     return false;
   };
 
+  // TanStack Table exposes mutable getters; keep this component out of compiler memoization.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data: teams,
     columns,

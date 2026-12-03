@@ -22,11 +22,10 @@ import 'ace-builds/src-noconflict/keybinding-vim';
 import { Card } from '@blueprintjs/core';
 import * as AceBuilds from 'ace-builds';
 import { Ace, require as acequire, createEditSession } from 'ace-builds';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { IAceEditorProps, IEditorProps } from 'react-ace';
 import AceEditor from 'react-ace';
 import type { IAceEditor } from 'react-ace/lib/types';
-import { objectEntries } from '../utils/TypeHelper';
 import { EditorBinding } from '../WorkspaceSettingsContext';
 import { type KeyFunction, keyBindings } from './EditorHotkeys';
 import type { AceMouseEvent, HighlightedLines, Position } from './EditorTypes';
@@ -43,13 +42,17 @@ import useNavigation from './UseNavigation';
 import useRefactor from './UseRefactor';
 import useShareAce from './UseShareAce';
 
+import { getBreakpointLineNumbers } from './breakpoints';
+
 export type EditorKeyBindingHandlers = { [name in KeyFunction]?: () => void };
 export type EditorHook = (
   inProps: Readonly<EditorProps>,
   outProps: IAceEditorProps,
-  keyBindings: EditorKeyBindingHandlers,
   reactAceRef: React.RefObject<AceEditor | null>,
-) => void;
+) => {
+  editorProps?: Partial<IAceEditorProps>;
+  keyBindings?: EditorKeyBindingHandlers;
+};
 
 export type EditorProps = DispatchProps & EditorStateProps & EditorTabStateProps & OnEvent;
 
@@ -66,7 +69,6 @@ type DispatchProps = {
 type EditorStateProps = {
   editorSessionId: string;
   sessionDetails: { docId: string; readOnly: boolean; owner: boolean } | null;
-  hooks?: EditorHook[];
   editorBinding?: EditorBinding;
   mode?: string;
   setUsers?: React.Dispatch<React.SetStateAction<Record<string, SharedbAceUser>>>;
@@ -162,30 +164,6 @@ const makeHandleGutterClick =
     e.stop();
     handleEditorUpdateBreakpoints(editorTabIndex, e.editor.session.getBreakpoints());
   };
-
-/**
- * Returns an array of breakpoint line numbers (0-indexed) from the Ace Editor's breakpoint
- * array representation.
- *
- * Breakpoints are elements in the array with the value 'ace_breakpoint' where
- * the associated line number is the index of the element in the array.
- *
- * Exported for evalCode.ts, which threads these into a Conductor run's /__run_config__ (as
- * 1-indexed lines) so a gutter click resolves to a breakpoint the same way an explicit
- * `breakpoint()`/`debugger;` call does - see py-slang#383.
- *
- * @param breakpoints The Ace Editor's breakpoint representation.
- */
-export const getBreakpointLineNumbers = (breakpoints: string[]): number[] => {
-  const breakpointLineNumbers: number[] = [];
-  breakpoints.forEach((value: string, index: number) => {
-    if (value !== 'ace_breakpoint') {
-      return;
-    }
-    breakpointLineNumbers.push(index);
-  });
-  return breakpointLineNumbers;
-};
 
 /**
  * Shifts breakpoints in accordance to changes in the code. This is a quality-of-life
@@ -339,28 +317,51 @@ const makeCompleter = (handlePromptAutocomplete: DispatchProps['handlePromptAuto
 
 const EditorBase = memo((props: EditorProps & LocalStateProps) => {
   const reactAceRef: React.RefObject<AceEditor | null> = useRef(null);
-  const [filePath, setFilePath] = useState<string | undefined>(undefined);
+  const filePathRef = useRef<string | undefined>(undefined);
 
   // Refs for things that technically shouldn't change... but just in case.
   const handleEditorUpdateBreakpointsRef = useRef(props.handleEditorUpdateBreakpoints);
   const handlePromptAutocompleteRef = useRef(props.handlePromptAutocomplete);
 
-  const editor = reactAceRef.current?.editor;
-  // Set edit session history when switching to another editor tab.
-  if (editor !== undefined) {
-    if (filePath !== props.filePath) {
+  // Synchronize the session before its value. React-Ace's controlled value update runs
+  // before this effect and would otherwise overwrite the session of the previous tab.
+  useLayoutEffect(() => {
+    const reactAce = reactAceRef.current;
+    if (!reactAce) {
+      return;
+    }
+    const editor = reactAce.editor;
+    if (editor.getSession() !== props.session) {
       // Propagate the current mode to the session being switched in.
       props.session.setMode(editor.getSession().getMode());
       editor.setSession(props.session);
 
       // Give focus to the editor tab only after switching from another tab.
       // This is necessary to prevent 'unstable_flushDiscreteUpdates' warnings.
-      if (filePath !== undefined) {
+      if (filePathRef.current !== undefined && filePathRef.current !== props.filePath) {
         editor.focus();
       }
-      setFilePath(props.filePath);
     }
-  }
+    filePathRef.current = props.filePath;
+
+    if (editor.getValue() !== props.editorValue) {
+      // Match React-Ace's controlled update: preserve selection and suppress edit callbacks.
+      const wasSilent = reactAce.silent;
+      reactAce.silent = true;
+      try {
+        const selection = editor.session.selection.toJSON();
+        editor.setValue(props.editorValue, -1);
+        editor.session.selection.fromJSON(selection);
+        editor.session.setAnnotations([]);
+      } finally {
+        reactAce.silent = wasSilent;
+      }
+    }
+  }, [props.filePath, props.session, props.editorValue]);
+
+  useLayoutEffect(() => {
+    reactAceRef.current?.handleMarkers(getMarkers(props.highlightedLines) ?? []);
+  }, [props.highlightedLines, props.session]);
 
   useEffect(() => {
     handleEditorUpdateBreakpointsRef.current = props.handleEditorUpdateBreakpoints;
@@ -368,11 +369,12 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
   }, [props.handleEditorUpdateBreakpoints, props.handlePromptAutocomplete]);
 
   useEffect(() => {
+    const editor = reactAceRef.current?.editor;
     if (editor === undefined) {
       return;
     }
     displayBreakpoints(editor, props.breakpoints);
-  }, [editor, props.breakpoints]);
+  }, [props.breakpoints, props.session]);
 
   // Handles input into AceEditor causing app to scroll to the top on iOS Safari
   useEffect(() => {
@@ -391,6 +393,7 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
   const conductorMode = useActiveAceMode();
 
   useLayoutEffect(() => {
+    const editor = reactAceRef.current?.editor;
     if (editor === undefined) {
       return;
     }
@@ -400,27 +403,35 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
 
     // NOTE: the two `any`s below are because the Ace editor typedefs are
     // hopelessly incomplete
-    editor.on(
-      'gutterclick' as any,
-      makeHandleGutterClick(handleEditorUpdateBreakpointsRef.current, props.editorTabIndex),
+    const onGutterClick = makeHandleGutterClick(
+      (...args) => handleEditorUpdateBreakpointsRef.current(...args),
+      props.editorTabIndex,
     );
+    editor.on('gutterclick' as any, onGutterClick);
 
     // Change all info annotations to error annotations
-    session.on('changeAnnotation' as any, makeHandleAnnotationChange(session));
-  }, [editor, props.editorTabIndex]);
+    const onAnnotationChange = makeHandleAnnotationChange(session);
+    session.on('changeAnnotation' as any, onAnnotationChange);
+    return () => {
+      editor.off('gutterclick' as any, onGutterClick);
+      session.off('changeAnnotation' as any, onAnnotationChange);
+    };
+  }, [props.editorTabIndex, props.session]);
 
   // Completions come from the evaluator, whichever the language: an evaluator that has none
   // gives none.
   useLayoutEffect(() => {
+    const editor = reactAceRef.current?.editor;
     if (editor === undefined) {
       return;
     }
     acequire('ace/ext/language_tools').setCompleters([
       makeCompleter((...args) => handlePromptAutocompleteRef.current(...args)),
     ]);
-  }, [editor]);
+  }, []);
 
   useLayoutEffect(() => {
+    const editor = reactAceRef.current?.editor;
     if (editor === undefined) {
       return;
     }
@@ -428,17 +439,13 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
     if (newCursorPosition) {
       moveCursor(editor, newCursorPosition);
     }
-  }, [editor, props.newCursorPosition]);
+  }, [props.newCursorPosition, props.session]);
 
   const { handleUpdateHasUnsavedChanges, handleEditorValueChange, handleEditorEval } = props;
   const handleEditorEvalRef = useRef(handleEditorEval);
-  handleEditorEvalRef.current = handleEditorEval;
-
-  const keyHandlers: EditorKeyBindingHandlers = {
-    evaluate: () => {
-      handleEditorEvalRef.current();
-    },
-  };
+  useLayoutEffect(() => {
+    handleEditorEvalRef.current = handleEditorEval;
+  }, [handleEditorEval]);
 
   useLayoutEffect(() => {
     if (!reactAceRef.current) {
@@ -476,18 +483,18 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
     };
   }, [conductorMode]);
 
-  const aceEditorProps: IAceEditorProps = {
+  const baseEditorProps: IAceEditorProps = {
     className: 'react-ace',
     editorProps: {
       $blockScrolling: Infinity,
     },
-    markers: useMemo(() => getMarkers(props.highlightedLines), [props.highlightedLines]),
     fontSize: 17,
     height: '100%',
     highlightActiveLine: false,
     mode: 'text',
     theme: 'source',
-    value: props.editorValue,
+    // Subsequent values and markers are synchronized after selecting the session above.
+    defaultValue: props.editorValue,
     width: '100%',
     setOptions: {
       enableBasicAutocompletion: true,
@@ -497,20 +504,13 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
     keyboardHandler: props.editorBinding,
   };
 
-  // Hooks must not change after an editor is instantiated, so to prevent that
-  // we store the original value and always use that only
-  const [hooks] = useState(props.hooks);
-  if (hooks) {
-    // Note: the following is extremely non-standard use of hooks
-    // DO NOT refactor this into any form where the hook is called from a lambda
-    for (const hook of hooks) {
-      hook(props, aceEditorProps, keyHandlers, reactAceRef);
-    }
-  }
+  const highlighting = useHighlighting(props, baseEditorProps, reactAceRef);
+  const navigation = useNavigation(props, baseEditorProps, reactAceRef);
+  useShareAce(props, baseEditorProps, reactAceRef);
+  const refactoring = useRefactor(props, baseEditorProps, reactAceRef);
+  const onChange = highlighting.editorProps?.onChange;
 
-  const { onChange } = aceEditorProps;
-
-  aceEditorProps.onChange = useCallback(
+  const handleChange = useCallback(
     (newCode: string, delta: Ace.Delta) => {
       if (!reactAceRef.current) {
         return;
@@ -535,15 +535,36 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
     [handleEditorValueChange, props.editorTabIndex, handleUpdateHasUnsavedChanges, onChange],
   );
 
-  aceEditorProps.commands = objectEntries(keyHandlers)
-    .filter(([_, exec]) => exec)
-    .map(([name, exec]) => ({ name, bindKey: keyBindings[name], exec: exec! }));
+  const commands = [
+    { name: 'evaluate', bindKey: keyBindings.evaluate, exec: () => handleEditorEvalRef.current() },
+    {
+      name: 'navigate',
+      bindKey: keyBindings.navigate,
+      exec: () => navigation.keyBindings?.navigate?.(),
+    },
+    {
+      name: 'refactor',
+      bindKey: keyBindings.refactor,
+      exec: () => refactoring.keyBindings?.refactor?.(),
+    },
+    {
+      name: 'highlightScope',
+      bindKey: keyBindings.highlightScope,
+      exec: () => highlighting.keyBindings?.highlightScope?.(),
+    },
+  ];
+  const aceEditorProps: IAceEditorProps = {
+    ...baseEditorProps,
+    ...highlighting.editorProps,
+    onChange: handleChange,
+    commands,
+  };
 
   // Merge in .onEvent ace editor props
   // This prevents user errors such as
   // TRYING TO ADD AN ONCHANGE PROP WHICH KILLS THE ABOVE ONCHANGE.
   // **triggered**
-  EventT.forEach(eventT => {
+  for (const eventT of EventT) {
     const propFn = props[eventT];
     if (propFn) {
       /* eslint-disable */
@@ -564,7 +585,7 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
       }
       /* eslint-enable */
     }
-  });
+  }
 
   // Override the overlayPage function to add an id to the overlay div.
   // This allows the overlay div to be referenced and removed when the editor is unmounted.
@@ -661,22 +682,22 @@ const EditorBase = memo((props: EditorProps & LocalStateProps) => {
 });
 EditorBase.displayName = 'EditorBase';
 
-// don't create a new list every render.
-const hooks = [useHighlighting, useNavigation, useShareAce, useRefactor];
+function createEditorSession(value: string) {
+  // Plain text until the selected language's mode has been loaded (see `useActiveAceMode`).
+  const mode = new (acequire('ace/mode/text').Mode)();
+  return createEditSession(value, mode);
+}
 
 function Editor(props: EditorProps) {
   const [sessions, setSessions] = useState<Record<string, Ace.EditSession>>({});
-
-  // Create new edit session.
-  // Plain text until the selected language's mode has been loaded (see `useActiveAceMode`).
-  const defaultMode = new (acequire('ace/mode/text').Mode)();
-  const defaultEditSession = createEditSession(props.editorValue, defaultMode);
+  // An unnamed document needs the same persistent selection and undo history as a named tab.
+  const [defaultEditSession] = useState(() => createEditorSession(props.editorValue));
 
   // Initialise edit session if file path has not been seen before.
   if (props.filePath !== undefined && sessions[props.filePath] === undefined) {
     setSessions({
       ...sessions,
-      [props.filePath]: defaultEditSession,
+      [props.filePath]: createEditorSession(props.editorValue),
     });
   }
 
@@ -684,7 +705,6 @@ function Editor(props: EditorProps) {
     <EditorBase
       {...props}
       session={props.filePath ? sessions[props.filePath] : defaultEditSession}
-      hooks={hooks}
     />
   );
 }

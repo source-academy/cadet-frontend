@@ -4,11 +4,11 @@ import type { IEvaluatorDefinition } from '@sourceacademy/language-directory/dis
 import { channel, eventChannel, type SagaIterator, type Task } from 'redux-saga';
 import { call, cancel, cancelled, put, race, select, spawn, take } from 'redux-saga/effects';
 
-import { getBreakpointLineNumbers } from '../../../../commons/editor/Editor';
 import type { BrowserHostPlugin } from '../../../../features/conductor/BrowserHostPlugin';
 import LanguageDirectoryActions from '../../../../features/directory/LanguageDirectoryActions';
 import { tabBehaviour } from '../../../../features/directory/toolTabs';
 import { type OverallState } from '../../../application/ApplicationTypes';
+import { getBreakpointLineNumbers } from '../../../editor/breakpoints';
 import { ErrorSeverity, ErrorType, type InterpreterError } from '../../../errors/InterpreterError';
 import { visitSideContent } from '../../../sideContent/SideContentActions';
 import { getTabId } from '../../../sideContent/SideContentHelper';

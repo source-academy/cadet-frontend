@@ -3,7 +3,7 @@ import 'src/styles/Leaderboard.scss';
 import type { ColDef, IDatasource } from 'ag-grid-community';
 import { themeAlpine } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import default_avatar from 'src/assets/default-avatar.jpg';
 import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 import LeaderboardActions from 'src/features/leaderboard/LeaderboardActions';
@@ -77,7 +77,7 @@ function OverallLeaderboard() {
   }, [dispatch]);
 
   const latestParamsRef = useRef<any>(null);
-  const dataSourceRef = useRef<IDatasource>({
+  const [dataSource] = useState<IDatasource>(() => ({
     getRows: async (params: any) => {
       const startRow = params.startRow;
       const endRow = params.endRow;
@@ -90,27 +90,29 @@ function OverallLeaderboard() {
       // Params stored to prevent re-rendering
       latestParamsRef.current = params;
     },
-  });
+  }));
+
+  const rows = useMemo(
+    () =>
+      paginatedLeaderboard.rows.map(row => ({
+        ...row,
+        avatar: `/assets/Sample_Profile_${convertToRandomNumber(row.username)}.jpg`,
+      })),
+    [paginatedLeaderboard.rows],
+  );
 
   useEffect(() => {
-    if (latestParamsRef.current && paginatedLeaderboard.rows.length > 0) {
+    if (latestParamsRef.current && rows.length > 0) {
       const { successCallback } = latestParamsRef.current;
 
       if (latestParamsRef.current.startRow === 0) {
-        setTop3Leaderboard(paginatedLeaderboard.rows.slice(0, 3));
+        setTop3Leaderboard(rows.slice(0, 3));
       }
 
-      successCallback(
-        paginatedLeaderboard.rows,
-        Math.min(paginatedLeaderboard.userCount, visibleEntries),
-      );
+      successCallback(rows, Math.min(paginatedLeaderboard.userCount, visibleEntries));
       latestParamsRef.current = null;
     }
-  }, [paginatedLeaderboard]);
-
-  paginatedLeaderboard.rows.map((row: LeaderboardRow) => {
-    row.avatar = `/assets/Sample_Profile_${convertToRandomNumber(row.username)}.jpg`;
-  });
+  }, [paginatedLeaderboard, rows, visibleEntries]);
 
   return (
     <div className="leaderboard-container">
@@ -140,7 +142,7 @@ function OverallLeaderboard() {
           rowHeight={60}
           cacheBlockSize={pageSize}
           maxBlocksInCache={5}
-          datasource={dataSourceRef.current}
+          datasource={dataSource}
         />
       </div>
     </div>

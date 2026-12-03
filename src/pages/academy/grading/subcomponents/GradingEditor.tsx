@@ -11,7 +11,7 @@ import {
   Pre,
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactMdeProps } from 'react-mde';
 import ReactMde from 'react-mde';
 import type { AutogradingResult, LLMPrompt } from 'src/commons/assessment/AssessmentTypes';
@@ -109,11 +109,6 @@ function GradingEditor(props: Props) {
    */
   const [currentlySaving, setCurrentlySaving] = useState(false);
 
-  useEffect(() => {
-    makeInitialState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.submissionId, props.questionId]);
-
   const getCommentSuggestions = async () => {
     const resp = await postGenerateComments(tokens, props.answer_id);
     return resp;
@@ -132,18 +127,26 @@ function GradingEditor(props: Props) {
     return resp;
   };
 
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>(props.ai_comments || []);
   const [selectedSuggestions, setSelectedSuggestions] = useState<string[]>([]);
   const [hasClickedGenerate, setHasClickedGenerate] = useState<boolean>(false);
   const [isViewLLMPromptOpen, setIsViewLLMPromptOpen] = useState<boolean>(false);
 
-  const makeInitialState = () => {
+  const [previousQuestion, setPreviousQuestion] = useState({
+    submissionId: props.submissionId,
+    questionId: props.questionId,
+  });
+  if (
+    previousQuestion.submissionId !== props.submissionId ||
+    previousQuestion.questionId !== props.questionId
+  ) {
+    setPreviousQuestion({ submissionId: props.submissionId, questionId: props.questionId });
     setXpAdjustmentInput(props.xpAdjustment.toString());
     setEditorValue(props.comments);
     setSelectedTab('write');
     setCurrentlySaving(false);
     setSuggestions(props.ai_comments || []);
-  };
+  }
 
   /**
    * A custom icons provider. It uses a bulky mapping function

@@ -21,7 +21,8 @@ import {
 
 import ContentDisplay from '../../../commons/ContentDisplay';
 import { convertParamToInt } from '../../../commons/utils/ParamParseHelper';
-import GradingSubmissionsTable, { freshSortState } from './subcomponents/GradingSubmissionsTable';
+import { freshSortState } from '../../../features/grading/gradingSortState';
+import GradingSubmissionsTable from './subcomponents/GradingSubmissionsTable';
 import GradingWorkspace from './subcomponents/GradingWorkspace';
 import { useGradingTableParams } from './useGradingTableParams';
 
@@ -51,9 +52,7 @@ function Grading() {
   const setShowUserGroups = (value: boolean) =>
     tableParams.setShowUserGroups(value === defaultShowUserGroups ? undefined : value);
   const [refreshQueryData, setRefreshQueryData] = useState({ page: 1, filterParams: {} });
-  const [refreshQueried, setRefreshQueried] = useState(false); // for callback (immediately becomes false)
   const [animateRefresh, setAnimateRefresh] = useState(false); // for animation (becomes false on animation end)
-  const [submissions, setSubmissions] = useState<GradingOverview[]>([]);
 
   const dispatch = useAppDispatch();
   const allColsSortStates: AllColsSortStates = useMemo(
@@ -90,31 +89,8 @@ function Grading() {
     [dispatch, showUserGroups, showAllSubmissions, pageSize, allColsSortStates],
   );
 
-  useEffect(() => {
-    if (refreshQueried) {
-      dispatch(
-        SessionActions.fetchGradingOverviews(
-          showUserGroups,
-          unpublishedToBackendParams(showAllSubmissions),
-          paginationToBackendParams(refreshQueryData.page, pageSize),
-          refreshQueryData.filterParams,
-          allColsSortStates,
-        ),
-      );
-      setRefreshQueried(false);
-    }
-  }, [
-    dispatch,
-    showUserGroups,
-    showAllSubmissions,
-    pageSize,
-    allColsSortStates,
-    refreshQueried,
-    refreshQueryData,
-  ]);
-
-  useEffect(() => {
-    setSubmissions(
+  const submissions = useMemo<GradingOverview[]>(
+    () =>
       gradingOverviews?.data?.map(e =>
         !e.studentName
           ? {
@@ -125,8 +101,8 @@ function Grading() {
             }
           : e,
       ) ?? [],
-    );
-  }, [gradingOverviews]);
+    [gradingOverviews],
+  );
 
   const isPastLastPage = gradingOverviews?.data?.length === 0 && gradingOverviews.count > 0;
   useEffect(() => {
@@ -228,7 +204,10 @@ function Grading() {
                 variant="minimal"
                 style={{ padding: 0 }}
                 onClick={e => {
-                  setRefreshQueried(true);
+                  updateGradingOverviewsCallback(
+                    refreshQueryData.page,
+                    refreshQueryData.filterParams,
+                  );
                   setAnimateRefresh(true);
                 }}
                 onAnimationEnd={e => setAnimateRefresh(false)}

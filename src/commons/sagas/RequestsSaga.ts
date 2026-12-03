@@ -708,7 +708,9 @@ export const getAssessment = async (
     q.library.globals = Object.entries(q.library.globals as object).map(entry => {
       try {
         entry[1] = (window as any).eval(entry[1]);
-      } catch (e) {}
+      } catch (e) {
+        // Preserve the original value when it cannot be evaluated as JavaScript.
+      }
       return entry;
     });
     // The language and evaluator are null for a question without them (not yet converted above:

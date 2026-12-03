@@ -25,7 +25,6 @@ type Props = {
 
 function MissionCreator(props: Props) {
   const [fileInputText, setFileInputText] = useState('Import XML');
-  let fileReader: FileReader | undefined = undefined;
 
   const dispatch = useAppDispatch();
   const newAssessment = useCallback(
@@ -40,10 +39,7 @@ function MissionCreator(props: Props) {
     }
   }, [newAssessment]);
 
-  const handleFileRead = (file: any) => (e: any) => {
-    if (!fileReader) {
-      return;
-    }
+  const handleFileRead = (file: File, fileReader: FileReader) => () => {
     const content = fileReader.result;
     if (content) {
       parseString(content, (err: any, result: any) => {
@@ -66,8 +62,8 @@ function MissionCreator(props: Props) {
   const handleChangeFile = (e: any) => {
     const files = e.target.files;
     if (e.target.files) {
-      fileReader = new FileReader();
-      fileReader.onloadend = handleFileRead(files[0]);
+      const fileReader = new FileReader();
+      fileReader.onloadend = handleFileRead(files[0], fileReader);
       fileReader.readAsText(files[0]);
     }
   };

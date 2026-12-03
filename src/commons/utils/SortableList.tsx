@@ -9,14 +9,13 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { memo, useCallback, useState } from 'react';
+import { memo } from 'react';
 
 type SortableItemProps = {
   id: string;
@@ -62,26 +61,3 @@ export const SortableList = memo(({ items, onSortEnd }: SortableListProps) => {
   );
 });
 SortableList.displayName = 'SortableList';
-
-export const useSortableList = () => {
-  const [items, setItems] = useState<string[]>([]);
-
-  const onSortEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (over && active.id !== over.id) {
-      setItems(prevState => {
-        const oldIndex = prevState.indexOf(active.id as string);
-        const newIndex = prevState.indexOf(over.id as string);
-
-        return arrayMove(prevState, oldIndex, newIndex);
-      });
-    }
-  }, []);
-
-  return {
-    items,
-    setItems,
-    onSortEnd,
-  };
-};

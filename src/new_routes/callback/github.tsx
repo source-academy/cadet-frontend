@@ -18,13 +18,12 @@ function GitHubCallbackPage() {
   const location = useLocation();
   const accessCode = parseQuery(location.search).code;
 
-  const [state, setState] = useState<'initial' | 'loading' | 'error'>('initial');
+  const [state, setState] = useState<'loading' | 'error'>('loading');
   useEffect(() => {
-    if (state === 'initial' && Constants.githubClientId && accessCode) {
-      setState('loading');
+    if (Constants.githubClientId && accessCode) {
       retrieveAuthTokenUpdatePage(accessCode, Constants.githubClientId, () => setState('error'));
     }
-  }, [accessCode, state]);
+  }, [accessCode]);
 
   if (!Constants.githubClientId) {
     return (

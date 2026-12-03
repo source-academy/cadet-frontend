@@ -6,7 +6,6 @@ import { useAppDispatch, useAppSelector, useResponsive, useSession } from 'src/c
 import AchievementFilter from '../../../commons/achievement/AchievementFilter';
 import AchievementManualEditor from '../../../commons/achievement/AchievementManualEditor';
 import AchievementOverview from '../../../commons/achievement/AchievementOverview';
-import AchievementTask from '../../../commons/achievement/AchievementTask';
 import AchievementView from '../../../commons/achievement/AchievementView';
 import AchievementInferencer from '../../../commons/achievement/utils/AchievementInferencer';
 import insertFakeAchievements from '../../../commons/achievement/utils/InsertFakeAchievements';
@@ -15,27 +14,7 @@ import AchievementActions from '../../../features/achievement/AchievementActions
 import { AchievementContext } from '../../../features/achievement/AchievementConstants';
 import type { AchievementUser, GoalProgress } from '../../../features/achievement/AchievementTypes';
 import { FilterStatus } from '../../../features/achievement/AchievementTypes';
-
-/**
- * Generates <AchievementTask /> components
- *
- * @param taskUuids an array of achievementUuid
- * @param filterStatus the dashboard filter status
- * @param focusState the focused achievement state
- */
-export const generateAchievementTasks = (
-  taskUuids: string[],
-  filterStatus: FilterStatus,
-  focusState: [string, any],
-) =>
-  taskUuids.map(taskUuid => (
-    <AchievementTask
-      key={taskUuid}
-      uuid={taskUuid}
-      filterStatus={filterStatus}
-      focusState={focusState}
-    />
-  ));
+import { generateAchievementTasks } from './generateAchievementTasks';
 
 function AchievementDashboard() {
   // default nothing selected
@@ -127,14 +106,16 @@ function AchievementDashboard() {
    */
   const focusState = useState('');
   const [focusUuid, setFocusUuid] = focusState;
+  const [previousUser, setPreviousUser] = useState(selectedUser);
 
   const hiddenState = useState(false);
   const [seeHidden] = hiddenState;
 
   // Resets AchievementView when the selected user changes
-  useEffect(() => {
+  if (previousUser !== selectedUser) {
+    setPreviousUser(selectedUser);
     setFocusUuid('');
-  }, [selectedUser, setFocusUuid]);
+  }
 
   return (
     <AchievementContext.Provider value={inferencer}>

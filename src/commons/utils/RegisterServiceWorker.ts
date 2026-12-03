@@ -65,7 +65,9 @@ function registerValidSW(swUrl: string, config?: Config) {
       setInterval(() => {
         try {
           registration.update();
-        } catch {}
+        } catch {
+          // Retry on the next interval if the browser cannot check for updates.
+        }
       }, 300_000);
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;

@@ -19,11 +19,7 @@ import { useResponsive } from 'src/commons/utils/Hooks';
 
 import type { UpdateCourseConfiguration } from '../../../commons/application/types/SessionTypes';
 import Markdown from '../../../commons/Markdown';
-
-export enum CourseHelpTextEditorTab {
-  WRITE = 'WRITE',
-  PREVIEW = 'PREVIEW',
-}
+import { CourseHelpTextEditorTab } from './CourseConfigTypes';
 
 type Props = {
   courseConfiguration: UpdateCourseConfiguration;

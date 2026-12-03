@@ -9,7 +9,7 @@ import * as Sentry from '@sentry/react';
 import sharedbAce from '@sourceacademy/sharedb-ace';
 import type SharedbAceBinding from '@sourceacademy/sharedb-ace/binding';
 import { CollabEditingAccess } from '@sourceacademy/sharedb-ace/types';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useAppDispatch } from 'src/commons/utils/Hooks';
 
 import CollabEditingActions from '../collabEditing/CollabEditingActions';
@@ -18,20 +18,17 @@ import { useSession } from '../utils/Hooks';
 import { showSuccessMessage } from '../utils/notifications/NotificationsHelper';
 import type { EditorHook } from './Editor';
 
-// EditorHook structure:
-// EditorHooks grant access to 4 things:
-// inProps are provided by the parent component
-// outProps go into the underlying React-Ace
-// keyBindings allow exporting new hotkeys
-// reactAceRef is the underlying reactAce instance for hooking.
+// The collaboration connection reads committed props without being recreated on every edit.
 
 const color = getColor();
 
-const useShareAce: EditorHook = (inProps, outProps, keyBindings, reactAceRef) => {
+const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
   // use a ref to refer to any other props so that we run the effect below
   // *only* when the editorSessionId or sessionDetails changes
   const propsRef = useRef(inProps);
-  propsRef.current = inProps;
+  useLayoutEffect(() => {
+    propsRef.current = inProps;
+  }, [inProps]);
 
   const { editorSessionId, sessionDetails } = inProps;
   const { name, userId } = useSession();
@@ -185,6 +182,8 @@ const useShareAce: EditorHook = (inProps, outProps, keyBindings, reactAceRef) =>
       }
     };
   }, [editorSessionId, sessionDetails, reactAceRef, userId, name, dispatch]);
+
+  return {};
 };
 
 function getColor() {

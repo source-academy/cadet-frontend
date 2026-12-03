@@ -70,10 +70,8 @@ function fakeAce(
 }
 
 function useHook(hook: any, ref: unknown) {
-  const outProps: any = {};
-  const keyBindings: any = {};
-  hook({}, outProps, keyBindings, ref);
-  return { outProps, keyBindings };
+  const { editorProps = {}, keyBindings = {} } = hook(Object.freeze({}), Object.freeze({}), ref);
+  return { outProps: editorProps, keyBindings };
 }
 
 beforeEach(() => {

@@ -21,9 +21,8 @@ import type {
   GradingOverview,
   IGradingTableProperties,
   IGradingTableRow,
-  SortStateProperties,
 } from 'src/features/grading/GradingTypes';
-import { ColumnFields, ColumnName, SortStates } from 'src/features/grading/GradingTypes';
+import { ColumnFields, ColumnName } from 'src/features/grading/GradingTypes';
 import { convertFilterToBackendParams } from 'src/features/grading/GradingUtils';
 
 import classes from '../Grading.module.css';
@@ -32,28 +31,6 @@ import { getBadgeColorFromLabel } from './gradingBadges/gradingBadgeColors';
 import GradingSortIcon from './GradingSortIcon';
 import GradingSubmissionFilters from './GradingSubmissionFilters';
 import { generateCols } from './gradingSubmissionsTableUtils';
-
-export const getNextSortState = (current: SortStates) => {
-  switch (current) {
-    case SortStates.NONE:
-      return SortStates.ASC;
-    case SortStates.ASC:
-      return SortStates.DESC;
-    case SortStates.DESC:
-      return SortStates.NONE;
-  }
-};
-
-export const freshSortState: SortStateProperties = {
-  assessmentName: SortStates.NONE,
-  assessmentType: SortStates.NONE,
-  studentName: SortStates.NONE,
-  studentUsername: SortStates.NONE,
-  groupName: SortStates.NONE,
-  progressStatus: SortStates.NONE,
-  xp: SortStates.NONE,
-  actionsIndex: SortStates.NONE,
-};
 
 const disabledEditModeCols: string[] = [ColumnFields.actionsIndex];
 
@@ -91,18 +68,15 @@ function GradingSubmissionTable({
   // `pendingPage` is shown in the navigator immediately,
   // but actual `page` is fetched once debounce time up
   const [pendingPage, setPendingPage] = useState(page);
-  const [fetchedPage, setFetchedPage] = useState(page);
   const [cellFilters, setCellFilters] = useState<{ id: ColumnFields; value: string }[]>([]);
   const columnVisibility = useColumnVisibility({
     getColumnLabel: id => ColumnName[id as ColumnFieldsKeys],
   });
-  const [rowData, setRowData] = useState<IGradingTableRow[]>([]);
-  const [colDefs, setColDefs] = useState<ColDef<IGradingTableRow>[]>();
   // This is what that controls Grading Mode. If future feedback says it's better to default to filter mode, change it here.
   const [filterMode, setFilterMode] = useState<boolean>(false);
 
   const isLoading = useMemo(() => requestCounter > 0, [requestCounter]);
-  const isPageChangePending = pendingPage !== fetchedPage;
+  const isPageChangePending = pendingPage !== page;
 
   const maxPage = useMemo(() => Math.ceil(totalRows / pageSize) - 1, [totalRows, pageSize]);
   const debouncedSetPage = useMemo(() => debounce(setPage, PAGE_CHANGE_DEBOUNCE_MS), [setPage]);
@@ -128,9 +102,11 @@ function GradingSubmissionTable({
   useEffect(() => {
     if (isLoading && pendingPage !== page) {
       debouncedSetPage.cancel();
-      setPendingPage(page);
     }
   }, [isLoading, pendingPage, page, debouncedSetPage]);
+  if (isLoading && pendingPage !== page) {
+    setPendingPage(page);
+  }
 
   const defaultColumnDefs: ColDef = {
     filter: false,
@@ -225,65 +201,38 @@ function GradingSubmissionTable({
 
   useEffect(() => {
     updateEntries(page, backendFilterParams);
-    setFetchedPage(page);
   }, [updateEntries, page, backendFilterParams]);
 
-  useEffect(() => {
-    if (gridRef.current?.api) {
-      const newData: IGradingTableRow[] = [];
+  const rowData = useMemo<IGradingTableRow[]>(
+    () =>
+      submissions.map(currentSubmission => ({
+        assessmentName: currentSubmission.assessmentName,
+        assessmentType: currentSubmission.assessmentType,
+        studentName: currentSubmission.studentName
+          ? currentSubmission.studentName
+          : currentSubmission.studentNames
+            ? currentSubmission.studentNames.join(', ')
+            : '',
+        studentUsername: currentSubmission.studentUsername
+          ? currentSubmission.studentUsername
+          : currentSubmission.studentUsernames
+            ? currentSubmission.studentUsernames.join(', ')
+            : '',
+        groupName: currentSubmission.groupName,
+        progressStatus: currentSubmission.progress,
+        xp:
+          currentSubmission.currentXp +
+          ' (+' +
+          currentSubmission.xpBonus +
+          ') / ' +
+          currentSubmission.maxXp,
+        actionsIndex: currentSubmission.submissionId,
+        courseID: courseId!,
+      })),
+    [submissions, courseId],
+  );
 
-      const sameData: boolean = submissions.reduce((sameData, currentSubmission, index) => {
-        const newRow: IGradingTableRow = {
-          assessmentName: currentSubmission.assessmentName,
-          assessmentType: currentSubmission.assessmentType,
-          studentName: currentSubmission.studentName
-            ? currentSubmission.studentName
-            : currentSubmission.studentNames
-              ? currentSubmission.studentNames.join(', ')
-              : '',
-          studentUsername: currentSubmission.studentUsername
-            ? currentSubmission.studentUsername
-            : currentSubmission.studentUsernames
-              ? currentSubmission.studentUsernames.join(', ')
-              : '',
-          groupName: currentSubmission.groupName,
-          progressStatus: currentSubmission.progress,
-          xp:
-            currentSubmission.currentXp +
-            ' (+' +
-            currentSubmission.xpBonus +
-            ') / ' +
-            currentSubmission.maxXp,
-          actionsIndex: currentSubmission.submissionId,
-          courseID: courseId!,
-        };
-        newData.push(newRow);
-        return (
-          sameData &&
-          newRow.actionsIndex === rowData?.[index]?.actionsIndex &&
-          newRow.studentUsername === rowData?.[index]?.studentUsername &&
-          newRow.groupName === rowData?.[index]?.groupName &&
-          newRow.progressStatus === rowData?.[index]?.progressStatus &&
-          newRow.xp === rowData?.[index]?.xp
-        );
-      }, submissions.length === rowData?.length);
-
-      if (!sameData) {
-        setRowData(newData);
-      }
-      // Overlays are controlled declaratively via the `loading` prop; the no-rows
-      // overlay shows automatically when the grid has no data and is not loading.
-    }
-    // We ignore the dependency on rowData purposely as we setRowData above.
-    // If not, it could cause a double execution, which is a bit expensive.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestCounter, submissions, courseId]);
-
-  const columns = useMemo(() => generateCols(filterMode), [filterMode]);
-
-  useEffect(() => {
-    setColDefs(columns);
-  }, [columns]);
+  const colDefs = useMemo(() => generateCols(filterMode), [filterMode]);
 
   return (
     <>

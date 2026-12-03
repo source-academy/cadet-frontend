@@ -1,5 +1,5 @@
 import { Button } from '@blueprintjs/core';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type { ActionMeta, MultiValue } from 'react-select';
 import Select from 'react-select';
@@ -33,9 +33,12 @@ function TeamFormationForm() {
   const [teams, setTeams] = useState<OptionType[][]>([[]]);
   const navigate = useNavigate();
 
-  let maxNoOfStudents: number | undefined = selectedAssessment ? selectedAssessment.maxTeamSize : 0;
+  const maxNoOfStudents = selectedAssessment?.maxTeamSize ?? 0;
 
-  useEffect(() => {
+  const inputs = [assessmentOverviews, students, teamFormationOverviews, teamId] as const;
+  const [previousInputs, setPreviousInputs] = useState<typeof inputs>();
+  if (!previousInputs || inputs.some((value, index) => value !== previousInputs[index])) {
+    setPreviousInputs(inputs);
     if (teamId) {
       const existingTeam: TeamFormationOverview | undefined = teamFormationOverviews?.find(
         team => team.teamId.toString() === teamId,
@@ -61,7 +64,7 @@ function TeamFormationForm() {
         setTeams(existingTeams);
       }
     }
-  }, [assessmentOverviews, students, teamFormationOverviews, teamId]);
+  }
 
   const handleTeamChange = (
     index: number,
@@ -89,7 +92,6 @@ function TeamFormationForm() {
 
   const handleAssessmentChange = (assessment: AssessmentOverview | undefined) => {
     setSelectedAssessment(assessment);
-    maxNoOfStudents = assessment?.maxTeamSize;
   };
 
   const submitForm = () => {

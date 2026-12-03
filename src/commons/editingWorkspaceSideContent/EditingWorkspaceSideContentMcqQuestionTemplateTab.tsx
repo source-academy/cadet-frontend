@@ -22,18 +22,24 @@ function MCQQuestionTemplateTab(props: Props) {
         hint: null,
       },
     ]);
-    question.choices = choices;
-    assessment!.questions[questionId] = question;
-    props.updateAssessment(assessment);
+    props.updateAssessment({
+      ...assessment,
+      questions: assessment.questions.map((item, index) =>
+        index === questionId ? { ...question, choices } : item,
+      ),
+    });
   };
 
   const delOption = () => {
     const { assessment, questionId } = props;
     const question = assessment!.questions[questionId] as IMCQQuestion;
     const choices = question.choices.slice(0, question.choices.length - 1);
-    question.choices = choices;
-    assessment!.questions[questionId] = question;
-    props.updateAssessment(assessment);
+    props.updateAssessment({
+      ...assessment,
+      questions: assessment.questions.map((item, index) =>
+        index === questionId ? { ...question, choices } : item,
+      ),
+    });
   };
 
   const textareaContent = (

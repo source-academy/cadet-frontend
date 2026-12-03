@@ -55,10 +55,8 @@ import ControlBarSaveStatusIndicator from '../controlBar/ControlBarSaveStatusInd
 import ControlBarVersionHistoryButton from '../controlBar/ControlBarVersionHistoryButton';
 import VersionHistoryPanel from '../controlBar/VersionHistoryPanel';
 import ControlButton from '../ControlButton';
-import {
-  convertEditorTabStateToProps,
-  type NormalEditorContainerProps,
-} from '../editor/EditorContainer';
+import { type NormalEditorContainerProps } from '../editor/EditorContainer';
+import { convertEditorTabStateToProps } from '../editor/editorTabs';
 import Markdown from '../Markdown';
 import type { MobileSideContentProps } from '../mobileWorkspace/mobileSideContent/MobileSideContent';
 import MobileWorkspace, { type MobileWorkspaceProps } from '../mobileWorkspace/MobileWorkspace';
@@ -100,10 +98,10 @@ export type AssessmentWorkspaceProps = {
 const workspaceLocation = 'assessment' satisfies WorkspaceLocation;
 
 function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
-  const [showOverlay, setShowOverlay] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(props.questionId === 0 && props.notAttempted);
   const [isSaving, setIsSaving] = useState(false);
   const [showResetTemplateOverlay, setShowResetTemplateOverlay] = useState(false);
-  const [sessionId, setSessionId] = useState('');
+  const sessionId = useRef('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { isMobileBreakpoint } = useResponsive();
   const isVscode = useAppSelector(state => state.vscode.isVscode);
@@ -228,7 +226,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       dispatch(WorkspaceActions.updateEditorValue(workspaceLocation, 0, code));
       dispatch(LeaderboardActions.clearCode());
     }
-  }, [dispatch]);
+  }, [code, dispatch, initialRunCompleted, props.fromContestLeaderboard, votingId]);
 
   useEffect(() => {
     if (assessmentOverview && assessmentOverview.maxTeamSize > 1) {
@@ -254,110 +252,11 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
     }
     handleAssessmentFetch(props.assessmentId, assessmentPassword || undefined);
 
-    if (props.questionId === 0 && props.notAttempted) {
-      setShowOverlay(true);
-    }
     if (!assessment) {
       return;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  /**
-   * Once there is an update (due to the assessment being fetched), check
-   * if a workspace reset is needed.
-   */
-  useEffect(() => {
-    checkWorkspaceReset();
-  });
-
-  /**
-   * Handles toggling enabling and disabling token counter depending on assessment properties
-   */
-  useEffect(() => {
-    if (assessment?.hasTokenCounter) {
-      handleEnableTokenCounter();
-    } else {
-      handleDisableTokenCounter();
-    }
-  }, [assessment?.hasTokenCounter, handleEnableTokenCounter, handleDisableTokenCounter]);
-
-  /**
-   * Handles toggling of relevant SideContentTabs when mobile breakpoint it hit
-   */
-  useEffect(() => {
-    if (!selectedTab) {
-      return;
-    }
-
-    if ((!isMobileBreakpoint || isVscode) && mobileOnlyTabIds.includes(selectedTab)) {
-      setSelectedTab(SideContentType.questionOverview);
-    }
-  }, [isMobileBreakpoint, isVscode, props, selectedTab, setSelectedTab]);
-
-  /* ==================
-     onChange handlers
-     ================== */
-  const pushLog = useCallback((newInput: Input) => log(sessionId, newInput), [sessionId]);
-
-  const onChangeMethod = (newCode: string, delta: CodeDelta) => {
-    handleUpdateHasUnsavedChanges?.(true);
-    // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
-    handleEditorValueChange(0, newCode);
-
-    const input: Input = {
-      time: Date.now(),
-      type: 'codeDelta',
-      data: delta,
-    };
-    pushLog(input);
-  };
-
-  const onCursorChangeMethod = (selection: any) => {
-    const input: Input = {
-      time: Date.now(),
-      type: 'cursorPositionChange',
-      data: selection.getCursor(),
-    };
-    pushLog(input);
-  };
-
-  const onSelectionChangeMethod = (selection: any) => {
-    const range: SelectionRange = selection.getRange();
-    const isBackwards: boolean = selection.isBackwards();
-    if (!isEqual(range.start, range.end)) {
-      const input: Input = {
-        time: Date.now(),
-        type: 'selectionRangeData',
-        data: { range, isBackwards },
-      };
-      pushLog(input);
-    }
-  };
-
-  /**
-   * handleEval used in both the Run button, and during 'shift-enter' in AceEditor
-   *
-   * However, AceEditor only binds commands on mount (https://github.com/securingsincity/react-ace/issues/684)
-   * Thus, we use a mutable ref to overcome the stale closure problem
-   */
-  const activeTab = useRef(selectedTab);
-  activeTab.current = selectedTab;
-  const handleEval = useCallback(() => {
-    // Run testcases when the autograder tab is selected
-    if (activeTab.current === SideContentType.autograder) {
-      handleRunAllTestcases();
-    } else {
-      handleEditorEval();
-    }
-
-    const input: Input = {
-      time: Date.now(),
-      type: 'keyboardCommand',
-      data: KeyboardCommand.run,
-    };
-    pushLog(input);
-  }, [handleEditorEval, handleRunAllTestcases, pushLog]);
 
   /* ================
      Helper Functions
@@ -400,13 +299,11 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
         options.editorValue =
           programmingQuestionData.answer || programmingQuestionData.solutionTemplate;
         // Initialize session once the editorValue is known.
-        if (!sessionId) {
-          setSessionId(
-            initSession(`${(assessment as any).number}/${props.questionId}`, {
-              chapter: question.library.chapter,
-              editorValue: options.editorValue,
-            }),
-          );
+        if (!sessionId.current) {
+          sessionId.current = initSession(`${(assessment as any).number}/${props.questionId}`, {
+            chapter: question.library.chapter,
+            editorValue: options.editorValue,
+          });
         }
         break;
       }
@@ -495,6 +392,113 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       handleEditorValueChange(0, '');
     }
   };
+
+  /**
+   * Once there is an update (due to the assessment being fetched), check
+   * if a workspace reset is needed.
+   */
+  useEffect(() => {
+    checkWorkspaceReset();
+  });
+
+  /**
+   * Handles toggling enabling and disabling token counter depending on assessment properties
+   */
+  useEffect(() => {
+    if (assessment?.hasTokenCounter) {
+      handleEnableTokenCounter();
+    } else {
+      handleDisableTokenCounter();
+    }
+  }, [assessment?.hasTokenCounter, handleEnableTokenCounter, handleDisableTokenCounter]);
+
+  /**
+   * Handles toggling of relevant SideContentTabs when mobile breakpoint it hit
+   */
+  useEffect(() => {
+    if (!selectedTab) {
+      return;
+    }
+
+    if ((!isMobileBreakpoint || isVscode) && mobileOnlyTabIds.includes(selectedTab)) {
+      setSelectedTab(SideContentType.questionOverview);
+    }
+  }, [isMobileBreakpoint, isVscode, props, selectedTab, setSelectedTab]);
+
+  /* ==================
+     onChange handlers
+     ================== */
+  const pushLog = useCallback((newInput: Input) => log(sessionId.current, newInput), []);
+
+  const onChangeMethod = useCallback(
+    (newCode: string, delta: CodeDelta) => {
+      handleUpdateHasUnsavedChanges?.(true);
+      // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
+      handleEditorValueChange(0, newCode);
+
+      const input: Input = {
+        time: Date.now(),
+        type: 'codeDelta',
+        data: delta,
+      };
+      pushLog(input);
+    },
+    [handleUpdateHasUnsavedChanges, handleEditorValueChange, pushLog],
+  );
+
+  const onCursorChangeMethod = useCallback(
+    (selection: any) => {
+      const input: Input = {
+        time: Date.now(),
+        type: 'cursorPositionChange',
+        data: selection.getCursor(),
+      };
+      pushLog(input);
+    },
+    [pushLog],
+  );
+
+  const onSelectionChangeMethod = useCallback(
+    (selection: any) => {
+      const range: SelectionRange = selection.getRange();
+      const isBackwards: boolean = selection.isBackwards();
+      if (!isEqual(range.start, range.end)) {
+        const input: Input = {
+          time: Date.now(),
+          type: 'selectionRangeData',
+          data: { range, isBackwards },
+        };
+        pushLog(input);
+      }
+    },
+    [pushLog],
+  );
+
+  /**
+   * handleEval used in both the Run button, and during 'shift-enter' in AceEditor
+   *
+   * However, AceEditor only binds commands on mount (https://github.com/securingsincity/react-ace/issues/684)
+   * Thus, we use a mutable ref to overcome the stale closure problem
+   */
+  const activeTab = useRef(selectedTab);
+  useEffect(() => {
+    activeTab.current = selectedTab;
+  }, [selectedTab]);
+  const handleEval = useCallback(() => {
+    // Run testcases when the autograder tab is selected
+    if (activeTab.current === SideContentType.autograder) {
+      handleRunAllTestcases();
+    } else {
+      handleEditorEval();
+    }
+
+    const input: Input = {
+      time: Date.now(),
+      type: 'keyboardCommand',
+      data: KeyboardCommand.run,
+    };
+    pushLog(input);
+  }, [handleEditorEval, handleRunAllTestcases, pushLog]);
 
   /**
    * sideContentProps() will only be called when assessment is not undefined

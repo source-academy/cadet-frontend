@@ -19,17 +19,7 @@ import type { Tokens } from '../../../commons/application/types/SessionTypes';
 import { savePixelbotDocuments } from '../../../commons/sagas/RequestsSaga';
 import classes from './DocumentDirectory.module.css';
 import type { PixelbotCategory, PixelbotDocument } from './PixelbotDocumentsTypes';
-
-/** The editable part of a document, shared by the add-documents modal and this popup. */
-export type DocumentDraft = {
-  title: string;
-  description: string;
-  releaseDate: string | null;
-  categoryId: number | null;
-};
-
-export const isDraftComplete = (draft: DocumentDraft) =>
-  draft.categoryId !== null && !!draft.releaseDate;
+import { type DocumentDraft, isDraftComplete } from './PixelbotDocumentsTypes';
 
 const REQUIRED_HELPER = 'Required before this document can be saved.';
 

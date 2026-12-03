@@ -18,7 +18,7 @@ function TeamFormationImport() {
   const [selectedAssessment, setSelectedAssessment] = useState<AssessmentOverview | undefined>(
     undefined,
   );
-  let maxNoOfStudents: number | undefined = selectedAssessment ? selectedAssessment.maxTeamSize : 0;
+  const maxNoOfStudents = selectedAssessment?.maxTeamSize ?? 0;
 
   const handleChange = (uploaded: File | File[]) => {
     const selectedFile = Array.isArray(uploaded) ? (uploaded[0] ?? null) : uploaded;
@@ -31,7 +31,6 @@ function TeamFormationImport() {
 
   const handleAssessmentChange = (assessment: AssessmentOverview | undefined) => {
     setSelectedAssessment(assessment);
-    maxNoOfStudents = assessment?.maxTeamSize;
   };
 
   const submitForm = () => {

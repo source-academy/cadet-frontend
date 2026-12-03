@@ -1,6 +1,6 @@
 import { Button, InputGroup, Popover } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import GradingFlex from '../grading/GradingFlex';
 import DatePicker from './DatePicker';
@@ -36,16 +36,15 @@ function DateInput({
 }: DateInputProps) {
   void timePrecision;
   void disableTimezoneSelect;
-  const [inputValue, setInputValue] = useState(value ? formatDate(new Date(value)) : '');
+  const formattedValue = value ? formatDate(new Date(value)) : '';
+  const [inputValue, setInputValue] = useState(formattedValue);
+  const [previousValue, setPreviousValue] = useState({ value, formattedValue });
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    if (value) {
-      setInputValue(formatDate(new Date(value)));
-    } else {
-      setInputValue('');
-    }
-  }, [value, formatDate]);
+  if (previousValue.value !== value || previousValue.formattedValue !== formattedValue) {
+    setPreviousValue({ value, formattedValue });
+    setInputValue(formattedValue);
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;

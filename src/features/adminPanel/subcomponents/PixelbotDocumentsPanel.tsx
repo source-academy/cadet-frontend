@@ -84,8 +84,26 @@ function PixelbotDocumentsPanel() {
   }, [tokens]);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    if (!tokens.accessToken || !tokens.refreshToken) {
+      return;
+    }
+    let cancelled = false;
+    void getPixelbotDocuments(tokens).then(data => {
+      if (cancelled) {
+        return;
+      }
+      if (data) {
+        setCategories(data.categories);
+        setDocuments(data.documents);
+        setLoadError('');
+      } else {
+        setLoadError('Failed to load pixelbot documents.');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tokens]);
 
   const documentsByCategory = useMemo(() => {
     const map = new Map<number, PixelbotDocument[]>();

@@ -63,6 +63,11 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleHideRepl = () => {
+    setDraggableReplPosition({ x: 0, y: 0 });
+    document.documentElement.style.setProperty('--mobile-repl-height', '0px');
+  };
+
   /**
    * The following effect prevents the bottom MobileSideContent tabs from floating above the
    * soft keyboard on Android devices. This is due to the viewport height changing when the soft
@@ -167,11 +172,6 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
   const handleShowRepl = (offset: number) => {
     document.documentElement.style.setProperty('--mobile-repl-height', Math.max(-offset, 0) + 'px');
     setDraggableReplPosition({ x: 0, y: offset });
-  };
-
-  const handleHideRepl = () => {
-    setDraggableReplPosition({ x: 0, y: 0 });
-    document.documentElement.style.setProperty('--mobile-repl-height', '0px');
   };
 
   const pluginMap = useAppSelector(state => state.pluginDirectory.pluginMap);

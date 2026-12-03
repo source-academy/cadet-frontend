@@ -29,7 +29,9 @@ const PlaygroundSaga = combineSagaHandlers({
 
       resp = result;
       timeout = hasTimedOut;
-    } catch (_) {}
+    } catch (_) {
+      // Report a failed request through the same path as a timeout below.
+    }
 
     if (!resp || timeout) {
       yield put(PlaygroundActions.updateShortURL(errorMsg));

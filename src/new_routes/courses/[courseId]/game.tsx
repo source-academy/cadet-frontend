@@ -16,8 +16,8 @@ function Game() {
   const achievements = useAppSelector(state => state.achievement.achievements);
   const goals = useAppSelector(state => state.achievement.goals);
 
-  const [isTestStudent, setIsTestStudent] = useState(false);
-  const [isUsingMock, setIsUsingMock] = useState(false);
+  const isTestStudent = process.env.NODE_ENV === 'development';
+  const [isUsingMock, setIsUsingMock] = useState(isTestStudent);
   const isVscode = useAppSelector(state => state.vscode.isVscode);
 
   useEffect(() => {
@@ -45,8 +45,6 @@ function Game() {
     SourceAcademyGame.getInstance().setGoals(goals);
 
     if (process.env.NODE_ENV === 'development') {
-      setIsTestStudent(true);
-      setIsUsingMock(true);
       SourceAcademyGame.getInstance().toggleUsingMock(true);
     }
   }, [session, achievements, goals]);
@@ -75,6 +73,7 @@ function Game() {
   };
 
   const gameDisplayRef = useRef<HTMLDivElement | null>(null);
+  const [gameDisplay, setGameDisplay] = useState<HTMLDivElement | null>(null);
 
   // This function sets the gameDisplayRef and also calls the ref callback from useFullscreen
   // to attach the fullscreen logic to the game display element
@@ -82,6 +81,7 @@ function Game() {
     (node: HTMLDivElement | null) => {
       // Refs returned by useRef()
       gameDisplayRef.current = node;
+      setGameDisplay(node);
 
       // Ref callback from useFullscreen
       fullscreenRef(node);
@@ -129,7 +129,7 @@ function Game() {
           <Tooltip
             className="fullscreen-button"
             content={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            portalContainer={gameDisplayRef.current || undefined}
+            portalContainer={gameDisplay || undefined}
             renderTarget={({ isOpen, ...targetProps }) => (
               <Button
                 {...targetProps}

@@ -1,10 +1,10 @@
 import { Chapter, Variant } from 'js-slang/dist/langs';
 import { mockStudents } from 'src/commons/mocks/UserMocks';
+import { freshSortState } from 'src/features/grading/gradingSortState';
 import {
   paginationToBackendParams,
   unpublishedToBackendParams,
 } from 'src/features/grading/GradingUtils';
-import { freshSortState } from 'src/pages/academy/grading/subcomponents/GradingSubmissionsTable';
 import { expect, test, vi } from 'vitest';
 
 import type { GradingOverviews, GradingQuery } from '../../../features/grading/GradingTypes';

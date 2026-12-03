@@ -1,6 +1,6 @@
 import { Drawer, DrawerSize, NonIdealState, Spinner } from '@blueprintjs/core';
 import { type IconName, IconNames } from '@blueprintjs/icons';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import SessionActions from '../application/actions/SessionActions';
 import { AssessmentStatuses, type AssessmentType } from '../assessment/AssessmentTypes';
@@ -43,13 +43,7 @@ function Profile(props: ProfileProps) {
     }
   }, [isEnrolledInACourse, dispatch, xp]);
 
-  const [isLoaded, setIsLoaded] = useState(
-    isLoggedIn && isEnrolledInACourse && assessmentOverviews,
-  );
-
-  useEffect(() => {
-    setIsLoaded(isLoggedIn && isEnrolledInACourse && assessmentOverviews);
-  }, [assessmentOverviews, isLoggedIn, isEnrolledInACourse]);
+  const isLoaded = isLoggedIn && isEnrolledInACourse && assessmentOverviews;
 
   // Render
   let content: React.ReactElement;

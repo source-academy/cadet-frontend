@@ -1,9 +1,10 @@
 import { Button, Classes, Intent, Switch } from '@blueprintjs/core';
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useState } from 'react';
 import { DatePicker } from 'src/commons/DateTimePickers';
 import { getStandardDateTime } from 'src/commons/utils/DateHelper';
 import { useInput } from 'src/commons/utils/Hooks';
-import { SortableList, useSortableList } from 'src/commons/utils/SortableList';
+import { SortableList } from 'src/commons/utils/SortableList';
+import { useSortableList } from 'src/commons/utils/useSortableList';
 import { defaultChapter } from 'src/features/gameSimulator/GameSimulatorConstants';
 import {
   deleteChapterRequest,
@@ -22,40 +23,46 @@ import { dateOneYearFromNow } from 'src/features/gameSimulator/GameSimulatorUtil
  */
 function ChapterPublisherEditor({ chapterDetail, chapterFilenames }: ChapterSimProps) {
   const { id } = chapterDetail;
-  const { value: title, setValue: setTitle, inputProps: titleProps } = useInput('');
-  const { value: imageUrl, setValue: setImageUrl, inputProps: imageUrlProps } = useInput('');
-  const { items: chosenFiles, setItems: setChosenFiles, onSortEnd } = useSortableList();
+  const {
+    value: title,
+    setValue: setTitle,
+    inputProps: titleProps,
+  } = useInput(chapterDetail.title);
+  const {
+    value: imageUrl,
+    setValue: setImageUrl,
+    inputProps: imageUrlProps,
+  } = useInput(chapterDetail.imageUrl);
+  const {
+    items: chosenFiles,
+    setItems: setChosenFiles,
+    onSortEnd,
+  } = useSortableList(chapterDetail.filenames);
 
-  const [isPublished, setIsPublished] = useState(false);
-  const [openDate, setOpenDate] = useState<Date>(new Date());
-  const [txtsNotChosen, setTxtsNotChosen] = useState<string[]>([]);
-  const [rerender, setRender] = useState(false);
+  const [isPublished, setIsPublished] = useState(chapterDetail.isPublished);
+  const [openDate, setOpenDate] = useState(() => new Date(chapterDetail.openAt));
+  const txtsNotChosen = (chapterFilenames || []).filter(
+    textAsset => !chosenFiles.includes(textAsset),
+  );
+  const [previousChapter, setPreviousChapter] = useState(chapterDetail);
 
-  useEffect(() => {
+  const resetChapter = () => {
     setTitle(chapterDetail.title);
     setImageUrl(chapterDetail.imageUrl);
     setOpenDate(new Date(chapterDetail.openAt));
     setChosenFiles(chapterDetail.filenames);
     setIsPublished(chapterDetail.isPublished);
-    setTxtsNotChosen(
-      (chapterFilenames || []).filter(textAsset => !chapterDetail.filenames.includes(textAsset)),
-    );
-  }, [
-    chapterDetail,
-    setChosenFiles,
-    setImageUrl,
-    setOpenDate,
-    setTitle,
-    chapterFilenames,
-    rerender,
-  ]);
+  };
+  if (previousChapter !== chapterDetail) {
+    setPreviousChapter(chapterDetail);
+    resetChapter();
+  }
 
   const deleteAllFromChosen = () => chosenFiles.map(deleteFileFromChosen);
 
   const deleteFileFromChosen = useCallback(
     (txtFile: string) => {
       setChosenFiles(prevItemList => prevItemList.filter(item => item !== txtFile));
-      setTxtsNotChosen(prevItemList => [...prevItemList, txtFile]);
     },
     [setChosenFiles],
   );
@@ -63,7 +70,6 @@ function ChapterPublisherEditor({ chapterDetail, chapterFilenames }: ChapterSimP
   const addFileToChosen = useCallback(
     (txtFile: string) => {
       setChosenFiles(prevItemList => [...prevItemList, txtFile]);
-      setTxtsNotChosen(prevItemList => prevItemList.filter(item => item !== txtFile));
     },
     [setChosenFiles],
   );
@@ -107,7 +113,7 @@ function ChapterPublisherEditor({ chapterDetail, chapterFilenames }: ChapterSimP
       `Are you sure you want to clear changes for Chapter ${id}: ${title}?`,
     );
     if (confirm) {
-      setRender(!rerender);
+      resetChapter();
       alert('Cleared changes');
     }
   };

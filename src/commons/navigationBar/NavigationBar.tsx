@@ -26,10 +26,11 @@ import { filterNotificationsByType } from '../notificationBadge/NotificationBadg
 import Constants from '../utils/Constants';
 import { useAppSelector, useResponsive, useSession } from '../utils/Hooks';
 import classes from './NavigationBar.module.css';
-import AcademyNavigationBar, {
+import AcademyNavigationBar from './subcomponents/AcademyNavigationBar';
+import {
   assessmentTypesToNavlinkInfo,
   getAcademyNavbarRightInfo,
-} from './subcomponents/AcademyNavigationBar';
+} from './subcomponents/academyNavigationBarUtils';
 import NavigationBarLangSelectButton from './subcomponents/NavigationBarLangSelectButton';
 
 export type NavbarEntryInfo = {
