@@ -36,6 +36,7 @@ terraform*
 
 npm-debug.log*
 .eslintcache
+.cache/eslint.json
 yarn-error.log
 
 # emacs backup files
