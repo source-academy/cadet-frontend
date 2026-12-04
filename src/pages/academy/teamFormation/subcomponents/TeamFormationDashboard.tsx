@@ -1,10 +1,10 @@
 import { Button, Card } from '@blueprintjs/core';
 import { useNavigate } from 'react-router';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
 import { useSession } from 'src/commons/hooks/useSession';
 import type { TeamFormationOverview } from 'src/features/teamFormation/TeamFormationTypes';
 
+import Flex from '../../../../commons/ui/Flex';
 import TeamFormationTable from './TeamFormationTable';
 
 type Props = {
@@ -17,17 +17,13 @@ function TeamFormationDashboard({ teams }: Props) {
 
   return (
     <Card>
-      <GradingFlex
-        justifyContent="space-between"
-        alignItems="center"
-        style={{ marginBottom: '1rem' }}
-      >
+      <Flex justifyContent="space-between" alignItems="center" style={{ marginBottom: '1rem' }}>
         <GradingText style={{ fontSize: '1.125rem', opacity: 0.9, margin: 0 }}>Teams</GradingText>
-        <GradingFlex justifyContent="flex-end" style={{ columnGap: '0.5rem' }}>
+        <Flex justifyContent="flex-end" style={{ columnGap: '0.5rem' }}>
           <Button onClick={() => navigate('create')}>Create Team</Button>
           <Button onClick={() => navigate('import')}>Import Team</Button>
-        </GradingFlex>
-      </GradingFlex>
+        </Flex>
+      </Flex>
       <TeamFormationTable group={group} teams={teams} />
     </Card>
   );

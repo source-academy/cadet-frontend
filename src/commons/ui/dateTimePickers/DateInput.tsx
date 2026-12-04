@@ -2,10 +2,10 @@ import { Button, InputGroup, Popover } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { useState } from 'react';
 
-import GradingFlex from '../../grading/GradingFlex';
+import Flex from '../Flex';
 import DatePicker from './DatePicker';
 
-type DateInputProps = {
+type Props = {
   value?: string;
   onChange: (date: string | null) => void;
   onError?: () => void;
@@ -33,7 +33,7 @@ function DateInput({
   closeOnSelection,
   timePrecision,
   disableTimezoneSelect,
-}: DateInputProps) {
+}: Props) {
   void timePrecision;
   void disableTimezoneSelect;
   const formattedValue = value ? formatDate(new Date(value)) : '';
@@ -93,7 +93,7 @@ function DateInput({
   );
 
   return (
-    <GradingFlex alignItems="center" style={{ columnGap: '0.5rem' }}>
+    <Flex alignItems="center" style={{ columnGap: '0.5rem' }}>
       <InputGroup
         value={inputValue}
         onChange={handleInputChange}
@@ -110,7 +110,7 @@ function DateInput({
       >
         <Button icon={IconNames.CALENDAR} />
       </Popover>
-    </GradingFlex>
+    </Flex>
   );
 }
 

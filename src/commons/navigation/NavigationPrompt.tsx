@@ -51,13 +51,15 @@ function usePrompt(
 }
 
 // You can also reimplement the v5 <Prompt> component API
-export function Prompt({ when, message, ...props }: PromptProps) {
+function NavigationPrompt({ when, message, ...props }: Props) {
   usePrompt(when ? message : false, props);
   return null;
 }
 
-interface PromptProps {
+type Props = {
   when: boolean;
   message: string;
   beforeUnload?: boolean;
-}
+};
+
+export default NavigationPrompt;

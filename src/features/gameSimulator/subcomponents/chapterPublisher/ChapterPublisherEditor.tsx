@@ -2,7 +2,6 @@ import { Button, Classes, Intent, Switch } from '@blueprintjs/core';
 import { useCallback, useState } from 'react';
 import { useInput } from 'src/commons/hooks/useInput';
 import { DatePicker } from 'src/commons/ui/dateTimePickers';
-import { SortableList } from 'src/commons/ui/SortableList';
 import { getStandardDateTime } from 'src/commons/utils/DateHelper';
 import { useSortableList } from 'src/commons/utils/useSortableList';
 import { defaultChapter } from 'src/features/gameSimulator/GameSimulatorConstants';
@@ -12,6 +11,8 @@ import {
 } from 'src/features/gameSimulator/GameSimulatorService';
 import type { ChapterSimProps } from 'src/features/gameSimulator/GameSimulatorTypes';
 import { dateOneYearFromNow } from 'src/features/gameSimulator/GameSimulatorUtils';
+
+import SortableList from '../../../../commons/ui/sortableList/SortableList';
 
 /**
  * This component renders the Chapter Publishing form to create new chapters.

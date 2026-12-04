@@ -5,11 +5,18 @@ type Props = {
   htmlFor?: string;
   children: React.ReactNode;
   className?: string;
+  layoutClassName?: string;
 };
 
-function FormField({ label, htmlFor, children, className }: Props) {
+function FormField({
+  label,
+  htmlFor,
+  children,
+  className,
+  layoutClassName = 'w-75 mb-5 mr-20',
+}: Props) {
   return (
-    <div className={classNames('w-75 mb-5 mr-20', className)}>
+    <div className={classNames(layoutClassName, className)}>
       <label htmlFor={htmlFor} className="block text-base mb-3.75">
         {label}
       </label>

@@ -33,7 +33,7 @@ import Constants from '../utils/Constants';
 import { beforeNow } from '../utils/DateHelper';
 import { convertParamToInt } from '../utils/ParamParseHelper';
 import AssessmentNotFound from './AssessmentNotFound';
-import AssessmentOverviewCard from './AssessmentOverviewCard';
+import AssessmentOverviewCard from './assessmentOverviewCard/AssessmentOverviewCard';
 import {
   type AssessmentConfiguration,
   type AssessmentOverview,
@@ -293,7 +293,7 @@ function Assessment() {
     <div className="Assessment">
       <ContentDisplay
         display={display}
-        loadContentDispatch={() => dispatch(SessionActions.fetchAssessmentOverviews())}
+        onLoad={() => dispatch(SessionActions.fetchAssessmentOverviews())}
       />
       {betchaDialog}
     </div>

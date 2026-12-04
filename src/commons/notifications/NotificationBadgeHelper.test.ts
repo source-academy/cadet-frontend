@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import * as NotificationHelpers from './NotificationBadgeHelper';
-import type { Notification } from './NotificationBadgeTypes';
+import type { Notification } from './NotificationTypes';
 
 const notificationMission: Notification = {
   id: 1,

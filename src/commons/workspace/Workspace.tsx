@@ -11,9 +11,10 @@ import ControlBar, { type ControlBarProps } from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import { useDimensions } from '../hooks/useDimensions';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
+import NavigationPrompt from '../navigation/NavigationPrompt';
 import Repl, { type ReplProps } from '../repl/Repl';
 import SideContent, { type SideContentProps } from '../sideContent/SideContent';
-import { Prompt } from '../ui/ReactRouterPrompt';
+import type { SideContentType } from '../sideContent/SideContentTypes';
 import SideBar, { type SideBarTab } from '../ui/sideBar/SideBar';
 
 export type WorkspaceProps = {
@@ -25,7 +26,7 @@ export type WorkspaceProps = {
   mcqProps?: McqChooserProps;
   replProps: ReplProps;
   sideBarProps: {
-    tabs: SideBarTab[];
+    tabs: SideBarTab<SideContentType>[];
   };
   sideContentProps: SideContentProps;
   sideContentIsResizeable?: boolean;
@@ -173,7 +174,7 @@ function Workspace(props: WorkspaceProps) {
 
   return (
     <div className="workspace">
-      <Prompt
+      <NavigationPrompt
         when={!!props.hasUnsavedChanges}
         message={'You have changes that may not be saved. Are you sure you want to leave?'}
       />

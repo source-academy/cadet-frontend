@@ -16,6 +16,63 @@ const goal: AchievementGoal = {
 };
 
 describe('AchievementDraftStore', () => {
+  test.each(['achievements-first', 'goals-first'])(
+    'preserves early creations when initial data arrives %s',
+    order => {
+      const store = new AchievementDraftStore([], []);
+      const localAchievement = store.insertAchievement({
+        ...achievementTemplate,
+        title: 'Local draft',
+      });
+      const localGoal = store.insertGoalDefinition({ ...goal, text: 'Local goal' });
+      if (order === 'achievements-first') {
+        store.receiveSources([achievement], []);
+      } else {
+        store.receiveSources([], [goal]);
+      }
+      store.receiveSources([achievement], [goal]);
+      const snapshot = store.getSnapshot();
+      expect(snapshot.inferencer.getAllAchievementUuids()).toEqual([
+        achievement.uuid,
+        localAchievement,
+      ]);
+      expect(snapshot.inferencer.getAllGoals().map(goal => goal.uuid)).toEqual([
+        goal.uuid,
+        localGoal,
+      ]);
+      expect(snapshot.inferencer.getAchievement(localAchievement).title).toBe('Local draft');
+      expect(snapshot.isDirty).toBe(true);
+    },
+  );
+
+  test('preserves remote entries, local edits and deletions across independently fetched collections', () => {
+    const store = new AchievementDraftStore([achievement], []);
+    store.modifyAchievement({ ...achievement, title: 'Local edit' });
+    store.receiveSources([achievement, { ...achievement, uuid: 'remote' }], [goal]);
+    expect(store.getSnapshot().inferencer.getAchievement(achievement.uuid).title).toBe(
+      'Local edit',
+    );
+    expect(store.getSnapshot().inferencer.hasAchievement('remote')).toBe(true);
+    store.removeAchievement(achievement.uuid);
+    store.receiveSources(
+      [achievement, { ...achievement, uuid: 'remote', prerequisiteUuids: [achievement.uuid] }],
+      [goal],
+    );
+    expect(store.getSnapshot().inferencer.hasAchievement(achievement.uuid)).toBe(false);
+    expect(store.getSnapshot().inferencer.getAchievement('remote').prerequisiteUuids).toEqual([]);
+    expect(store.getSnapshot().deletedAchievementUuids).toEqual([achievement.uuid]);
+  });
+
+  test('replays goal deletions against achievements that arrive later', () => {
+    const store = new AchievementDraftStore([], [goal]);
+    store.removeGoalDefinition(goal.uuid);
+    store.receiveSources([{ ...achievement, goalUuids: [goal.uuid] }], [goal]);
+    const snapshot = store.getSnapshot();
+    expect(snapshot.inferencer.getAchievement(achievement.uuid).goalUuids).toEqual([]);
+    expect(snapshot.inferencer.hasGoal(goal.uuid)).toBe(false);
+    expect(snapshot.deletedGoalUuids).toEqual([goal.uuid]);
+  });
+
   test('publishes a new snapshot for every edit without mutating earlier snapshots or Redux inputs', () => {
     const store = new AchievementDraftStore([achievement], [goal]);
     const notify = vi.fn();

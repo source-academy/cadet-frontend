@@ -7,7 +7,6 @@ import { debounce } from 'lodash-es';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
@@ -26,6 +25,7 @@ import type {
 import { ColumnFields, ColumnName } from 'src/features/grading/GradingTypes';
 import { convertFilterToBackendParams } from 'src/features/grading/GradingUtils';
 
+import Flex from '../../../../commons/ui/Flex';
 import classes from '../Grading.module.css';
 import { useGradingTableParams } from '../useGradingTableParams';
 import { getBadgeColorFromLabel } from './gradingBadges/gradingBadgeColors';
@@ -249,9 +249,9 @@ function GradingSubmissionTable({
         label={<GradingText isSecondaryText>Columns Hidden:</GradingText>}
       />
 
-      <GradingFlex justifyContent="space-between" alignItems="center" className="mt-2">
-        <GradingFlex alignItems="center">
-          <GradingFlex alignItems="center" className="h-7 w-full">
+      <Flex justifyContent="space-between" alignItems="center" className="mt-2">
+        <Flex alignItems="center">
+          <Flex alignItems="center" className="h-7 w-full">
             <Icon icon={IconNames.FILTER_LIST} />
             <GradingText isSecondaryText className="ml-[7.5px]">
               {columnFilters.length > 0 ? (
@@ -265,9 +265,9 @@ function GradingSubmissionTable({
                 <strong>Disable Grading Mode to enable click to filter</strong>
               )}
             </GradingText>
-          </GradingFlex>
+          </Flex>
           <GradingSubmissionFilters filters={columnFilters} onFilterRemove={handleFilterRemove} />
-        </GradingFlex>
+        </Flex>
 
         <Button
           variant="minimal"
@@ -279,7 +279,7 @@ function GradingSubmissionTable({
         >
           {filterMode ? 'Filter Mode' : 'Grading Mode'}
         </Button>
-      </GradingFlex>
+      </Flex>
 
       <div className="mt-4">
         <AgGridReact
@@ -327,7 +327,7 @@ function GradingSubmissionTable({
         />
       </div>
 
-      <GradingFlex justifyContent="center" className="grading-table-footer w-full gap-x-1.25">
+      <Flex justifyContent="center" className="grading-table-footer w-full gap-x-1.25">
         <Button
           size="small"
           variant="minimal"
@@ -363,7 +363,7 @@ function GradingSubmissionTable({
           disabled={pendingPage >= maxPage}
           {...loadingNavButtonProps}
         />
-      </GradingFlex>
+      </Flex>
     </>
   );
 }

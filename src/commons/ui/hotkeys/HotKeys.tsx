@@ -1,6 +1,6 @@
 import { getHotkeyHandler, type HotkeyItem } from '@mantine/hooks';
 
-type HotKeysProps = {
+type Props = {
   bindings: HotkeyItem[];
   style?: React.CSSProperties;
   children?: React.ReactNode;
@@ -16,7 +16,7 @@ type HotKeysProps = {
  * TODO:
  * - Eventually migrate out of class-based React in the aforementioned components and use useHotkeys directly.
  */
-function HotKeys({ bindings, children, style }: HotKeysProps) {
+function HotKeys({ bindings, children, style }: Props) {
   const handler = getHotkeyHandler(bindings);
 
   return (

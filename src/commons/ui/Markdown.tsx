@@ -12,20 +12,27 @@ type Props = {
   tasklists?: boolean;
 };
 
-function Markdown(props: Props) {
+function Markdown({
+  className,
+  content,
+  openLinksInNewWindow,
+  simplifiedAutoLink,
+  strikethrough,
+  tasklists,
+}: Props) {
   const converter = new Converter({
     tables: true,
-    simplifiedAutoLink: props.simplifiedAutoLink,
-    strikethrough: props.strikethrough,
-    tasklists: props.tasklists,
-    openLinksInNewWindow: props.openLinksInNewWindow,
+    simplifiedAutoLink: simplifiedAutoLink,
+    strikethrough: strikethrough,
+    tasklists: tasklists,
+    openLinksInNewWindow: openLinksInNewWindow,
   });
 
   return (
     <div
-      className={classNames(props.className ? props.className : 'md', Classes.RUNNING_TEXT)}
+      className={classNames(className ? className : 'md', Classes.RUNNING_TEXT)}
       dangerouslySetInnerHTML={{
-        __html: DOMPurify.sanitize(converter.makeHtml(props.content), {
+        __html: DOMPurify.sanitize(converter.makeHtml(content), {
           USE_PROFILES: { html: true },
           ADD_ATTR: ['target'],
         }),

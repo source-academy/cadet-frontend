@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import { Role } from 'src/commons/application/ApplicationTypes';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
@@ -22,6 +21,7 @@ import {
 } from 'src/features/grading/GradingUtils';
 
 import ContentDisplay from '../../../commons/ui/ContentDisplay';
+import Flex from '../../../commons/ui/Flex';
 import { convertParamToInt } from '../../../commons/utils/ParamParseHelper';
 import { freshSortState } from '../../../features/grading/gradingSortState';
 import GradingSubmissionsTable from './subcomponents/GradingSubmissionsTable';
@@ -141,7 +141,7 @@ function Grading() {
 
   return (
     <ContentDisplay
-      loadContentDispatch={() => {
+      onLoad={() => {
         if (!hasLoadedBefore) {
           dispatch(SessionActions.fetchGradingOverviews(showUserGroups));
         }
@@ -151,8 +151,8 @@ function Grading() {
           loadingDisplay
         ) : (
           <div className="grading-table-wrapper">
-            <GradingFlex justifyContent="space-between">
-              <GradingFlex justifyContent="flex-start" style={{ columnGap: '1.5rem' }}>
+            <Flex justifyContent="space-between">
+              <Flex justifyContent="flex-start" style={{ columnGap: '1.5rem' }}>
                 <GradingText style={{ fontSize: '1.125rem', opacity: 0.9 }}>
                   Submissions
                 </GradingText>
@@ -170,12 +170,9 @@ function Grading() {
                 >
                   Export to CSV
                 </Button>
-              </GradingFlex>
-            </GradingFlex>
-            <GradingFlex
-              justifyContent="flex-start"
-              style={{ columnGap: '0.5rem', marginTop: '0.5rem' }}
-            >
+              </Flex>
+            </Flex>
+            <Flex justifyContent="flex-start" style={{ columnGap: '0.5rem', marginTop: '0.5rem' }}>
               <GradingText>Viewing</GradingText>
               <SimpleDropdown
                 options={showOptions}
@@ -217,7 +214,7 @@ function Grading() {
               >
                 <Icon htmlTitle="Refresh" icon={IconNames.REFRESH} />
               </Button>
-            </GradingFlex>
+            </Flex>
             <GradingSubmissionsTable
               showAllSubmissions={showAllSubmissions}
               totalRows={gradingOverviews.count}

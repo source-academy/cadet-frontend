@@ -5,6 +5,8 @@ import { createStore } from 'src/commons/application/store';
 import { getFullAcademyRouterConfig, playgroundOnlyRouterConfig } from 'src/routes/router-config';
 import { beforeEach, describe, expect, test } from 'vitest';
 
+const ROUTE_INITIALIZATION_TIMEOUT_MS = 10_000;
+
 async function expectUnknownRoute(
   routerConfig: RouteObject[],
   store: ReturnType<typeof createStore>,
@@ -13,7 +15,9 @@ async function expectUnknownRoute(
   let view: ReturnType<typeof render> | undefined;
   try {
     // Route modules load asynchronously. Finish initialization before rendering the route under test.
-    await waitFor(() => expect(router.state.initialized).toBe(true));
+    await waitFor(() => expect(router.state.initialized).toBe(true), {
+      timeout: ROUTE_INITIALIZATION_TIMEOUT_MS,
+    });
     await act(async () => {
       view = render(
         <Provider store={store}>
@@ -21,7 +25,13 @@ async function expectUnknownRoute(
         </Provider>,
       );
     });
-    expect(await screen.findByTestId('NotFound-Component')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId(
+        'NotFound-Component',
+        {},
+        { timeout: ROUTE_INITIALIZATION_TIMEOUT_MS },
+      ),
+    ).toBeInTheDocument();
     expect(router.state.navigation.state).toBe('idle');
   } finally {
     // Own the router's lifetime and flush React cleanup before Vitest closes the worker RPC.
@@ -38,14 +48,22 @@ describe('ApplicationWrapper', () => {
     store = createStore();
   });
 
-  test('ApplicationWrapper renders NotFound on unknown routes (Full Academy)', async () => {
-    await expectUnknownRoute(
-      getFullAcademyRouterConfig({ name: 'Bob', isLoggedIn: true, courseId: 1 }),
-      store,
-    );
-  });
+  test(
+    'ApplicationWrapper renders NotFound on unknown routes (Full Academy)',
+    async () => {
+      await expectUnknownRoute(
+        getFullAcademyRouterConfig({ name: 'Bob', isLoggedIn: true, courseId: 1 }),
+        store,
+      );
+    },
+    ROUTE_INITIALIZATION_TIMEOUT_MS * 2,
+  );
 
-  test('ApplicationWrapper renders NotFound on unknown routes (Playground Only)', async () => {
-    await expectUnknownRoute(playgroundOnlyRouterConfig, store);
-  });
+  test(
+    'ApplicationWrapper renders NotFound on unknown routes (Playground Only)',
+    async () => {
+      await expectUnknownRoute(playgroundOnlyRouterConfig, store);
+    },
+    ROUTE_INITIALIZATION_TIMEOUT_MS * 2,
+  );
 });

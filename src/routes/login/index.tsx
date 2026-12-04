@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, Card, Classes, Elevation, H4, Icon } from '@blueprintjs/core';
+import { ButtonGroup, Card, Classes, Elevation, H4, Icon } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useCallback } from 'react';
@@ -8,6 +8,7 @@ import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import classes from 'src/styles/Login.module.scss';
 
 import Constants from '../../commons/utils/Constants';
+import LoginButton from '../../pages/login/loginButton/LoginButton';
 
 const providers = [...Constants.defaultAuthProviders.entries()].map(([id, { name }]) => ({
   id,
@@ -48,26 +49,6 @@ function LoginPage() {
         </div>
       </Card>
     </div>
-  );
-}
-
-function LoginButton({
-  handleClick,
-  id,
-  name,
-}: {
-  handleClick: (id: string) => void;
-  id: string;
-  name: string;
-}) {
-  return (
-    <Button
-      className={Classes.LARGE}
-      endIcon={IconNames.LOG_IN}
-      onClick={useCallback(() => handleClick(id), [handleClick, id])}
-    >
-      {`Log in with ${name}`}
-    </Button>
   );
 }
 

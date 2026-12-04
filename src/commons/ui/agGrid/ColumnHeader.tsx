@@ -21,9 +21,15 @@ type Props = CustomHeaderProps & ColumnHeaderParams;
  * opt-in eye-off (hide-column) button. Header text is left-aligned by default;
  * center a column via `headerClass: '[&_.ag-header-cell-text]:text-center!'` on its ColDef.
  */
-function ColumnHeader(props: Props) {
-  const { displayName, onHide, hideDisabledCols, extraActions } = props;
-  const colId = props.column.getColId();
+function ColumnHeader({
+  displayName,
+  onHide,
+  hideDisabledCols,
+  extraActions,
+  column,
+  ...headerProps
+}: Props) {
+  const colId = column.getColId();
   const canHide = onHide !== undefined && !hideDisabledCols?.includes(colId);
 
   return (
@@ -31,7 +37,7 @@ function ColumnHeader(props: Props) {
       <span className="ag-header-cell-text w-full truncate text-left">{displayName}</span>
 
       <div className="w-0 group-hover:w-fit group-focus-within:w-fit pointer-events-none flex items-center gap-0.5 opacity-0 transition-opacity group-hover:pointer-events-auto group-focus-within:pointer-events-auto group-hover:opacity-100 group-focus-within:opacity-100">
-        {extraActions?.(props)}
+        {extraActions?.({ displayName, column, ...headerProps })}
         {canHide && (
           <Tooltip content="Hide column" position="bottom">
             <Button

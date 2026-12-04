@@ -3,11 +3,11 @@ import { Intent } from '@blueprintjs/core';
 import { createRoot, type Root } from 'react-dom/client';
 
 import type { ConfirmDialogProps } from '../ui/dialogs/ConfirmDialog';
-import { ConfirmDialog } from '../ui/dialogs/ConfirmDialog';
+import ConfirmDialog from '../ui/dialogs/ConfirmDialog';
 import DialogHelper from '../ui/dialogs/DialogHelper';
 import { dismissDialog, openDialog } from '../ui/dialogs/dialogStore';
 import type { PromptDialogProps } from '../ui/dialogs/PromptDialog';
-import { PromptDialog } from '../ui/dialogs/PromptDialog';
+import PromptDialog from '../ui/dialogs/PromptDialog';
 
 let dialogRoot: Root | undefined;
 

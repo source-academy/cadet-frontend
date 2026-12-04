@@ -38,11 +38,8 @@ import {
   ProgressStatuses,
   type Question,
 } from '../assessment/AssessmentTypes';
+import type { Notification, NotificationFilterFunction } from '../notifications/NotificationTypes';
 import { combineSagaHandlers } from '../redux/utils';
-import type {
-  Notification,
-  NotificationFilterFunction,
-} from '../ui/notificationBadge/NotificationBadgeTypes';
 import { actions } from '../utils/ActionsHelper';
 import { computeFrontendRedirectUri, getClientId, getDefaultProvider } from '../utils/AuthHelper';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';

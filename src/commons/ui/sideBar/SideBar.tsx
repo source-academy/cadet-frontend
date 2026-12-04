@@ -2,20 +2,17 @@ import { Card, Icon, type IconName } from '@blueprintjs/core';
 import classNames from 'classnames';
 import { useState } from 'react';
 
-import { SideContentType } from '../../sideContent/SideContentTypes';
-
 /**
  * @property label The displayed name of the tab.
  * @property body The element to be rendered inside the sidebar tab.
  * @property iconName The name of the displayed icon.
- * @property id The ID of the tab when displayed as a side content on the mobile view.
- *              Omit if the tab should only be shown in the sidebar on the desktop view.
+ * @property id An optional application-defined identifier for the tab.
  */
-export type SideBarTab = {
+export type SideBarTab<Id extends string = string> = {
   label: string;
   body: React.ReactElement;
   iconName: IconName;
-  id?: SideContentType;
+  id?: Id;
 };
 
 type Props = {
@@ -26,7 +23,8 @@ type Props = {
 };
 
 function SideBar({ tabs, isExpanded, expandSideBar, collapseSideBar }: Props) {
-  const [selectedTabIndex, setSelectedTabIndex] = useState(0);
+  const [requestedTabIndex, setSelectedTabIndex] = useState(0);
+  const selectedTabIndex = requestedTabIndex < tabs.length ? requestedTabIndex : 0;
 
   const handleTabSelection = (tabIndex: number) => {
     if (selectedTabIndex === tabIndex) {

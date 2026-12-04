@@ -61,7 +61,7 @@ import type {
   QuestionType,
 } from '../assessment/AssessmentTypes';
 import { QuestionTypes } from '../assessment/AssessmentTypes';
-import type { Notification } from '../ui/notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../notifications/NotificationTypes';
 import { castLibrary } from '../utils/CastBackend';
 import Constants from '../utils/Constants';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';

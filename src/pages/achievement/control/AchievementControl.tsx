@@ -5,7 +5,7 @@ import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import AchievementEditor from '../../../commons/achievement/control/AchievementEditor';
 import AchievementPreview from '../../../commons/achievement/control/AchievementPreview';
 import GoalEditor from '../../../commons/achievement/control/GoalEditor';
-import { Prompt } from '../../../commons/ui/ReactRouterPrompt';
+import NavigationPrompt from '../../../commons/navigation/NavigationPrompt';
 import AchievementActions from '../../../features/achievement/AchievementActions';
 import { AchievementContext } from '../../../features/achievement/AchievementConstants';
 import { AchievementDraftContext } from '../../../features/achievement/AchievementDraftContext';
@@ -36,7 +36,7 @@ function AchievementControl() {
   return (
     <AchievementDraftContext.Provider value={draft}>
       <AchievementContext.Provider value={inferencer}>
-        <Prompt
+        <NavigationPrompt
           message="You have unpublished changes. Are you sure you want to leave?"
           when={isDirty}
         />

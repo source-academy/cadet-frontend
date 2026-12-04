@@ -10,13 +10,13 @@ import { tabBehaviour } from '../../features/directory/toolTabs';
 import ControlBar from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
+import NavigationPrompt from '../navigation/NavigationPrompt';
 import type { ReplProps } from '../repl/Repl';
 import {
   type SideContentTab,
   type SideContentTabId,
   SideContentType,
 } from '../sideContent/SideContentTypes';
-import { Prompt } from '../ui/ReactRouterPrompt';
 import type { SideBarTab } from '../ui/sideBar/SideBar';
 import DraggableRepl from './DraggableRepl';
 import MobileKeyboard from './MobileKeyboard';
@@ -31,7 +31,7 @@ export type MobileWorkspaceProps = {
   mcqProps?: McqChooserProps; // Not used in Playground
   replProps: ReplProps;
   sideBarProps: {
-    tabs: SideBarTab[];
+    tabs: SideBarTab<SideContentType>[];
   };
   mobileSideContentProps: MobileSideContentProps;
 };
@@ -233,7 +233,7 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
 
   return (
     <div className="workspace mobile-workspace">
-      <Prompt
+      <NavigationPrompt
         when={!!props.hasUnsavedChanges}
         message={'You have changes that may not be saved. Are you sure you want to leave?'}
       />

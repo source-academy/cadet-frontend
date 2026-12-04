@@ -1,4 +1,3 @@
-import { Button } from '@blueprintjs/core';
 import {
   closestCenter,
   DndContext,
@@ -11,36 +10,18 @@ import {
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 
-type SortableItemProps = {
-  id: string;
-};
+import SortableItem from './SortableItem';
 
-function SortableItem({ id }: SortableItemProps) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
-      <Button>{id}</Button>
-    </div>
-  );
-}
-
-type SortableListProps = {
+type Props = {
   items: string[];
+  renderItem?: (id: string) => React.ReactNode;
   onSortEnd: (event: DragEndEvent) => void;
 };
 
-export function SortableList({ items, onSortEnd }: SortableListProps) {
+function SortableList({ items, onSortEnd, renderItem }: Props) {
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -52,9 +33,16 @@ export function SortableList({ items, onSortEnd }: SortableListProps) {
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onSortEnd}>
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         <div>
-          {items && items.map((value: string) => <SortableItem key={`item-${value}`} id={value} />)}
+          {items &&
+            items.map((value: string) => (
+              <SortableItem key={`item-${value}`} id={value}>
+                {renderItem?.(value)}
+              </SortableItem>
+            ))}
         </div>
       </SortableContext>
     </DndContext>
   );
 }
+
+export default SortableList;

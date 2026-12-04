@@ -3,8 +3,8 @@ import classNames from 'classnames';
 import { NavLink } from 'react-router';
 
 import { useResponsive } from '../../hooks/useResponsive';
-import NotificationBadge from '../../ui/notificationBadge/NotificationBadge';
-import { filterNotificationsByType } from '../../ui/notificationBadge/NotificationBadgeHelper';
+import { filterNotificationsByType } from '../../notifications/NotificationBadgeHelper';
+import NotificationBadge from '../../notifications/SessionNotificationBadge';
 import type { NavbarEntryInfo } from '../NavigationBarTypes';
 
 type Props = NavbarEntryInfo;

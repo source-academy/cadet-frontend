@@ -15,7 +15,6 @@ import {
   FormFooter,
   InputContainer,
   RemoveButton,
-  StudentFormField,
 } from 'src/commons/ui/form';
 import type { TeamFormationOverview } from 'src/features/teamFormation/TeamFormationTypes';
 
@@ -154,7 +153,12 @@ function TeamFormationForm() {
       </FormFieldRow>
 
       {teams.map((t, index) => (
-        <StudentFormField label="Students" htmlFor={`team-${index}`} key={index}>
+        <FormField
+          layoutClassName="mb-6 w-200"
+          label="Students"
+          htmlFor={`team-${index}`}
+          key={index}
+        >
           <InputContainer>
             <Select
               id={`team-${index}`}
@@ -174,7 +178,7 @@ function TeamFormationForm() {
               <RemoveButton onClick={() => removeTeam(index)}>Remove Team</RemoveButton>
             )}
           </InputContainer>
-        </StudentFormField>
+        </FormField>
       ))}
       {!teamId ? (
         <Button onClick={addAnotherTeam} intent="primary">

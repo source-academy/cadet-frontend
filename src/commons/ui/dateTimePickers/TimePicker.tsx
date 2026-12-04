@@ -1,12 +1,12 @@
 import { NumericInput } from '@blueprintjs/core';
 
-type TimePickerProps = {
+type Props = {
   value?: Date;
   onChange: (date: Date) => void;
   showArrowButtons?: boolean;
 };
 
-function TimePicker({ value, onChange, showArrowButtons = false }: TimePickerProps) {
+function TimePicker({ value, onChange, showArrowButtons = false }: Props) {
   const hours = value ? value.getHours() : 0;
   const minutes = value ? value.getMinutes() : 0;
   const seconds = value ? value.getSeconds() : 0;

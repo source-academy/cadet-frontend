@@ -1,17 +1,18 @@
-import { Card, Elevation, H4, H6, Icon, Intent, Position, Text, Tooltip } from '@blueprintjs/core';
-import { type IconName, IconNames } from '@blueprintjs/icons';
+import { Card, Elevation, H6, Icon, Text, Tooltip } from '@blueprintjs/core';
+import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useResponsive } from 'src/commons/hooks/useResponsive';
 
-import defaultCoverImage from '../../assets/default_cover_image.jpg';
-import Markdown from '../ui/Markdown';
-import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
-import { filterNotificationsByAssessment } from '../ui/notificationBadge/NotificationBadgeHelper';
-import { beforeNow, getPrettyDate, getPrettyDateAfterHours } from '../utils/DateHelper';
-import AssessmentInteractButton from './AssessmentInteractButton';
-import type { AssessmentOverview } from './AssessmentTypes';
+import defaultCoverImage from '../../../assets/default_cover_image.jpg';
+import { filterNotificationsByAssessment } from '../../notifications/NotificationBadgeHelper';
+import NotificationBadge from '../../notifications/SessionNotificationBadge';
+import Markdown from '../../ui/Markdown';
+import { beforeNow, getPrettyDate, getPrettyDateAfterHours } from '../../utils/DateHelper';
+import AssessmentInteractButton from '../AssessmentInteractButton';
+import type { AssessmentOverview } from '../AssessmentTypes';
+import AssessmentOverviewCardTitle from './AssessmentOverviewCardTitle';
 
-type AssessmentOverviewCardProps = {
+type Props = {
   /** The assessment overview to display */
   overview: AssessmentOverview;
   /** Will only render the attempt button if true, regardless of attempt status. */
@@ -26,7 +27,7 @@ function AssessmentOverviewCard({
   renderAttemptButton,
   renderGradingTooltip,
   makeSubmissionButton,
-}: AssessmentOverviewCardProps) {
+}: Props) {
   const { isMobileBreakpoint } = useResponsive();
   return (
     <div>
@@ -99,60 +100,5 @@ function AssessmentOverviewCard({
     </div>
   );
 }
-
-type AssessmentOverviewCardTitleProps = {
-  overview: AssessmentOverview;
-  renderProgressStatus: boolean;
-  makeSubmissionButton: (overview: AssessmentOverview) => React.ReactElement;
-};
-
-function AssessmentOverviewCardTitle({
-  overview,
-  renderProgressStatus,
-  makeSubmissionButton,
-}: AssessmentOverviewCardTitleProps) {
-  return (
-    <div className="listing-header">
-      <Text ellipsize>
-        <H4 className="listing-title">
-          {overview.title}
-          {overview.private ? (
-            <Tooltip
-              className="listing-title-tooltip"
-              content="This assessment is password-protected."
-            >
-              <Icon icon="lock" />
-            </Tooltip>
-          ) : null}
-          {renderProgressStatus ? showGradingTooltip(overview.isGradingPublished) : null}
-        </H4>
-      </Text>
-      <div className="listing-button">{makeSubmissionButton(overview)}</div>
-    </div>
-  );
-}
-
-const showGradingTooltip = (isGradingPublished: boolean) => {
-  let iconName: IconName;
-  let intent: Intent;
-  let tooltip: string;
-
-  if (isGradingPublished) {
-    iconName = IconNames.TICK;
-    intent = Intent.SUCCESS;
-    tooltip = 'Fully graded';
-  } else {
-    // shh, hide actual grading progress from users even if graded
-    iconName = IconNames.TIME;
-    intent = Intent.WARNING;
-    tooltip = 'Grading in progress';
-  }
-
-  return (
-    <Tooltip className="listing-title-tooltip" content={tooltip} placement={Position.RIGHT}>
-      <Icon icon={iconName} intent={intent} />
-    </Tooltip>
-  );
-};
 
 export default AssessmentOverviewCard;

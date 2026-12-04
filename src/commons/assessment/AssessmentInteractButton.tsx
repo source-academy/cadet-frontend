@@ -5,7 +5,7 @@ import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import SessionActions from '../application/actions/SessionActions';
-import { filterNotificationsByAssessment } from '../ui/notificationBadge/NotificationBadgeHelper';
+import { filterNotificationsByAssessment } from '../notifications/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
 import { assessmentTypeLink } from '../utils/ParamParseHelper';
 import { type AssessmentOverview, AssessmentStatuses } from './AssessmentTypes';

@@ -9,7 +9,7 @@ import {
 import classNames from 'classnames';
 import { useState } from 'react';
 
-import GradingFlex from '../../grading/GradingFlex';
+import Flex from '../Flex';
 import TimePicker from './TimePicker';
 
 type Props = {
@@ -100,9 +100,9 @@ function DatePicker({
         components={{
           Nav(props) {
             return (
-              <GradingFlex justifyContent="center">
+              <Flex justifyContent="center">
                 <DayPickerNav {...props} />
-              </GradingFlex>
+              </Flex>
             );
           },
           DayButton({ day, modifiers, onClick }) {
@@ -125,9 +125,9 @@ function DatePicker({
           MonthCaption(props) {
             return (
               <>
-                <GradingFlex justifyContent="center">
+                <Flex justifyContent="center">
                   <DayPickerMonthCaption {...props} />
-                </GradingFlex>
+                </Flex>
                 <Divider />
               </>
             );
@@ -153,13 +153,13 @@ function DatePicker({
       {showTimePicker && (
         <>
           <Divider />
-          <GradingFlex justifyContent="center">
+          <Flex justifyContent="center">
             <TimePicker
               value={validValue}
               onChange={handleTimeChange}
               showArrowButtons={timePickerProps?.showArrowButtons}
             />
-          </GradingFlex>
+          </Flex>
         </>
       )}
     </div>

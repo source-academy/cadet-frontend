@@ -246,7 +246,7 @@ function GroundControl() {
 
   return (
     <div>
-      <ContentDisplay display={content} loadContentDispatch={loadContent} />
+      <ContentDisplay display={content} onLoad={loadContent} />
     </div>
   );
 }

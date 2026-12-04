@@ -7,8 +7,8 @@ import { createStore } from '../../../commons/application/store';
 import AchievementActions from '../../../features/achievement/AchievementActions';
 import { Component as AchievementControl } from './AchievementControl';
 
-vi.mock('../../../commons/ui/ReactRouterPrompt', async () => ({
-  Prompt: (await import('src/commons/utils/__fixtures__/EmptyComponent')).default,
+vi.mock('../../../commons/navigation/NavigationPrompt', async () => ({
+  default: (await import('src/commons/utils/__fixtures__/EmptyComponent')).default,
 }));
 vi.mock(
   '../../../commons/achievement/control/GoalEditor',

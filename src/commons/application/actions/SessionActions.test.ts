@@ -17,7 +17,7 @@ import {
   AssessmentStatuses,
   ProgressStatuses,
 } from '../../assessment/AssessmentTypes';
-import type { Notification } from '../../ui/notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../../notifications/NotificationTypes';
 import { type GameState, Role, type Story } from '../ApplicationTypes';
 import type { User } from '../types/SessionTypes';
 import SessionActions from './SessionActions';

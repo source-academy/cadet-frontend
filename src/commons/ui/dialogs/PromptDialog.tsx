@@ -1,26 +1,29 @@
 import { InputGroup, Intent } from '@blueprintjs/core';
 import { useEffect, useRef, useState } from 'react';
 
-import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
+import ConfirmDialog, { type ConfirmDialogProps } from './ConfirmDialog';
 
-export interface PromptDialogProps<T> extends Omit<
-  ConfirmDialogProps<T>,
-  'onResponse' | 'choices'
-> {
+export type PromptDialogProps<T> = Omit<ConfirmDialogProps<T>, 'onResponse' | 'choices'> & {
   defaultValue?: string;
   enterResponse?: T;
   onResponse: (buttonResponse: T, value: string) => void;
   validationFunction?: (value: string) => boolean;
   choices: Array<ConfirmDialogProps<T>['choices'][0] & { disableOnInvalid?: boolean }>;
-}
+};
 
-export function PromptDialog<T>(
-  props: PromptDialogProps<T>,
-): React.ReactElement<PromptDialogProps<T>> {
-  const { enterResponse, validationFunction } = props;
+function PromptDialog<T>({
+  enterResponse,
+  validationFunction,
+  defaultValue,
+  escapeResponse,
+  onResponse,
+  contents,
+  choices: initialChoices,
+  ...dialogProps
+}: PromptDialogProps<T>): React.ReactElement<PromptDialogProps<T>> {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isValid, setIsValid] = useState(
-    !validationFunction || validationFunction(props.defaultValue || ''),
+    !validationFunction || validationFunction(defaultValue || ''),
   );
   useEffect(() => {
     if (!inputRef.current) {
@@ -32,15 +35,15 @@ export function PromptDialog<T>(
 
   const returnResponse = (buttonResponse: T) => {
     if (
-      buttonResponse === props.escapeResponse ||
+      buttonResponse === escapeResponse ||
       !validationFunction ||
       validationFunction(inputRef.current!.value)
     ) {
-      props.onResponse(buttonResponse, inputRef.current?.value || '');
+      onResponse(buttonResponse, inputRef.current?.value || '');
     }
   };
 
-  const choices: typeof props.choices = props.choices.map(choice => ({
+  const choices: PromptDialogProps<T>['choices'] = initialChoices.map(choice => ({
     ...choice,
     props: {
       ...choice.props,
@@ -63,15 +66,16 @@ export function PromptDialog<T>(
     : undefined;
   return (
     <ConfirmDialog
-      {...props}
+      {...dialogProps}
+      escapeResponse={escapeResponse}
       onResponse={returnResponse}
       choices={choices}
       contents={
         <>
-          {props.contents}
+          {contents}
           <InputGroup
             autoFocus
-            defaultValue={props.defaultValue}
+            defaultValue={defaultValue}
             inputRef={inputRef}
             onKeyDown={handleEnter}
             onChange={handleValidate}
@@ -82,3 +86,5 @@ export function PromptDialog<T>(
     />
   );
 }
+
+export default PromptDialog;

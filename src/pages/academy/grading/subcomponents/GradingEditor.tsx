@@ -20,10 +20,10 @@ import { useTokens } from 'src/commons/hooks/useTokens';
 import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
 import SessionActions from '../../../../commons/application/actions/SessionActions';
+import NavigationPrompt from '../../../../commons/navigation/NavigationPrompt';
 import { postGenerateComments, saveFinalComment } from '../../../../commons/sagas/RequestsSaga';
 import ControlButton from '../../../../commons/ui/ControlButton';
 import Markdown from '../../../../commons/ui/Markdown';
-import { Prompt } from '../../../../commons/ui/ReactRouterPrompt';
 import { getPrettyDate } from '../../../../commons/utils/DateHelper';
 import { showSimpleConfirmDialog } from '../../../../commons/utils/DialogHelper';
 import {
@@ -298,7 +298,7 @@ function GradingEditor(props: Props) {
 
   return (
     <div className="GradingEditor">
-      <Prompt
+      <NavigationPrompt
         when={!currentlySaving && hasUnsavedChanges}
         message={'You have unsaved changes. Are you sure you want to leave?'}
       />

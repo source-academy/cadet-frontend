@@ -13,14 +13,7 @@ type Props = {
   className?: string;
 };
 
-function GradingFlex({
-  justifyContent,
-  alignItems,
-  flexDirection,
-  children,
-  style,
-  className,
-}: Props) {
+function Flex({ justifyContent, alignItems, flexDirection, children, style, className }: Props) {
   const styles: React.CSSProperties = { ...style, justifyContent, alignItems, flexDirection };
   return (
     <div className={className} style={{ ...defaultStyles, ...styles }}>
@@ -29,4 +22,4 @@ function GradingFlex({
   );
 }
 
-export default GradingFlex;
+export default Flex;

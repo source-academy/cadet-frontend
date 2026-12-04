@@ -2,7 +2,6 @@ import {
   Alignment,
   Button,
   Classes,
-  Drawer,
   FocusStyleManager,
   Icon,
   Navbar,
@@ -14,7 +13,7 @@ import {
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { type Location, NavLink, useLocation, useMatch } from 'react-router';
 import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { useResponsive } from 'src/commons/hooks/useResponsive';
@@ -24,9 +23,8 @@ import SicpNavigationBar from '../../features/textbook/navigationBar/SicpNavigat
 import SicPyNavigationBar from '../../features/textbook/navigationBar/SicPyNavigationBar';
 import { SICPJS_ROUTE, SICPY_ROUTE, textbookRoutes } from '../../features/textbook/textbooks';
 import Dropdown from '../dropdown/Dropdown';
-import NotificationBadge from '../ui/notificationBadge/NotificationBadge';
-import { filterNotificationsByType } from '../ui/notificationBadge/NotificationBadgeHelper';
 import Constants from '../utils/Constants';
+import MobileHamburger from './MobileHamburger';
 import classes from './NavigationBar.module.css';
 import type { NavbarEntryInfo } from './NavigationBarTypes';
 import AcademyNavigationBar from './subcomponents/AcademyNavigationBar';
@@ -36,52 +34,6 @@ import {
 } from './subcomponents/academyNavigationBarUtils';
 import DesktopNavLink from './subcomponents/DesktopNavLink';
 import NavigationBarLangSelectButton from './subcomponents/NavigationBarLangSelectButton';
-
-function MobileHamburger({ navlinks }: { navlinks: NavbarEntryInfo[] }) {
-  // Don't render drawer when there are 0 navlinks in it
-  const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
-  const shownNavlinks = navlinks.filter(e => !e.disabled);
-  const renderDrawer = shownNavlinks.length > 0;
-
-  const { courseShortName, courseId } = useSession();
-
-  return (
-    <NavbarGroup align={Alignment.START}>
-      {renderDrawer && (
-        <Button
-          onClick={() => setMobileSideMenuOpen(!mobileSideMenuOpen)}
-          icon={IconNames.MENU}
-          size="large"
-          variant="minimal"
-        />
-      )}
-      <NavLink
-        className="NavigationBar__link"
-        to={Constants.playgroundOnly ? '/' : courseId == null ? '/welcome' : `/courses/${courseId}`}
-      >
-        <NavbarHeading>
-          <Button className="app-title" variant="minimal" icon={IconNames.SYMBOL_DIAMOND}>
-            {courseShortName || Constants.sourceAcademyDeploymentName}
-          </Button>
-        </NavbarHeading>
-      </NavLink>
-      {renderDrawer && (
-        <Drawer
-          isOpen={mobileSideMenuOpen}
-          position="left"
-          onClose={() => setMobileSideMenuOpen(false)}
-          title=""
-          className={Classes.DARK}
-          style={{ overflowY: 'auto' }}
-        >
-          {shownNavlinks.map((entry, i) => (
-            <MobileNavLink key={i} {...entry} handleClick={() => setMobileSideMenuOpen(false)} />
-          ))}
-        </Drawer>
-      )}
-    </NavbarGroup>
-  );
-}
 
 function useSecondaryNavbarType() {
   const isPlayground = useMatch('/playground/*');
@@ -340,31 +292,6 @@ function NavigationBar() {
         <AcademyNavigationBar assessmentTypes={assessmentTypes} />
       ) : null}
     </>
-  );
-}
-
-type MobileNavLinkProps = NavbarEntryInfo & {
-  handleClick?: React.MouseEventHandler<HTMLAnchorElement>;
-};
-
-function MobileNavLink(props: MobileNavLinkProps) {
-  return props.disabled ? null : (
-    <NavLink
-      to={props.to}
-      className={({ isActive }) => classNames(isActive && Classes.ACTIVE)}
-      onClick={props.handleClick}
-      key={props.text}
-    >
-      <Button variant="minimal" size="large" icon={props.icon}>
-        {props.text}
-      </Button>
-      {props.hasNotifications && (
-        <NotificationBadge
-          notificationFilter={filterNotificationsByType(props.text)}
-          disableHover
-        />
-      )}
-    </NavLink>
   );
 }
 

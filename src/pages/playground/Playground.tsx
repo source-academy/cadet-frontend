@@ -797,7 +797,7 @@ function Playground(props: PlaygroundProps) {
     disableScrolling: isSicpEditor,
   };
 
-  const sideBarProps: { tabs: SideBarTab[] } = useMemo(() => {
+  const sideBarProps: { tabs: SideBarTab<SideContentType>[] } = useMemo(() => {
     // The sidebar is rendered if and only if there is at least one tab present.
     // Because whether the sidebar is rendered or not affects the sidebar resizing
     // logic, we cannot defer the decision on which sidebar tabs should be rendered

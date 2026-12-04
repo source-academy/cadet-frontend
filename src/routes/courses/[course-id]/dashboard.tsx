@@ -45,10 +45,7 @@ function Dashboard() {
 
   return (
     <div>
-      <ContentDisplay
-        display={content}
-        loadContentDispatch={() => dispatch(fetchGroupGradingSummary())}
-      />
+      <ContentDisplay display={content} onLoad={() => dispatch(fetchGroupGradingSummary())} />
     </div>
   );
 }

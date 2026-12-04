@@ -3,10 +3,11 @@ import { IconNames } from '@blueprintjs/icons';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useSession } from 'src/commons/hooks/useSession';
 import { showSimpleConfirmDialog } from 'src/commons/utils/DialogHelper';
+
+import Flex from '../../../../commons/ui/Flex';
 
 type Props = {
   teamId: number;
@@ -33,7 +34,7 @@ function TeamFormationActions({ teamId }: Props) {
   }, [dispatch, teamId]);
 
   return (
-    <GradingFlex>
+    <Flex>
       <Tooltip placement={Position.TOP} content="Edit">
         <Link to={`/courses/${courseId}/teamformation/edit/${teamId}`}>
           <Button intent="primary" icon={IconNames.EDIT} variant="minimal" />
@@ -48,7 +49,7 @@ function TeamFormationActions({ teamId }: Props) {
           onClick={handleDeleteTeamClick}
         />
       </Tooltip>
-    </GradingFlex>
+    </Flex>
   );
 }
 

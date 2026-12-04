@@ -1,5 +1,5 @@
-import type { AssessmentType } from '../../assessment/AssessmentTypes';
-import type { Notification, NotificationFilterFunction } from './NotificationBadgeTypes';
+import type { AssessmentType } from '../assessment/AssessmentTypes';
+import type { Notification, NotificationFilterFunction } from './NotificationTypes';
 
 /**
  * @return A function that takes in an array of notification and filters it by assessment id.
