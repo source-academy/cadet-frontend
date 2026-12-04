@@ -1,4 +1,5 @@
 import { call } from 'redux-saga/effects';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 import { backendParamsToProgressStatus } from 'src/features/grading/GradingUtils';
 import type {
   ContestLeaderboardRow,
@@ -34,7 +35,6 @@ import type {
   WebSocketEndpointInformation,
 } from '../../features/remoteExecution/RemoteExecutionTypes';
 import type { TeamFormationOverview } from '../../features/teamFormation/TeamFormationTypes';
-import { store } from '../../pages/createStore';
 import {
   backendifyAchievementItem,
   backendifyGoalDefinition,
@@ -42,6 +42,7 @@ import {
   frontendifyAchievementItem,
 } from '../achievement/utils/AchievementBackender';
 import { Role } from '../application/ApplicationTypes';
+import { store } from '../application/store';
 import type {
   AdminPanelCourseRegistration,
   CourseConfiguration,
@@ -60,7 +61,7 @@ import type {
   QuestionType,
 } from '../assessment/AssessmentTypes';
 import { QuestionTypes } from '../assessment/AssessmentTypes';
-import type { Notification } from '../notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../notifications/NotificationTypes';
 import { castLibrary } from '../utils/CastBackend';
 import Constants from '../utils/Constants';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
@@ -101,25 +102,6 @@ export const postAuth = async (
     return null;
   }
   const tokens = await resp.json();
-  return {
-    accessToken: tokens.access_token,
-    refreshToken: tokens.refresh_token,
-  };
-};
-
-/**
- * POST /auth/refresh
- */
-export const postRefresh = async (refreshToken: string): Promise<Tokens | null> => {
-  const resp = await request('auth/refresh', 'POST', {
-    body: { refresh_token: refreshToken },
-  });
-  if (!resp) {
-    return null;
-  }
-
-  const tokens = await resp.json();
-
   return {
     accessToken: tokens.access_token,
     refreshToken: tokens.refresh_token,
@@ -708,7 +690,9 @@ export const getAssessment = async (
     q.library.globals = Object.entries(q.library.globals as object).map(entry => {
       try {
         entry[1] = (window as any).eval(entry[1]);
-      } catch (e) {}
+      } catch (e) {
+        // Preserve the original value when it cannot be evaluated as JavaScript.
+      }
       return entry;
     });
     // The language and evaluator are null for a question without them (not yet converted above:
@@ -1870,7 +1854,7 @@ const courseId: () => string = () => {
     return `courses/${id}`;
   } else {
     // TODO: Rewrite this logic
-    showWarningMessage(`No course selected!`, 1000);
+    showWarningMessage(`No course selected!`, BRIEF_NOTIFICATION_TIMEOUT_MS);
     throw new Error(`No course selected`);
   }
 };
@@ -1881,7 +1865,7 @@ export const courseIdWithoutPrefix: () => string = () => {
     return `${id}`;
   } else {
     // TODO: Rewrite this logic
-    showWarningMessage(`No course selected!`, 1000);
+    showWarningMessage(`No course selected!`, BRIEF_NOTIFICATION_TIMEOUT_MS);
     throw new Error(`No course selected`);
   }
 };

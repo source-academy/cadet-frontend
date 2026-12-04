@@ -3,13 +3,13 @@ import type { UserEvent } from '@testing-library/user-event';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import SessionActions from 'src/commons/application/actions/SessionActions';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { mockInitialStore } from 'src/commons/mocks/StoreMocks';
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
-import { useAppDispatch } from '../utils/Hooks';
 import ResearchAgreementPrompt from './ResearchAgreementPrompt';
 
-vi.mock('src/commons/utils/Hooks', async importActual => ({
+vi.mock('src/commons/hooks/useAppDispatch', async importActual => ({
   ...(await importActual()),
   useAppDispatch: vi.fn(),
 }));

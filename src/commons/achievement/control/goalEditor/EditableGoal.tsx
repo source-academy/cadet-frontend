@@ -2,6 +2,7 @@ import { EditableText } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
 import { useContext, useMemo, useReducer, useState } from 'react';
 import { AchievementContext } from 'src/features/achievement/AchievementConstants';
+import { useAchievementDraftActions } from 'src/features/achievement/AchievementDraftContext';
 import type { GoalDefinition, GoalMeta } from 'src/features/achievement/AchievementTypes';
 
 import ItemDeleter from '../common/ItemDeleter';
@@ -57,11 +58,11 @@ type Props = {
   isNewGoal: boolean;
   releaseUuid: () => void;
   removeCard: (uuid: string) => void;
-  requestPublish: () => void;
 };
 
-function EditableGoal({ uuid, isNewGoal, releaseUuid, removeCard, requestPublish }: Props) {
+function EditableGoal({ uuid, isNewGoal, releaseUuid, removeCard }: Props) {
   const inferencer = useContext(AchievementContext);
+  const draft = useAchievementDraftActions();
   const goal = inferencer.getGoalDefinition(uuid);
   const goalClone = useMemo(() => cloneDeep(goal), [goal]);
 
@@ -72,25 +73,23 @@ function EditableGoal({ uuid, isNewGoal, releaseUuid, removeCard, requestPublish
 
   const saveChanges = () => {
     dispatch({ type: ActionType.SAVE_CHANGES });
-    inferencer.modifyGoalDefinition(editableGoal);
+    draft.modifyGoalDefinition(editableGoal);
     if (isNew) {
       releaseUuid();
       setIsNew(false);
     }
-    requestPublish();
   };
 
   const discardChanges = () => dispatch({ type: ActionType.DISCARD_CHANGES, payload: goalClone });
 
   const deleteGoal = () => {
     dispatch({ type: ActionType.DELETE_GOAL });
-    inferencer.removeGoalDefinition(uuid);
+    draft.removeGoalDefinition(uuid);
     if (isNew) {
       releaseUuid();
       setIsNew(false);
     }
     removeCard(uuid);
-    requestPublish();
   };
 
   const changeMeta = (meta: GoalMeta) => dispatch({ type: ActionType.CHANGE_META, payload: meta });

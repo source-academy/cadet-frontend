@@ -10,6 +10,7 @@ import { Provider } from 'react-redux';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
 import javascript from 'react-syntax-highlighter/dist/esm/languages/prism/javascript';
 import python from 'react-syntax-highlighter/dist/esm/languages/prism/python';
+import { store } from 'src/commons/application/store';
 import Constants, { Links } from 'src/commons/utils/Constants';
 import { showWarningMessage } from 'src/commons/utils/notifications/NotificationsHelper';
 import {
@@ -17,18 +18,19 @@ import {
   unregister as unregisterServiceWorker,
 } from 'src/commons/utils/RegisterServiceWorker';
 import { triggerSyncLogs } from 'src/features/eventLogging/client';
-import { store } from 'src/pages/createStore';
 
 import App from './App';
 import { initializeAgGridModules } from './bootstrap/agGrid';
+import { createInBrowserFileSystem } from './bootstrap/fileSystem';
+import { startApplicationSagas } from './bootstrap/sagas';
 import { initializeSentryLogging } from './bootstrap/sentry';
-import { createInBrowserFileSystem } from './pages/fileSystem/createInBrowserFileSystem';
 
 SyntaxHighlighter.registerLanguage('javascript', javascript);
 SyntaxHighlighter.registerLanguage('python', python);
 
 initializeSentryLogging();
 initializeAgGridModules();
+startApplicationSagas();
 
 const rootContainer = document.getElementById('root') as HTMLElement;
 const root = createRoot(rootContainer);

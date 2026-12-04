@@ -30,6 +30,7 @@ import {
   AssessmentStatuses,
   type Question,
 } from '../assessment/AssessmentTypes';
+import { AuthProviderType } from '../auth/authTypes';
 import {
   mockAssessmentOverviews,
   mockAssessmentQuestions,
@@ -37,8 +38,8 @@ import {
 } from '../mocks/AssessmentMocks';
 import { mockGradingSummary } from '../mocks/GradingMocks';
 import { mockNotifications, mockStudents } from '../mocks/UserMocks';
-import type { Notification } from '../notificationBadge/NotificationBadgeTypes';
-import { AuthProviderType, computeFrontendRedirectUri } from '../utils/AuthHelper';
+import type { Notification } from '../notifications/NotificationTypes';
+import { computeFrontendRedirectUri } from '../utils/AuthHelper';
 import Constants from '../utils/Constants';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';
 import WorkspaceActions from '../workspace/WorkspaceActions';

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import type { AnalysisProvider } from '../../features/conductor/analysisStore';
 import { useAnalysisProvider } from '../../features/conductor/analysisStore';
@@ -15,7 +15,9 @@ import { useActiveEvaluatorPath } from './useActiveAceMode';
 export const useAnalysis = (): React.RefObject<AnalysisProvider | undefined> => {
   const provider = useAnalysisProvider(useActiveEvaluatorPath());
   const analysis = useRef(provider);
-  analysis.current = provider;
+  useLayoutEffect(() => {
+    analysis.current = provider;
+  }, [provider]);
   return analysis;
 };
 

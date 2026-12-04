@@ -13,7 +13,7 @@ import PersistenceSaga from './PersistenceSaga';
 // import cycles
 // this is before the import below because we need to ensure PersistenceSaga's
 // store import is mocked
-vi.mock('../../pages/createStore');
+vi.mock('../application/store');
 // Counting the use of a legacy path goes to Sentry; here it is only checked that it happens.
 vi.mock('../utils/legacyUsage', () => ({ recordLegacyUsage: vi.fn() }));
 

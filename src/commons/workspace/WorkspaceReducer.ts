@@ -22,11 +22,8 @@ import type { SourceActionType } from '../utils/ActionsHelper';
 import { handleEditorActions } from './reducers/editorReducer';
 import { handleReplActions } from './reducers/replReducer';
 import WorkspaceActions from './WorkspaceActions';
+import { getWorkspaceLocation } from './workspaceLocation';
 import type { WorkspaceLocation, WorkspaceManagerState } from './WorkspaceTypes';
-
-export const getWorkspaceLocation = (action: any): WorkspaceLocation => {
-  return action.payload ? action.payload.workspaceLocation : 'assessment';
-};
 
 /**
  * Takes in a IWorkspaceManagerState and maps it to a new state. The

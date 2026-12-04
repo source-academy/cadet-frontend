@@ -1,12 +1,12 @@
 import { Card, Elevation, HTMLSelect, Intent, Switch } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { FileRejection } from 'react-dropzone';
 import { useDropzone } from 'react-dropzone';
 import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentTypes';
 
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 import { showWarningMessage } from '../../../../commons/utils/notifications/NotificationsHelper';
 
 export type DropzoneProps = {
@@ -18,13 +18,9 @@ function MaterialDropzone(props: DropzoneProps) {
   const [file, setFile] = useState<File | undefined>(undefined);
   const [isWarningShown, setPromptShown] = useState(false);
   const [forceUpdate, setForceUpdate] = useState(false);
-  const [assessmentConfigId, setAssessmentConfigId] = useState(-1);
-
-  useEffect(() => {
-    if (props.assessmentConfigurations && assessmentConfigId === -1) {
-      setAssessmentConfigId(props.assessmentConfigurations[0].assessmentConfigId);
-    }
-  }, [props.assessmentConfigurations, assessmentConfigId]);
+  const [selectedConfigId, setAssessmentConfigId] = useState<number>();
+  const assessmentConfigId =
+    selectedConfigId ?? props.assessmentConfigurations?.[0]?.assessmentConfigId ?? -1;
 
   const { handleUploadAssessment } = props;
 

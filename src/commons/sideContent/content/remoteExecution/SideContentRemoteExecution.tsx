@@ -12,9 +12,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
 import BrickSvg from 'src/assets/BrickSvg';
 import PortSvg from 'src/assets/PortSvg';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { deleteDevice } from 'src/commons/sagas/RequestsSaga';
 import { showSimpleConfirmDialog } from 'src/commons/utils/DialogHelper';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
 import { showWarningMessage } from 'src/commons/utils/notifications/NotificationsHelper';
 import PeripheralContainer from 'src/features/remoteExecution/PeripheralContainer';
 import RemoteExecutionAddDeviceDialog from 'src/features/remoteExecution/RemoteExecutionDeviceDialog';
@@ -25,7 +26,6 @@ import {
 import type { Device, DeviceSession } from 'src/features/remoteExecution/RemoteExecutionTypes';
 
 import { actions } from '../../../utils/ActionsHelper';
-import { useAppSelector } from '../../../utils/Hooks';
 import type { WorkspaceLocation } from '../../../workspace/WorkspaceTypes';
 import DeviceMenuItemButtons from './DeviceMenuItemButtons';
 
@@ -108,7 +108,7 @@ function SideContentRemoteExecution(props: SideContentRemoteExecutionProps) {
   // owned state that already outlives this component fine on its own; tying its teardown to this
   // component's unmount instead made it fragile to anything that happens to remount an ancestor -
   // in particular, Playground swaps its entire tree between <Workspace> and <MobileWorkspace> when
-  // `isMobileBreakpoint` (a window-width media query - see useResponsive in commons/utils/Hooks.ts)
+  // `isMobileBreakpoint` (a window-width media query - see useResponsive in commons/hooks/useResponsive.ts)
   // flips during a resize, unmounting and remounting this component and firing that destructor even
   // though the user never touched "Browser" or a disconnect control. The connection must now only
   // ever be torn down by an explicit user action - the "Browser" MenuItem and the delete-device

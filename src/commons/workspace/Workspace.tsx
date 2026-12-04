@@ -1,20 +1,21 @@
 import { Button, FocusStyleManager, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { useFullscreenElement } from '@mantine/hooks';
-import type { Enable, NumberSize, ResizableProps, ResizeCallback } from 're-resizable';
+import type { Enable, NumberSize, ResizeCallback } from 're-resizable';
 import { Resizable } from 're-resizable';
 import type { Direction } from 're-resizable/lib/resizer';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import ControlBar, { type ControlBarProps } from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import { useDimensions } from '../hooks/useDimensions';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
-import { Prompt } from '../ReactRouterPrompt';
+import NavigationPrompt from '../navigation/NavigationPrompt';
 import Repl, { type ReplProps } from '../repl/Repl';
-import SideBar, { type SideBarTab } from '../sideBar/SideBar';
 import SideContent, { type SideContentProps } from '../sideContent/SideContent';
-import { useAppSelector } from '../utils/Hooks';
+import type { SideContentType } from '../sideContent/SideContentTypes';
+import SideBar, { type SideBarTab } from '../ui/sideBar/SideBar';
 
 export type WorkspaceProps = {
   handleSideContentHeightChange: (height: number) => void;
@@ -25,7 +26,7 @@ export type WorkspaceProps = {
   mcqProps?: McqChooserProps;
   replProps: ReplProps;
   sideBarProps: {
-    tabs: SideBarTab[];
+    tabs: SideBarTab<SideContentType>[];
   };
   sideContentProps: SideContentProps;
   sideContentIsResizeable?: boolean;
@@ -48,7 +49,9 @@ function Workspace(props: WorkspaceProps) {
   const expandSideBar = () => setIsSideBarExpanded(true);
   const collapseSideBar = () => setIsSideBarExpanded(false);
 
-  FocusStyleManager.onlyShowFocusOnTabs();
+  useEffect(() => {
+    FocusStyleManager.onlyShowFocusOnTabs();
+  }, []);
 
   useEffect(() => {
     if (props.sideContentIsResizeable && maxDividerHeight.current === null) {
@@ -56,60 +59,19 @@ function Workspace(props: WorkspaceProps) {
     }
   });
 
-  const sideBarResizableProps = (): ResizableProps & {
-    ref: React.RefObject<Resizable | null>;
-  } => {
-    const onResizeStop: ResizeCallback = (
-      event: MouseEvent | TouchEvent,
-      direction: Direction,
-      elementRef: HTMLElement,
-      delta: NumberSize,
-    ) => {
-      const sideBarWidth = elementRef.clientWidth;
-      if (sideBarWidth !== sideBarCollapsedWidth) {
-        setExpandedSideBarWidth(sideBarWidth);
-      }
-    };
-    const isSideBarRendered = props.sideBarProps.tabs.length !== 0;
-    const minWidth = isSideBarRendered ? sideBarCollapsedWidth : 'auto';
-    return {
-      enable: isSideBarRendered ? rightResizeOnly : noResize,
-      minWidth,
-      maxWidth: '50%',
-      onResize: toggleSideBarDividerDisplay,
-      onResizeStop,
-      ref: sideBarResizable,
-      size: {
-        width: isSideBarRendered && isSideBarExpanded ? expandedSideBarWidth : minWidth,
-        height: '100%',
-      },
-      defaultSize: { width: minWidth, height: '100%' },
-    };
+  const onSideBarResizeStop: ResizeCallback = (
+    event: MouseEvent | TouchEvent,
+    direction: Direction,
+    elementRef: HTMLElement,
+    delta: NumberSize,
+  ) => {
+    const sideBarWidth = elementRef.clientWidth;
+    if (sideBarWidth !== sideBarCollapsedWidth) {
+      setExpandedSideBarWidth(sideBarWidth);
+    }
   };
-
-  const editorResizableProps = () => {
-    return {
-      className: 'resize-editor left-parent',
-      enable: rightResizeOnly,
-      minWidth: 0,
-      onResize: toggleEditorDividerDisplay,
-      ref: leftParentResizable,
-      defaultSize: { width: '50%', height: '100%' },
-      as: undefined as any, // re-resizable bug - wrong typedef
-    } as ResizableProps;
-  };
-
-  const sideContentResizableProps = () => {
-    const onResizeStop: ResizeCallback = (_a, _b, ref) =>
-      props.handleSideContentHeightChange(ref.clientHeight);
-    return {
-      bounds: 'parent',
-      className: 'resize-side-content',
-      enable: bottomResizeOnly,
-      onResize: toggleDividerDisplay,
-      onResizeStop,
-    } as ResizableProps;
-  };
+  const isSideBarRendered = props.sideBarProps.tabs.length !== 0;
+  const minWidth = isSideBarRendered ? sideBarCollapsedWidth : 'auto';
 
   const toggleSideBarDividerDisplay: ResizeCallback = (
     event: MouseEvent | TouchEvent,
@@ -181,7 +143,15 @@ function Workspace(props: WorkspaceProps) {
 
   const sideContent = <SideContent {...props.sideContentProps} />;
   const resizableSideContent = (
-    <Resizable {...sideContentResizableProps()}>
+    <Resizable
+      bounds="parent"
+      className="resize-side-content"
+      enable={bottomResizeOnly}
+      onResize={toggleDividerDisplay}
+      onResizeStop={(_event, _direction, element) =>
+        props.handleSideContentHeightChange(element.clientHeight)
+      }
+    >
       {sideContent}
       <div className="side-content-divider" ref={sideDividerDiv} />
     </Resizable>
@@ -193,10 +163,10 @@ function Workspace(props: WorkspaceProps) {
     fullscreen: isFullscreen,
   } = useFullscreenElement<HTMLDivElement>();
 
-  const fullscreenContainerRef = useRef<HTMLDivElement | null>(null);
+  const [fullscreenContainer, setFullscreenContainer] = useState<HTMLDivElement | null>(null);
   const setFullscreenRefs = useCallback(
     (node: HTMLDivElement | null) => {
-      fullscreenContainerRef.current = node;
+      setFullscreenContainer(node);
       fullscreenRef(node);
     },
     [fullscreenRef],
@@ -204,13 +174,25 @@ function Workspace(props: WorkspaceProps) {
 
   return (
     <div className="workspace">
-      <Prompt
+      <NavigationPrompt
         when={!!props.hasUnsavedChanges}
         message={'You have changes that may not be saved. Are you sure you want to leave?'}
       />
       <ControlBar {...props.controlBarProps} />
       <div className="workspace-parent">
-        <Resizable {...sideBarResizableProps()}>
+        <Resizable
+          enable={isSideBarRendered ? rightResizeOnly : noResize}
+          minWidth={minWidth}
+          maxWidth="50%"
+          onResize={toggleSideBarDividerDisplay}
+          onResizeStop={onSideBarResizeStop}
+          ref={sideBarResizable}
+          size={{
+            width: isSideBarRendered && isSideBarExpanded ? expandedSideBarWidth : minWidth,
+            height: '100%',
+          }}
+          defaultSize={{ width: minWidth, height: '100%' }}
+        >
           <SideBar
             {...props.sideBarProps}
             isExpanded={isSideBarExpanded}
@@ -221,14 +203,24 @@ function Workspace(props: WorkspaceProps) {
         <div className="row content-parent" ref={contentContainerDiv}>
           <div className="editor-divider" ref={editorDividerDiv} />
           {!isVscode && (
-            <Resizable {...editorResizableProps()}>{createWorkspaceInput(props)}</Resizable>
+            <Resizable
+              className="resize-editor left-parent"
+              enable={rightResizeOnly}
+              minWidth={0}
+              onResize={toggleEditorDividerDisplay}
+              ref={leftParentResizable}
+              defaultSize={{ width: '50%', height: '100%' }}
+              as={undefined as any}
+            >
+              {createWorkspaceInput(props)}
+            </Resizable>
           )}
           <div className="right-parent" ref={setFullscreenRefs}>
             {!isVscode && (
               <Tooltip
                 className="fullscreen-button"
                 content={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-                portalContainer={fullscreenContainerRef.current || undefined}
+                portalContainer={fullscreenContainer || undefined}
               >
                 <Button
                   variant="minimal"

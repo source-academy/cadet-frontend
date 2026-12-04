@@ -1,3 +1,6 @@
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
+
+const SERVICE_WORKER_UPDATE_INTERVAL_MS = 300_000;
 // This optional code is used to register a service worker.
 // register() is not called by default.
 
@@ -65,8 +68,10 @@ function registerValidSW(swUrl: string, config?: Config) {
       setInterval(() => {
         try {
           registration.update();
-        } catch {}
-      }, 300_000);
+        } catch {
+          // Retry on the next interval if the browser cannot check for updates.
+        }
+      }, SERVICE_WORKER_UPDATE_INTERVAL_MS);
       registration.onupdatefound = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {
@@ -116,7 +121,7 @@ function checkValidServiceWorker(swUrl: string, config?: Config) {
       // Ensure service worker exists, and that we really are getting a JS file.
       const contentType = response.headers.get('content-type');
       if (
-        response.status === 404 ||
+        response.status === HTTP_STATUS.NOT_FOUND ||
         (contentType != null && contentType.indexOf('javascript') === -1)
       ) {
         // No service worker found. Probably a different app. Reload the page.

@@ -2,7 +2,7 @@ import { Button, Dialog, DialogBody, DialogFooter, Intent } from '@blueprintjs/c
 import { IconNames } from '@blueprintjs/icons';
 import { useCallback, useState } from 'react';
 import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentTypes';
-import ControlButton from 'src/commons/ControlButton';
+import ControlButton from 'src/commons/ui/ControlButton';
 
 type Props = {
   data: AssessmentConfiguration;

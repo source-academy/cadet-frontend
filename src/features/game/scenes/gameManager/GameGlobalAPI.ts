@@ -9,8 +9,6 @@ import type { AssetKey, ItemId } from '../../commons/CommonTypes';
 import { GamePosition, GameSize } from '../../commons/CommonTypes';
 import type { Dialogue } from '../../dialogue/GameDialogueTypes';
 import { displayMiniMessage } from '../../effects/MiniMessage';
-import { displayNotification } from '../../effects/Notification';
-import { promptWithChoices } from '../../effects/Prompt';
 import type { Layer } from '../../layer/GameLayerTypes';
 import type { AnyId, GameLocation, LocationId } from '../../location/GameMapTypes';
 import { GameItemType } from '../../location/GameMapTypes';
@@ -23,7 +21,7 @@ import SourceAcademyGame from '../../SourceAcademyGame';
 import type { StateObserver, UserStateType } from '../../state/GameStateTypes';
 import type { TaskDetail } from '../../task/GameTaskTypes';
 import { courseId, mandatory } from '../../utils/GameUtils';
-import GameManager from './GameManager';
+import type GameManager from './GameManager';
 
 /**
  * This class exposes all the public API's of managers
@@ -264,7 +262,7 @@ class GameGlobalAPI {
   /////////////////////
 
   public async bringUpUpdateNotif(message: string) {
-    await displayNotification(this.getGameManager(), message);
+    await this.getGameManager().displayNotification(message);
   }
 
   /////////////////////
@@ -459,8 +457,7 @@ class GameGlobalAPI {
   /////////////////////
 
   public async promptNavigateToAssessment(assessmentId: string) {
-    const response = await promptWithChoices(
-      GameGlobalAPI.getInstance().getGameManager(),
+    const response = await this.getGameManager().promptWithChoices(
       `Are you ready for the challenge?`,
       ['Yes', 'No'],
     );

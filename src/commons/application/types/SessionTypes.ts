@@ -8,7 +8,7 @@ import type {
   AssessmentConfiguration,
   AssessmentOverview,
 } from '../../assessment/AssessmentTypes';
-import type { Notification } from '../../notificationBadge/NotificationBadgeTypes';
+import type { Notification } from '../../notifications/NotificationTypes';
 import type { GameState, Role, Story } from '../ApplicationTypes';
 
 export type SessionState = {

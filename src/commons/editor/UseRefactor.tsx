@@ -4,14 +4,9 @@ import { useCallback } from 'react';
 import type { EditorHook } from './Editor';
 import { captureAnalysisRequest, useAnalysis } from './useAnalysis';
 
-// EditorHook structure:
-// EditorHooks grant access to 4 things:
-// inProps are provided by the parent component
-// outProps go into the underlying React-Ace
-// keyBindings allow exporting new hotkeys
-// reactAceRef is the underlying reactAce instance for hooking.
+// Editor hooks return additional Ace props and hotkeys without mutating their inputs.
 
-const useRefactor: EditorHook = (_inProps, _outProps, keyBindings, reactAceRef) => {
+const useRefactor: EditorHook = (_inProps, _outProps, reactAceRef) => {
   const analysis = useAnalysis();
 
   const refactor = useCallback(async () => {
@@ -34,7 +29,7 @@ const useRefactor: EditorHook = (_inProps, _outProps, keyBindings, reactAceRef) 
     );
   }, [reactAceRef, analysis]);
 
-  keyBindings.refactor = refactor;
+  return { keyBindings: { refactor } };
 };
 
 export default useRefactor;

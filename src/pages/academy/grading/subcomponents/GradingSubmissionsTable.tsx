@@ -6,14 +6,14 @@ import classNames from 'classnames';
 import { debounce } from 'lodash-es';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import ColumnHeader from 'src/commons/agGrid/ColumnHeader';
-import HiddenColumnsBar from 'src/commons/agGrid/HiddenColumnsBar';
-import { themeSource } from 'src/commons/agGrid/theme';
-import { useColumnVisibility } from 'src/commons/agGrid/useColumnVisibility';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 import GradingText from 'src/commons/grading/GradingText';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import ColumnHeader from 'src/commons/ui/agGrid/ColumnHeader';
+import HiddenColumnsBar from 'src/commons/ui/agGrid/HiddenColumnsBar';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
+import { useColumnVisibility } from 'src/commons/ui/agGrid/useColumnVisibility';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type {
   ColumnFieldsKeys,
@@ -21,11 +21,11 @@ import type {
   GradingOverview,
   IGradingTableProperties,
   IGradingTableRow,
-  SortStateProperties,
 } from 'src/features/grading/GradingTypes';
-import { ColumnFields, ColumnName, SortStates } from 'src/features/grading/GradingTypes';
+import { ColumnFields, ColumnName } from 'src/features/grading/GradingTypes';
 import { convertFilterToBackendParams } from 'src/features/grading/GradingUtils';
 
+import Flex from '../../../../commons/ui/Flex';
 import classes from '../Grading.module.css';
 import { useGradingTableParams } from '../useGradingTableParams';
 import { getBadgeColorFromLabel } from './gradingBadges/gradingBadgeColors';
@@ -33,27 +33,7 @@ import GradingSortIcon from './GradingSortIcon';
 import GradingSubmissionFilters from './GradingSubmissionFilters';
 import { generateCols } from './gradingSubmissionsTableUtils';
 
-export const getNextSortState = (current: SortStates) => {
-  switch (current) {
-    case SortStates.NONE:
-      return SortStates.ASC;
-    case SortStates.ASC:
-      return SortStates.DESC;
-    case SortStates.DESC:
-      return SortStates.NONE;
-  }
-};
-
-export const freshSortState: SortStateProperties = {
-  assessmentName: SortStates.NONE,
-  assessmentType: SortStates.NONE,
-  studentName: SortStates.NONE,
-  studentUsername: SortStates.NONE,
-  groupName: SortStates.NONE,
-  progressStatus: SortStates.NONE,
-  xp: SortStates.NONE,
-  actionsIndex: SortStates.NONE,
-};
+const FILTER_CHANGE_DEBOUNCE_MS = 300;
 
 const disabledEditModeCols: string[] = [ColumnFields.actionsIndex];
 
@@ -91,18 +71,15 @@ function GradingSubmissionTable({
   // `pendingPage` is shown in the navigator immediately,
   // but actual `page` is fetched once debounce time up
   const [pendingPage, setPendingPage] = useState(page);
-  const [fetchedPage, setFetchedPage] = useState(page);
   const [cellFilters, setCellFilters] = useState<{ id: ColumnFields; value: string }[]>([]);
   const columnVisibility = useColumnVisibility({
     getColumnLabel: id => ColumnName[id as ColumnFieldsKeys],
   });
-  const [rowData, setRowData] = useState<IGradingTableRow[]>([]);
-  const [colDefs, setColDefs] = useState<ColDef<IGradingTableRow>[]>();
   // This is what that controls Grading Mode. If future feedback says it's better to default to filter mode, change it here.
   const [filterMode, setFilterMode] = useState<boolean>(false);
 
   const isLoading = useMemo(() => requestCounter > 0, [requestCounter]);
-  const isPageChangePending = pendingPage !== fetchedPage;
+  const isPageChangePending = pendingPage !== page;
 
   const maxPage = useMemo(() => Math.ceil(totalRows / pageSize) - 1, [totalRows, pageSize]);
   const debouncedSetPage = useMemo(() => debounce(setPage, PAGE_CHANGE_DEBOUNCE_MS), [setPage]);
@@ -124,13 +101,15 @@ function GradingSubmissionTable({
 
   useEffect(() => () => debouncedSetPage.cancel(), [debouncedSetPage]);
 
-  // ensure only one request in flight
+  // Loading resets pendingPage during render, so cancellation must not depend on it.
   useEffect(() => {
-    if (isLoading && pendingPage !== page) {
+    if (isLoading) {
       debouncedSetPage.cancel();
-      setPendingPage(page);
     }
-  }, [isLoading, pendingPage, page, debouncedSetPage]);
+  }, [isLoading, debouncedSetPage]);
+  if (isLoading && pendingPage !== page) {
+    setPendingPage(page);
+  }
 
   const defaultColumnDefs: ColDef = {
     filter: false,
@@ -162,7 +141,10 @@ function GradingSubmissionTable({
     suppressPaginationPanel: true,
   };
 
-  const debouncedUpdateCellFilters = useMemo(() => debounce(setCellFilters, 300), []);
+  const debouncedUpdateCellFilters = useMemo(
+    () => debounce(setCellFilters, FILTER_CHANGE_DEBOUNCE_MS),
+    [],
+  );
 
   // Converts the columnFilters array into backend query parameters.
   const backendFilterParams = useMemo(() => {
@@ -225,65 +207,38 @@ function GradingSubmissionTable({
 
   useEffect(() => {
     updateEntries(page, backendFilterParams);
-    setFetchedPage(page);
   }, [updateEntries, page, backendFilterParams]);
 
-  useEffect(() => {
-    if (gridRef.current?.api) {
-      const newData: IGradingTableRow[] = [];
+  const rowData = useMemo<IGradingTableRow[]>(
+    () =>
+      submissions.map(currentSubmission => ({
+        assessmentName: currentSubmission.assessmentName,
+        assessmentType: currentSubmission.assessmentType,
+        studentName: currentSubmission.studentName
+          ? currentSubmission.studentName
+          : currentSubmission.studentNames
+            ? currentSubmission.studentNames.join(', ')
+            : '',
+        studentUsername: currentSubmission.studentUsername
+          ? currentSubmission.studentUsername
+          : currentSubmission.studentUsernames
+            ? currentSubmission.studentUsernames.join(', ')
+            : '',
+        groupName: currentSubmission.groupName,
+        progressStatus: currentSubmission.progress,
+        xp:
+          currentSubmission.currentXp +
+          ' (+' +
+          currentSubmission.xpBonus +
+          ') / ' +
+          currentSubmission.maxXp,
+        actionsIndex: currentSubmission.submissionId,
+        courseID: courseId!,
+      })),
+    [submissions, courseId],
+  );
 
-      const sameData: boolean = submissions.reduce((sameData, currentSubmission, index) => {
-        const newRow: IGradingTableRow = {
-          assessmentName: currentSubmission.assessmentName,
-          assessmentType: currentSubmission.assessmentType,
-          studentName: currentSubmission.studentName
-            ? currentSubmission.studentName
-            : currentSubmission.studentNames
-              ? currentSubmission.studentNames.join(', ')
-              : '',
-          studentUsername: currentSubmission.studentUsername
-            ? currentSubmission.studentUsername
-            : currentSubmission.studentUsernames
-              ? currentSubmission.studentUsernames.join(', ')
-              : '',
-          groupName: currentSubmission.groupName,
-          progressStatus: currentSubmission.progress,
-          xp:
-            currentSubmission.currentXp +
-            ' (+' +
-            currentSubmission.xpBonus +
-            ') / ' +
-            currentSubmission.maxXp,
-          actionsIndex: currentSubmission.submissionId,
-          courseID: courseId!,
-        };
-        newData.push(newRow);
-        return (
-          sameData &&
-          newRow.actionsIndex === rowData?.[index]?.actionsIndex &&
-          newRow.studentUsername === rowData?.[index]?.studentUsername &&
-          newRow.groupName === rowData?.[index]?.groupName &&
-          newRow.progressStatus === rowData?.[index]?.progressStatus &&
-          newRow.xp === rowData?.[index]?.xp
-        );
-      }, submissions.length === rowData?.length);
-
-      if (!sameData) {
-        setRowData(newData);
-      }
-      // Overlays are controlled declaratively via the `loading` prop; the no-rows
-      // overlay shows automatically when the grid has no data and is not loading.
-    }
-    // We ignore the dependency on rowData purposely as we setRowData above.
-    // If not, it could cause a double execution, which is a bit expensive.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requestCounter, submissions, courseId]);
-
-  const columns = useMemo(() => generateCols(filterMode), [filterMode]);
-
-  useEffect(() => {
-    setColDefs(columns);
-  }, [columns]);
+  const colDefs = useMemo(() => generateCols(filterMode), [filterMode]);
 
   return (
     <>
@@ -294,9 +249,9 @@ function GradingSubmissionTable({
         label={<GradingText isSecondaryText>Columns Hidden:</GradingText>}
       />
 
-      <GradingFlex justifyContent="space-between" alignItems="center" className="mt-2">
-        <GradingFlex alignItems="center">
-          <GradingFlex alignItems="center" className="h-7 w-full">
+      <Flex justifyContent="space-between" alignItems="center" className="mt-2">
+        <Flex alignItems="center">
+          <Flex alignItems="center" className="h-7 w-full">
             <Icon icon={IconNames.FILTER_LIST} />
             <GradingText isSecondaryText className="ml-[7.5px]">
               {columnFilters.length > 0 ? (
@@ -310,9 +265,9 @@ function GradingSubmissionTable({
                 <strong>Disable Grading Mode to enable click to filter</strong>
               )}
             </GradingText>
-          </GradingFlex>
+          </Flex>
           <GradingSubmissionFilters filters={columnFilters} onFilterRemove={handleFilterRemove} />
-        </GradingFlex>
+        </Flex>
 
         <Button
           variant="minimal"
@@ -324,7 +279,7 @@ function GradingSubmissionTable({
         >
           {filterMode ? 'Filter Mode' : 'Grading Mode'}
         </Button>
-      </GradingFlex>
+      </Flex>
 
       <div className="mt-4">
         <AgGridReact
@@ -372,7 +327,7 @@ function GradingSubmissionTable({
         />
       </div>
 
-      <GradingFlex justifyContent="center" className="grading-table-footer w-full gap-x-1.25">
+      <Flex justifyContent="center" className="grading-table-footer w-full gap-x-1.25">
         <Button
           size="small"
           variant="minimal"
@@ -408,7 +363,7 @@ function GradingSubmissionTable({
           disabled={pendingPage >= maxPage}
           {...loadingNavButtonProps}
         />
-      </GradingFlex>
+      </Flex>
     </>
   );
 }

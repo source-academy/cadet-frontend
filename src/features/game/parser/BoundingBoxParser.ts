@@ -3,7 +3,7 @@ import type { LocationId } from '../location/GameMapTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import StringUtils from '../utils/StringUtils';
 import ActionParser from './ActionParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 
 /**
  * This class is in charge of parsing the boundingBoxes paragraph
@@ -52,10 +52,14 @@ export default class BoundingBoxParser {
       interactionId: bboxId,
     };
 
-    Parser.validator.registerId(bboxId);
-    Parser.checkpoint.map.setItemInMap(GameItemType.boundingBoxes, bboxId, bboxProperty);
+    ParserContext.validator.registerId(bboxId);
+    ParserContext.checkpoint.map.setItemInMap(GameItemType.boundingBoxes, bboxId, bboxProperty);
     if (addToLoc) {
-      Parser.checkpoint.map.addItemToLocation(locationId, GameItemType.boundingBoxes, bboxId);
+      ParserContext.checkpoint.map.addItemToLocation(
+        locationId,
+        GameItemType.boundingBoxes,
+        bboxId,
+      );
     }
 
     return bboxProperty;

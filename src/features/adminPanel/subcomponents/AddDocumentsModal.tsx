@@ -19,10 +19,11 @@ import {
   uploadPixelbotDocuments,
 } from '../../../commons/sagas/RequestsSaga';
 import { showDangerMessage } from '../../../commons/utils/notifications/NotificationsHelper';
-import type { DocumentDraft } from './DocumentDetailPopup';
-import { DocumentFields, isDraftComplete } from './DocumentDetailPopup';
+import { DocumentFields } from './DocumentDetailPopup';
 import classes from './DocumentDirectory.module.css';
+import type { DocumentDraft } from './PixelbotDocumentsTypes';
 import type { PixelbotCategory, PixelbotDocumentSaveEntry } from './PixelbotDocumentsTypes';
+import { isDraftComplete } from './PixelbotDocumentsTypes';
 
 const ACCEPTED_MIME_TYPES = {
   'application/pdf': ['.pdf'],

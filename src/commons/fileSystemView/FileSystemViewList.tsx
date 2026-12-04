@@ -3,7 +3,7 @@ import type { FSModule } from 'browserfs/dist/node/core/FS';
 import path from 'path';
 import { useEffect, useState } from 'react';
 
-import Delay from '../delay/Delay';
+import Delay from '../ui/delay/Delay';
 import type { WorkspaceLocation } from '../workspace/WorkspaceTypes';
 import classes from './FileSystemView.module.css';
 import FileSystemViewDirectoryNode from './FileSystemViewDirectoryNode';
@@ -82,6 +82,15 @@ function FileSystemViewList({ workspaceLocation, fileSystem, basePath, indentati
             directoryName={dirName}
             indentationLevel={indentationLevel}
             refreshParentDirectory={readDirectory}
+            renderChildren={(childPath, childLevel, refreshKey) => (
+              <FileSystemViewList
+                key={refreshKey}
+                workspaceLocation={workspaceLocation}
+                fileSystem={fileSystem}
+                basePath={childPath}
+                indentationLevel={childLevel}
+              />
+            )}
           />
         );
       })}

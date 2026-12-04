@@ -2,9 +2,11 @@ import { Button, Dialog, DialogBody, DialogFooter, Intent, MenuItem } from '@blu
 import { IconNames } from '@blueprintjs/icons';
 import { type ItemRenderer, Select } from '@blueprintjs/select';
 import { useCallback, useState } from 'react';
-import { useAppDispatch, useAppSelector, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useSession } from 'src/commons/hooks/useSession';
 
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 import WorkspaceActions from '../../../../commons/workspace/WorkspaceActions';
 
 /** A language directory entry, identified by its 1-based position in the directory. */

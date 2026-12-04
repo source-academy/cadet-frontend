@@ -2,10 +2,10 @@ import { Dialog, DialogBody, DialogFooter, Intent } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import dayjs from 'dayjs';
 import { useCallback, useState } from 'react';
-import { DateInput } from 'src/commons/DateTimePickers';
+import { DateInput } from 'src/commons/ui/dateTimePickers';
 
 import type { AssessmentOverview } from '../../../../commons/assessment/AssessmentTypes';
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 import { showWarningMessage } from '../../../../commons/utils/notifications/NotificationsHelper';
 
 type Props = {

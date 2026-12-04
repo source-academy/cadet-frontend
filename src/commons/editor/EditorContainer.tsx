@@ -1,7 +1,5 @@
-import { pick } from 'lodash-es';
 import { useContext } from 'react';
 
-import type { EditorTabState } from '../workspace/WorkspaceTypes';
 import { WorkspaceSettingsContext } from '../WorkspaceSettingsContext';
 import Editor, { type EditorProps, type EditorTabStateProps } from './Editor';
 import EditorTabContainer from './tabs/EditorTabContainer';
@@ -21,17 +19,6 @@ export type NormalEditorContainerProps = Omit<EditorProps, keyof EditorTabStateP
   };
 
 export type EditorContainerProps = NormalEditorContainerProps;
-
-export const convertEditorTabStateToProps = (
-  editorTab: EditorTabState,
-  editorTabIndex: number,
-): EditorTabStateProps => {
-  return {
-    editorTabIndex,
-    editorValue: editorTab.value,
-    ...pick(editorTab, 'filePath', 'highlightedLines', 'breakpoints', 'newCursorPosition'),
-  };
-};
 
 const createNormalEditorTab =
   (editorProps: Omit<EditorProps, keyof EditorTabStateProps>) =>

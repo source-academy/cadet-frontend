@@ -2,7 +2,7 @@ import type { ActionCondition } from '../action/GameActionTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import { GameStateStorage } from '../state/GameStateTypes';
 import StringUtils from '../utils/StringUtils';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 import { GameEntityType } from './ParserValidator';
 
@@ -24,7 +24,7 @@ export default class ConditionParser {
     const [gameStateStorage, ...condParams] = StringUtils.splitByChar(conditionDetails, '.');
     switch (ParserConverter.stringToGameStateStorage(gameStateStorage)) {
       case GameStateStorage.ChecklistState:
-        Parser.validator.assertEntityType(GameEntityType.objectives, condParams[0]);
+        ParserContext.validator.assertEntityType(GameEntityType.objectives, condParams[0]);
         return {
           state: GameStateStorage.ChecklistState,
           conditionParams: {
@@ -34,7 +34,7 @@ export default class ConditionParser {
         };
 
       case GameStateStorage.TasklistState:
-        Parser.validator.assertEntityType(GameEntityType.tasks, condParams[0]);
+        ParserContext.validator.assertEntityType(GameEntityType.tasks, condParams[0]);
         return {
           state: GameStateStorage.TasklistState,
           conditionParams: {
@@ -54,7 +54,7 @@ export default class ConditionParser {
         };
 
       case GameStateStorage.AttemptedQuizState:
-        Parser.validator.assertItemType(GameItemType.quizzes, condParams[0]);
+        ParserContext.validator.assertItemType(GameItemType.quizzes, condParams[0]);
         return {
           state: GameStateStorage.AttemptedQuizState,
           conditionParams: {
@@ -64,7 +64,7 @@ export default class ConditionParser {
         };
 
       case GameStateStorage.PassedQuizState:
-        Parser.validator.assertItemType(GameItemType.quizzes, condParams[0]);
+        ParserContext.validator.assertItemType(GameItemType.quizzes, condParams[0]);
         return {
           state: GameStateStorage.PassedQuizState,
           conditionParams: {
@@ -74,7 +74,7 @@ export default class ConditionParser {
         };
 
       case GameStateStorage.QuizScoreState:
-        Parser.validator.assertItemType(GameItemType.quizzes, condParams[0]);
+        ParserContext.validator.assertItemType(GameItemType.quizzes, condParams[0]);
         if (Number.isNaN(parseInt(condParams[1]))) {
           throw new Error('Parsing error: quiz score condition requires number as second param');
         }

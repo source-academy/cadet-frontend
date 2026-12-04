@@ -1,9 +1,9 @@
 import { Button } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { useCallback } from 'react';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 
 import type { AssessmentOverview } from '../../../../commons/assessment/AssessmentTypes';
+import Flex from '../../../../commons/ui/Flex';
 
 type Props = {
   onTeamSizeChange: (id: number, newTeamSize: number) => void;
@@ -37,7 +37,7 @@ function EditTeamSizeCell({ data, onTeamSizeChange }: Props) {
   };
 
   return (
-    <GradingFlex alignItems="center" style={{ columnGap: '0.5rem' }}>
+    <Flex alignItems="center" style={{ columnGap: '0.5rem' }}>
       <Button
         variant="minimal"
         icon={IconNames.MINUS}
@@ -46,7 +46,7 @@ function EditTeamSizeCell({ data, onTeamSizeChange }: Props) {
       />
       <span>{teamSize}</span>
       <Button variant="minimal" icon={IconNames.PLUS} onClick={handleIncrement} />
-    </GradingFlex>
+    </Flex>
   );
 }
 

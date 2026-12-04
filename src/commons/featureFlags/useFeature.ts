@@ -1,4 +1,5 @@
-import { useAppSelector } from '../utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+
 import { FeatureFlag } from './FeatureFlag';
 
 export function useFeature<T>(featureFlag: FeatureFlag<T>): T {

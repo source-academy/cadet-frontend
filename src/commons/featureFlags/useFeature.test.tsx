@@ -4,7 +4,7 @@ import createMockStore from 'redux-mock-store';
 import { describe, expect, test } from 'vitest';
 
 import type { OverallState } from '../application/ApplicationTypes';
-import { createFeatureFlag } from '.';
+import { createFeatureFlag } from './';
 import { useFeature } from './useFeature';
 
 const renderUseFeature = <T,>(flag: Parameters<typeof useFeature<T>>[0], modifiedFlags: object) => {

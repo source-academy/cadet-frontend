@@ -4,14 +4,16 @@ import { AchievementContext } from 'src/features/achievement/AchievementConstant
 import EditableGoal from './goalEditor/EditableGoal';
 import GoalAdder from './goalEditor/GoalAdder';
 
-let editableGoals: React.ReactElement[] = [];
-
-type Props = {
-  requestPublish: () => void;
-};
-
-function GoalEditor({ requestPublish }: Props) {
+function GoalEditor() {
   const inferencer = useContext(AchievementContext);
+  const [addedUuids, setAddedUuids] = useState<string[]>([]);
+  const [removedUuids, setRemovedUuids] = useState<string[]>([]);
+  const goals = [
+    ...addedUuids,
+    ...inferencer
+      .getAllGoalUuids()
+      .filter(uuid => !addedUuids.includes(uuid) && !removedUuids.includes(uuid)),
+  ];
 
   /**
    * newUuid helps us to ensure that only ONE goal is added at any point of time.
@@ -29,11 +31,8 @@ function GoalEditor({ requestPublish }: Props) {
   const releaseUuid = () => setNewUuid('');
 
   const removeCard = (uuid: string) => {
-    let idx = 0;
-    while (editableGoals[idx].key !== uuid && idx < editableGoals.length) {
-      idx++;
-    }
-    editableGoals.splice(idx, 1);
+    setAddedUuids(uuids => uuids.filter(item => item !== uuid));
+    setRemovedUuids(uuids => [...uuids, uuid]);
   };
 
   const generateEditableGoal = (goalUuid: string, isNewGoal: boolean) => (
@@ -42,21 +41,14 @@ function GoalEditor({ requestPublish }: Props) {
       uuid={goalUuid}
       isNewGoal={isNewGoal}
       releaseUuid={releaseUuid}
-      requestPublish={requestPublish}
       removeCard={removeCard}
     />
   );
 
-  // load preexisting goals from the inferencer
-  if (editableGoals.length === 0) {
-    editableGoals = inferencer.getAllGoalUuids().map(uuid => generateEditableGoal(uuid, false));
-  }
-
   const addNewGoal = (uuid: string) => {
     setNewUuid(uuid);
-    // keep the new goal on top by swapping it with the first element
-    editableGoals[editableGoals.length] = editableGoals[0];
-    editableGoals[0] = generateEditableGoal(uuid, true);
+    setAddedUuids(uuids => [uuid, ...uuids]);
+    setRemovedUuids(uuids => uuids.filter(item => item !== uuid));
   };
 
   return (
@@ -64,7 +56,9 @@ function GoalEditor({ requestPublish }: Props) {
       <div className="command">
         <GoalAdder allowNewUuid={allowNewUuid} setNewUuid={addNewGoal} />
       </div>
-      <ul className="goal-container">{editableGoals}</ul>
+      <ul className="goal-container">
+        {goals.map(uuid => generateEditableGoal(uuid, addedUuids.includes(uuid)))}
+      </ul>
     </div>
   );
 }

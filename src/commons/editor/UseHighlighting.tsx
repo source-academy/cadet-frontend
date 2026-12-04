@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import type { EditorHook } from './Editor';
 import { captureAnalysisRequest, useAnalysis } from './useAnalysis';
 
-const useHighlighting: EditorHook = (inProps, outProps, keyBindings, reactAceRef) => {
+const useHighlighting: EditorHook = (inProps, outProps, reactAceRef) => {
   const analysis = useAnalysis();
   const markerIdsRef = useRef<Array<number>>([]);
   // Numbers the requests for the variable highlighting, so that an answer that a later request has
@@ -19,12 +19,11 @@ const useHighlighting: EditorHook = (inProps, outProps, keyBindings, reactAceRef
 
   // Markers outlive a change of the session's mode, so switching to an evaluator that does not
   // provide the occurrences (or one that no longer says that it does) has to remove them explicitly.
-  const isEnabled = !!analysis.current?.capabilities.occurrences;
   useEffect(() => {
-    if (!isEnabled) {
+    if (!analysis.current?.capabilities.occurrences) {
       clearMarkers();
     }
-  }, [isEnabled, clearMarkers]);
+  });
 
   const handleVariableHighlighting = useCallback(() => {
     // using Ace Editor's way of highlighting as seen here: https://github.com/ajaxorg/ace/blob/master/lib/ace/editor.js#L497
@@ -94,21 +93,24 @@ const useHighlighting: EditorHook = (inProps, outProps, keyBindings, reactAceRef
   }, [reactAceRef, analysis]);
 
   const { onChange: prevOnChange, onCursorChange: prevOnCursorChange } = outProps;
-  outProps.onChange = useCallback(
+  const onChange = useCallback(
     (value: string, event?: any) => {
       handleVariableHighlighting();
       prevOnChange?.(value, event);
     },
     [handleVariableHighlighting, prevOnChange],
   );
-  outProps.onCursorChange = useCallback(
+  const onCursorChange = useCallback(
     (value: any, event?: any) => {
       handleVariableHighlighting();
       prevOnCursorChange?.(value, event);
     },
     [handleVariableHighlighting, prevOnCursorChange],
   );
-  keyBindings.highlightScope = handleHighlightScope;
+  return {
+    editorProps: { onChange, onCursorChange },
+    keyBindings: { highlightScope: handleHighlightScope },
+  };
 };
 
 export default useHighlighting;

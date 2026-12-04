@@ -1,4 +1,4 @@
-import ControlButton from '../../commons/ControlButton';
+import ControlButton from '../../commons/ui/ControlButton';
 
 type TableOfContentsButtonProps = {
   handleOpenToc: () => void;

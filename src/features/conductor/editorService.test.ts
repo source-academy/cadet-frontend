@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { store } from '../../commons/application/store';
 import sideContentManager from '../../commons/sideContent/SideContentManager';
 import WorkspaceActions from '../../commons/workspace/WorkspaceActions';
-import { store } from '../../pages/createStore';
 import { editorService } from './editorService';
 import { hostContract } from './hostContract';
 

@@ -1,4 +1,4 @@
-import { store } from 'src/pages/createStore';
+import { store } from 'src/commons/application/store';
 
 import { Constants } from '../commons/CommonConstants';
 

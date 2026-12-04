@@ -11,17 +11,19 @@ import {
   Pre,
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactMdeProps } from 'react-mde';
 import ReactMde from 'react-mde';
 import type { AutogradingResult, LLMPrompt } from 'src/commons/assessment/AssessmentTypes';
-import { useAppDispatch, useTokens } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useTokens } from 'src/commons/hooks/useTokens';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
 import SessionActions from '../../../../commons/application/actions/SessionActions';
-import ControlButton from '../../../../commons/ControlButton';
-import Markdown from '../../../../commons/Markdown';
-import { Prompt } from '../../../../commons/ReactRouterPrompt';
+import NavigationPrompt from '../../../../commons/navigation/NavigationPrompt';
 import { postGenerateComments, saveFinalComment } from '../../../../commons/sagas/RequestsSaga';
+import ControlButton from '../../../../commons/ui/ControlButton';
+import Markdown from '../../../../commons/ui/Markdown';
 import { getPrettyDate } from '../../../../commons/utils/DateHelper';
 import { showSimpleConfirmDialog } from '../../../../commons/utils/DialogHelper';
 import {
@@ -109,11 +111,6 @@ function GradingEditor(props: Props) {
    */
   const [currentlySaving, setCurrentlySaving] = useState(false);
 
-  useEffect(() => {
-    makeInitialState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.submissionId, props.questionId]);
-
   const getCommentSuggestions = async () => {
     const resp = await postGenerateComments(tokens, props.answer_id);
     return resp;
@@ -132,18 +129,26 @@ function GradingEditor(props: Props) {
     return resp;
   };
 
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>(props.ai_comments || []);
   const [selectedSuggestions, setSelectedSuggestions] = useState<string[]>([]);
   const [hasClickedGenerate, setHasClickedGenerate] = useState<boolean>(false);
   const [isViewLLMPromptOpen, setIsViewLLMPromptOpen] = useState<boolean>(false);
 
-  const makeInitialState = () => {
+  const [previousQuestion, setPreviousQuestion] = useState({
+    submissionId: props.submissionId,
+    questionId: props.questionId,
+  });
+  if (
+    previousQuestion.submissionId !== props.submissionId ||
+    previousQuestion.questionId !== props.questionId
+  ) {
+    setPreviousQuestion({ submissionId: props.submissionId, questionId: props.questionId });
     setXpAdjustmentInput(props.xpAdjustment.toString());
     setEditorValue(props.comments);
     setSelectedTab('write');
     setCurrentlySaving(false);
     setSuggestions(props.ai_comments || []);
-  };
+  }
 
   /**
    * A custom icons provider. It uses a bulky mapping function
@@ -220,7 +225,7 @@ function GradingEditor(props: Props) {
       setXpAdjustmentInput(props.xpAdjustment!.toString());
       setEditorValue(props.comments);
       // TODO: Check (not sure how) if this results in a regression.
-      showSuccessMessage('Discarded!', 1000);
+      showSuccessMessage('Discarded!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     }
   };
 
@@ -293,7 +298,7 @@ function GradingEditor(props: Props) {
 
   return (
     <div className="GradingEditor">
-      <Prompt
+      <NavigationPrompt
         when={!currentlySaving && hasUnsavedChanges}
         message={'You have unsaved changes. Are you sure you want to leave?'}
       />

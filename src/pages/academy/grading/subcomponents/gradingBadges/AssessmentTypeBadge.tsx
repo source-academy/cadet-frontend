@@ -1,5 +1,5 @@
-import type { BadgeSize } from 'src/components/ui/badge';
-import { Badge } from 'src/components/ui/badge';
+import type { BadgeSize } from 'src/commons/ui/badge';
+import { Badge } from 'src/commons/ui/badge';
 
 import { getBadgeColorFromLabel } from './gradingBadgeColors';
 

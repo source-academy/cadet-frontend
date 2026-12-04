@@ -3,11 +3,12 @@
 /// <reference types="google.picker" />
 import { Intent } from '@blueprintjs/core';
 import { call, put, select } from 'redux-saga/effects';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
 import type { PersistenceFile } from '../../features/persistence/PersistenceTypes';
-import { store } from '../../pages/createStore';
 import type { OverallState } from '../application/ApplicationTypes';
+import { store } from '../application/store';
 import { combineSagaHandlers } from '../redux/utils';
 import { actions } from '../utils/ActionsHelper';
 import Constants from '../utils/Constants';
@@ -97,10 +98,10 @@ const PersistenceSaga = combineSagaHandlers({
           }
         }
 
-        yield call(showSuccessMessage, `Loaded ${name}.`, 1000);
+        yield call(showSuccessMessage, `Loaded ${name}.`, BRIEF_NOTIFICATION_TIMEOUT_MS);
       } catch (ex) {
         console.error(ex);
-        yield call(showWarningMessage, `Error while opening file.`, 1000);
+        yield call(showWarningMessage, `Error while opening file.`, BRIEF_NOTIFICATION_TIMEOUT_MS);
       } finally {
         if (toastKey) {
           dismiss(toastKey);
@@ -213,12 +214,12 @@ const PersistenceSaga = combineSagaHandlers({
           yield call(
             showSuccessMessage,
             `${response.value} successfully saved to Google Drive.`,
-            1000,
+            BRIEF_NOTIFICATION_TIMEOUT_MS,
           );
         }
       } catch (ex) {
         console.error(ex);
-        yield call(showWarningMessage, `Error while saving file.`, 1000);
+        yield call(showWarningMessage, `Error while saving file.`, BRIEF_NOTIFICATION_TIMEOUT_MS);
       } finally {
         if (toastKey) {
           dismiss(toastKey);
@@ -257,10 +258,14 @@ const PersistenceSaga = combineSagaHandlers({
       };
       yield call(updateFile, id, name, MIME_SOURCE, code, config);
       yield put(actions.playgroundUpdatePersistenceFile({ id, name, lastSaved: new Date() }));
-      yield call(showSuccessMessage, `${name} successfully saved to Google Drive.`, 1000);
+      yield call(
+        showSuccessMessage,
+        `${name} successfully saved to Google Drive.`,
+        BRIEF_NOTIFICATION_TIMEOUT_MS,
+      );
     } catch (ex) {
       console.error(ex);
-      yield call(showWarningMessage, `Error while saving file.`, 1000);
+      yield call(showWarningMessage, `Error while saving file.`, BRIEF_NOTIFICATION_TIMEOUT_MS);
     } finally {
       if (toastKey) {
         dismiss(toastKey);

@@ -1,4 +1,4 @@
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 
 /**
  * @prop questionProgress a tuple of (current question number, question length) where

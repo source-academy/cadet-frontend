@@ -1,14 +1,8 @@
-import { IconNames } from '@blueprintjs/icons';
 import { useEffect } from 'react';
-import type { ResultOutput } from 'src/commons/application/ApplicationTypes';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import { alertSideContent } from '../SideContentActions';
-import {
-  type SideContentLocation,
-  type SideContentTab,
-  SideContentType,
-} from '../SideContentTypes';
+import { type SideContentLocation, SideContentType } from '../SideContentTypes';
 
 type Props = {
   content: string;
@@ -18,8 +12,7 @@ type Props = {
 
 const ERROR_MESSAGE_REGEX = /^Line \d+: /i;
 
-export function SideContentHtmlDisplay(props: Props) {
-  const { content, handleAddHtmlConsoleError, workspaceLocation } = props;
+function SideContentHtmlDisplay({ content, handleAddHtmlConsoleError, workspaceLocation }: Props) {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -53,21 +46,4 @@ export function SideContentHtmlDisplay(props: Props) {
   );
 }
 
-const makeHtmlDisplayTabFrom = (
-  output: ResultOutput,
-  handleError: (errorMsg: string) => void,
-  workspaceLocation: SideContentLocation,
-): SideContentTab => ({
-  label: 'HTML Display',
-  iconName: IconNames.MODAL,
-  body: (
-    <SideContentHtmlDisplay
-      workspaceLocation={workspaceLocation}
-      content={String(output.value)}
-      handleAddHtmlConsoleError={handleError}
-    />
-  ),
-  id: SideContentType.htmlDisplay,
-});
-
-export default makeHtmlDisplayTabFrom;
+export default SideContentHtmlDisplay;

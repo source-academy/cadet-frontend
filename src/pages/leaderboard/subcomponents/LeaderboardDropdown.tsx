@@ -2,7 +2,7 @@ import 'src/styles/Leaderboard.scss';
 
 import { Fragment } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 function LeaderboardDropdown() {
   const enableOverallLeaderboard = useAppSelector(store => store.session.enableOverallLeaderboard);

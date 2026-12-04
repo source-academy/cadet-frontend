@@ -1,13 +1,10 @@
-import type { GameCheckpoint } from '../chapter/GameChapterTypes';
-import GameMap from '../location/GameMap';
-import GameObjective from '../objective/GameObjective';
-import GameTask from '../task/GameTask';
 import StringUtils from '../utils/StringUtils';
 import ActionParser from './ActionParser';
 import DialoguesParser from './DialogueParser';
 import LocationsParser from './LocationDetailsParser';
 import LocationParser from './LocationParser';
-import ParserValidator, { GameEntityType } from './ParserValidator';
+import ParserContext from './ParserContext';
+import { GameEntityType } from './ParserValidator';
 import QuizParser from './QuizParser';
 import TasksParser from './TasksParser';
 
@@ -21,29 +18,7 @@ import TasksParser from './TasksParser';
  * the entire checkpoint for players to play.
  *
  */
-class Parser {
-  public static checkpoint: GameCheckpoint;
-  private static actionIdNum: number;
-  public static validator: ParserValidator;
-
-  public static generateActionId() {
-    Parser.actionIdNum++;
-    return `action#${Parser.actionIdNum}`;
-  }
-
-  public static init() {
-    Parser.actionIdNum = 0;
-
-    Parser.checkpoint = {
-      map: new GameMap(),
-      startingLoc: '',
-      objectives: new GameObjective(),
-      tasks: new GameTask(),
-    };
-
-    Parser.validator = new ParserValidator();
-  }
-
+class Parser extends ParserContext {
   public static parse(chapterText: string, continueParse = false) {
     if (!continueParse) {
       Parser.init();

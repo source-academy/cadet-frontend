@@ -4,11 +4,11 @@ import type { IEvaluatorDefinition } from '@sourceacademy/language-directory/dis
 import { channel, eventChannel, type SagaIterator, type Task } from 'redux-saga';
 import { call, cancel, cancelled, put, race, select, spawn, take } from 'redux-saga/effects';
 
-import { getBreakpointLineNumbers } from '../../../../commons/editor/Editor';
 import type { BrowserHostPlugin } from '../../../../features/conductor/BrowserHostPlugin';
 import LanguageDirectoryActions from '../../../../features/directory/LanguageDirectoryActions';
 import { tabBehaviour } from '../../../../features/directory/toolTabs';
 import { type OverallState } from '../../../application/ApplicationTypes';
+import { getBreakpointLineNumbers } from '../../../editor/breakpoints';
 import { ErrorSeverity, ErrorType, type InterpreterError } from '../../../errors/InterpreterError';
 import { visitSideContent } from '../../../sideContent/SideContentActions';
 import { getTabId } from '../../../sideContent/SideContentHelper';
@@ -24,6 +24,11 @@ import {
 } from '../../helpers/conductorEvaluatorCache';
 import { getEvaluatorDefinitionSaga } from '../../LanguageDirectorySaga';
 import { selectWorkspace } from '../../SafeEffects';
+
+const OUTPUT_DRAIN_TIMEOUT_MS = 5_000;
+const OUTPUT_DRAIN_POLL_INTERVAL_MS = 5;
+const SESSION_OUTPUT_FLUSH_DELAY_MS = 50;
+const EVALUATOR_INITIALIZATION_TIMEOUT_MS = 5_000;
 
 /**
  * `lineOffset` is the number of prepend lines concatenated onto the entrypoint before it was sent
@@ -384,7 +389,7 @@ function* handleStatuses(
         // that's merely delayed clears this in low single-digit milliseconds; only a genuine bug
         // elsewhere (a sibling handler dying before consuming its channel, a runner misreporting
         // sentCount) would ever run out this clock, and this is the fallback for exactly that.
-        const drainDeadline = Date.now() + 5000;
+        const drainDeadline = Date.now() + OUTPUT_DRAIN_TIMEOUT_MS;
         while (receivedCount.count < sentCount) {
           if (Date.now() > drainDeadline) {
             console.warn(
@@ -392,7 +397,9 @@ function* handleStatuses(
             );
             break;
           }
-          yield call(() => new Promise(resolve => setTimeout(resolve, 5)));
+          yield call(
+            () => new Promise(resolve => setTimeout(resolve, OUTPUT_DRAIN_POLL_INTERVAL_MS)),
+          );
         }
         chunkSettledChan.put({ terminal: isTerminalStatus });
         if (isTerminalStatus) {
@@ -488,7 +495,7 @@ function* endReplSessionSaga(workspaceLocation: WorkspaceLocation): SagaIterator
     // terminal/boundary STATUS can be handled before output/result/error posted just before it on
     // their own ports. Cancelling the tasks immediately would drop those still-in-flight messages -
     // give them a brief window to process what the runner already sent first.
-    yield call(() => new Promise(resolve => setTimeout(resolve, 50)));
+    yield call(() => new Promise(resolve => setTimeout(resolve, SESSION_OUTPUT_FLUSH_DELAY_MS)));
   } finally {
     // Runs even if the delay above is itself cancelled (e.g. a second Run's takeLatest
     // superseding whichever saga call ended up in here) - the session was already removed from
@@ -564,7 +571,12 @@ export function* evalCodeConductorSaga(
   if (!evaluator?.path) {
     const { timeout } = yield race({
       evaluatorSelected: take(LanguageDirectoryActions.setSelectedEvaluator.type),
-      timeout: call(() => new Promise(resolve => setTimeout(() => resolve(true), 5000))),
+      timeout: call(
+        () =>
+          new Promise(resolve =>
+            setTimeout(() => resolve(true), EVALUATOR_INITIALIZATION_TIMEOUT_MS),
+          ),
+      ),
     });
     if (timeout) {
       throw Error('language directory could not be loaded in time');

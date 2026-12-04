@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import type { OverallState } from '../application/ApplicationTypes';
-import { createFeatureFlag } from '.';
+import { createFeatureFlag } from './';
 import { featureSelector } from './featureSelector';
 
 const makeState = (modifiedFlags: Record<string, unknown>) =>

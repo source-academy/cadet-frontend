@@ -1,8 +1,8 @@
 import type { IEditorService, LineRange } from '@sourceacademy/common-tabs';
 
+import { store } from '../../commons/application/store';
 import sideContentManager from '../../commons/sideContent/SideContentManager';
 import WorkspaceActions from '../../commons/workspace/WorkspaceActions';
-import { store } from '../../pages/createStore';
 
 /**
  * What the frontend lets a visualizer plugin do with the editor (the host contract of

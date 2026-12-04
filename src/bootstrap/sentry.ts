@@ -6,8 +6,8 @@ import {
   useLocation,
   useNavigationType,
 } from 'react-router';
+import { store } from 'src/commons/application/store';
 import Constants from 'src/commons/utils/Constants';
-import { store } from 'src/pages/createStore';
 
 export const initializeSentryLogging = () => {
   if (!Constants.sentryDsn) {

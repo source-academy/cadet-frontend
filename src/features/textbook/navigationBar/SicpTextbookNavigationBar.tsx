@@ -3,7 +3,7 @@ import { Alignment, Drawer, Navbar, NavbarGroup, Position } from '@blueprintjs/c
 import { IconNames } from '@blueprintjs/icons';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import ControlButton from 'src/commons/ControlButton';
+import ControlButton from 'src/commons/ui/ControlButton';
 import { TableOfContentsButton } from 'src/features/sicp/TableOfContentsButton';
 import SicpToc from 'src/features/textbook/toc/SicpToc';
 

@@ -21,7 +21,9 @@ export const castLibrary = (lib: any): Library => ({
     /** The value that is passed is evaluated into an actual JS value */
     try {
       entry[1] = (window as any).eval(entry[1]);
-    } catch (e) {}
+    } catch (e) {
+      // Preserve the original value when it cannot be evaluated as JavaScript.
+    }
     return entry;
   }),
 });

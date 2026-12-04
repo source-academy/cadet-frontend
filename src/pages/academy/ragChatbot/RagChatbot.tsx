@@ -1,9 +1,10 @@
 import { useCallback } from 'react';
 import pixelLogo from 'src/assets/pixel.jpg';
 import type { Tokens } from 'src/commons/application/types/SessionTypes';
-import { useAppSelector, useSession } from 'src/commons/utils/Hooks';
-import ChatBox from 'src/components/ui/chatbot/ChatBox';
-import FloatingChatbot from 'src/components/ui/chatbot/FloatingChatbot';
+import ChatBox from 'src/commons/chatbot/ChatBox';
+import FloatingChatbot from 'src/commons/chatbot/FloatingChatbot';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useSession } from 'src/commons/hooks/useSession';
 import { initRagChat, sendRagMessage } from 'src/features/ragChat/api';
 
 import RagMessageRenderer from './RagMessageRenderer';

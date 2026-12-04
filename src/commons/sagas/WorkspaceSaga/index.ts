@@ -3,25 +3,25 @@ import type { IConduit } from '@sourceacademy/conductor/conduit';
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import type { EventChannel } from 'redux-saga';
 import { call, delay, put, race, select, take } from 'redux-saga/effects';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 import AutoCompletePlugin from 'src/features/conductor/AutocompletePlugin';
 import { BrowserHostPlugin } from 'src/features/conductor/BrowserHostPlugin';
 
-import { combineSagaHandlers } from '../../../commons/redux/utils';
-import WorkspaceActions from '../../../commons/workspace/WorkspaceActions';
 import { EventType } from '../../../features/achievement/AchievementTypes';
 import LanguageDirectoryActions from '../../../features/directory/LanguageDirectoryActions';
 import { selectDefaultFileExtension } from '../../../features/directory/LanguageDirectoryTypes';
 import { selectTestCaseLanguage } from '../../../features/directory/testCaseLanguage';
 import type { DeviceSession } from '../../../features/remoteExecution/RemoteExecutionTypes';
-import { WORKSPACE_BASE_PATHS } from '../../../pages/fileSystem/createInBrowserFileSystem';
 import { defaultEditorValue, type OverallState } from '../../application/ApplicationTypes';
 import type { Testcase } from '../../assessment/AssessmentTypes';
 import { writeFileRecursively } from '../../fileSystem/utils';
+import { combineSagaHandlers } from '../../redux/utils';
 import { actions } from '../../utils/ActionsHelper';
 import {
   showSuccessMessage,
   showWarningMessage,
 } from '../../utils/notifications/NotificationsHelper';
+import WorkspaceActions from '../../workspace/WorkspaceActions';
 import { getPreparedConductorSaga } from '../helpers/conductorEvaluatorCache';
 import { selectWorkspace } from '../SafeEffects';
 import { evalCodeConductorSaga } from './helpers/evalCode';
@@ -33,6 +33,9 @@ import {
   restoreVersionSaga,
   selectVersionSaga,
 } from './helpers/versionHistory';
+
+const AUTOCOMPLETE_TIMEOUT_MS = 3_000;
+const LOCAL_COMPLETION_SCORE_BONUS = 1_000;
 
 const WorkspaceSaga = combineSagaHandlers({
   [WorkspaceActions.addHtmlConsoleError.type]: function* (action) {
@@ -166,7 +169,7 @@ const WorkspaceSaga = combineSagaHandlers({
       //const names: AutoCompleteEntry[] = yield take(channel);
       const { names, timeout }: { names?: AutoCompleteEntry[]; timeout?: true } = yield race({
         names: take(channel),
-        timeout: delay(3000),
+        timeout: delay(AUTOCOMPLETE_TIMEOUT_MS),
       });
 
       if (timeout || !names) {
@@ -183,7 +186,9 @@ const WorkspaceSaga = combineSagaHandlers({
           value: name.name,
           caption: name.name,
           docHTML: name.docHTML,
-          score: name.score ? name.score + 1000 : 1000, // Prioritize suggestions from code
+          score: name.score
+            ? name.score + LOCAL_COMPLETION_SCORE_BONUS
+            : LOCAL_COMPLETION_SCORE_BONUS, // Prioritize suggestions from code
           name: undefined,
         })),
       );

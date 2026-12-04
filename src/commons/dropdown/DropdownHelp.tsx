@@ -1,9 +1,9 @@
 import { Dialog, DialogBody } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { Links } from '../utils/Constants';
-import { useAppSelector } from '../utils/Hooks';
 
 type Props = {
   isOpen: boolean;

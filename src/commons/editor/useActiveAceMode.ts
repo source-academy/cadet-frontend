@@ -1,4 +1,4 @@
-import { useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import {
   normalizeAceModeId,
   useAutocompleteMode,

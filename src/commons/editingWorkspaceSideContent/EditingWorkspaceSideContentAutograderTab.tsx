@@ -3,7 +3,7 @@ import { IconNames } from '@blueprintjs/icons';
 
 import type { Assessment, IProgrammingQuestion, Testcase } from '../assessment/AssessmentTypes';
 import { testcaseTemplate } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import { getValueFromPath } from './EditingWorkspaceSideContentHelper';
 import TextAreaContent from './EditingWorkspaceSideContentTextAreaContent';
 

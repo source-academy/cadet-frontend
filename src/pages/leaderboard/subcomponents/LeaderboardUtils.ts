@@ -1,5 +1,5 @@
 import { type LoaderFunction, redirect, replace } from 'react-router';
-import { store } from 'src/pages/createStore';
+import { store } from 'src/commons/application/store';
 
 export const leaderboardLoader: LoaderFunction = ({ request, params }) => {
   const baseUrl = `/courses/${params.courseId}`;

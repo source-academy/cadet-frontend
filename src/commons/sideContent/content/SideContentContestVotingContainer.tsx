@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { showWarningMessage } from 'src/commons/utils/notifications/NotificationsHelper';
 
 import type { ContestEntry } from '../../assessment/AssessmentTypes';
@@ -22,11 +22,13 @@ function SideContentContestVotingContainer({
   handleContestEntryClick,
 }: SideContentContestVotingContainerProps) {
   const [isValid, setIsValid] = useState(true);
-  const [votingSubmission, setVotingSubmission] = useState<ContestEntry[]>([]);
+  const [votingSubmission, setVotingSubmission] = useState(contestEntries);
+  const [previousEntries, setPreviousEntries] = useState(contestEntries);
 
-  useEffect(() => {
+  if (previousEntries !== contestEntries) {
+    setPreviousEntries(contestEntries);
     setVotingSubmission(contestEntries);
-  }, [contestEntries]);
+  }
 
   const submissionHasNoNull = (votingSubmission: ContestEntry[]) => {
     return votingSubmission.reduce((noNull, vote) => {

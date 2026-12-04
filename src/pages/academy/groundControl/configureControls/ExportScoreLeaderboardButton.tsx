@@ -1,8 +1,9 @@
 import { IconNames } from '@blueprintjs/icons';
 import { createGrid, type GridOptions } from 'ag-grid-community';
-import ControlButton from 'src/commons/ControlButton';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useTokens } from 'src/commons/hooks/useTokens';
 import { getScoreLeaderboard } from 'src/commons/sagas/RequestsSaga';
-import { useAppSelector, useTokens } from 'src/commons/utils/Hooks';
+import ControlButton from 'src/commons/ui/ControlButton';
 
 type Props = {
   assessmentId: number;

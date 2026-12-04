@@ -31,12 +31,21 @@ jobs:
       - name: Enable corepack for Yarn
         run: corepack enable
       - name: Setup node
+        id: setup-node
         uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
           cache: yarn
       - name: Install dependencies
         run: yarn install --immutable
+      - name: Restore ESLint cache
+        if: matrix.commands == 'lint'
+        uses: actions/cache@v5
+        with:
+          path: .cache/eslint.json
+          key: ${{ runner.os }}-eslint-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('yarn.lock', 'eslint.config.js') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-eslint-${{ steps.setup-node.outputs.node-version }}-${{ hashFiles('yarn.lock', 'eslint.config.js') }}-
       - name: Run command
         run: yarn run ${{ matrix.commands }}
       - name: Coveralls - Upload test coverage report

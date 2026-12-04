@@ -1,12 +1,15 @@
 import { Drawer, DrawerSize, NonIdealState, Spinner } from '@blueprintjs/core';
 import { type IconName, IconNames } from '@blueprintjs/icons';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import SessionActions from '../application/actions/SessionActions';
 import { AssessmentStatuses, type AssessmentType } from '../assessment/AssessmentTypes';
 import Constants from '../utils/Constants';
-import { useAppDispatch, useSession } from '../utils/Hooks';
 import ProfileCard from './ProfileCard';
+
+const XP_PER_FULFILLMENT_LEVEL = 1_000;
 
 export type ProfileProps = OwnProps;
 
@@ -43,13 +46,7 @@ function Profile(props: ProfileProps) {
     }
   }, [isEnrolledInACourse, dispatch, xp]);
 
-  const [isLoaded, setIsLoaded] = useState(
-    isLoggedIn && isEnrolledInACourse && assessmentOverviews,
-  );
-
-  useEffect(() => {
-    setIsLoaded(isLoggedIn && isEnrolledInACourse && assessmentOverviews);
-  }, [assessmentOverviews, isLoggedIn, isEnrolledInACourse]);
+  const isLoaded = isLoggedIn && isEnrolledInACourse && assessmentOverviews;
 
   // Render
   let content: React.ReactElement;
@@ -64,7 +61,7 @@ function Profile(props: ProfileProps) {
 
     const userXp = xp || 0;
     const caFulfillmentLevel = Constants.caFulfillmentLevel;
-    const fullXp = caFulfillmentLevel * 1000;
+    const fullXp = caFulfillmentLevel * XP_PER_FULFILLMENT_LEVEL;
 
     const userDetails = (
       <div className="profile-header shrink-0 text-center pb-[1.75em]">

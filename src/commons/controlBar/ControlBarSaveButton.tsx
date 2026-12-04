@@ -1,7 +1,7 @@
 import { Intent } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 
 type Props = {
   onClickSave?(): any;
@@ -10,7 +10,7 @@ type Props = {
   isDisabled?: boolean;
 };
 
-function ControlButtonSaveButton(props: Props) {
+function ControlBarSaveButton(props: Props) {
   const saveButtonOpts = props.hasUnsavedChanges ? { intent: Intent.WARNING, minimal: false } : {};
 
   return (
@@ -24,4 +24,4 @@ function ControlButtonSaveButton(props: Props) {
   );
 }
 
-export default ControlButtonSaveButton;
+export default ControlBarSaveButton;
