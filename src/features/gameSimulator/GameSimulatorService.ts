@@ -18,7 +18,7 @@ export const s3AssetFolders = [
   'stories',
 ];
 
-export function obtainTextAssets(assetPaths: string[]) {
+function obtainTextAssets(assetPaths: string[]) {
   return assetPaths
     .filter(assetPath => assetPath.startsWith('stories') && assetPath.endsWith('txt'))
     .map(
@@ -92,7 +92,7 @@ export async function uploadAssetsToS3(fileList: FileList, folderName: string) {
  * @param folderName - file path to delete
  * @returns {Promise<string>} - Request response
  */
-export async function uploadAssetToS3(file: File, folderName: string) {
+async function uploadAssetToS3(file: File, folderName: string) {
   const formData = new FormData();
   formData.set('upload', file);
 

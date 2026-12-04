@@ -4,7 +4,7 @@ import { showWarningMessage } from 'src/commons/utils/notifications/Notification
 import type { ContestEntry } from '../../assessment/AssessmentTypes';
 import SideContentContestVoting from './SideContentContestVoting';
 
-export type SideContentContestVotingContainerProps = {
+type Props = {
   handleContestEntryClick: (submissionId: number, answer: string) => void;
   handleSave: (votingSubmission: ContestEntry[]) => void;
   canSave: boolean;
@@ -20,7 +20,7 @@ function SideContentContestVotingContainer({
   contestEntries,
   handleSave,
   handleContestEntryClick,
-}: SideContentContestVotingContainerProps) {
+}: Props) {
   const [isValid, setIsValid] = useState(true);
   const [votingSubmission, setVotingSubmission] = useState(contestEntries);
   const [previousEntries, setPreviousEntries] = useState(contestEntries);

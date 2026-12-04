@@ -4,12 +4,7 @@ import 'ace-builds/src-noconflict/ace';
 import { Ace, require as acequire, createEditSession } from 'ace-builds';
 import { useState } from 'react';
 import EditorBase, { type EditorProps } from './EditorBase';
-export type {
-  EditorHook,
-  EditorKeyBindingHandlers,
-  EditorProps,
-  EditorTabStateProps,
-} from './EditorBase';
+export type { EditorHook, EditorProps, EditorTabStateProps } from './EditorBase';
 
 function createEditorSession(value: string) {
   // Plain text until the selected language's mode has been loaded (see `useActiveAceMode`).

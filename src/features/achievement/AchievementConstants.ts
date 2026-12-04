@@ -11,13 +11,13 @@ export enum DeadlineColors {
   BLACK = '#000',
 }
 
-export enum FilterColors {
+enum FilterColors {
   BLUE = '#4df',
   WHITE = '#fff',
 }
 
-export const achievementAssets = `${Links.sourceAcademyAssets}achievement`;
-export const backgroundUrl = `${achievementAssets}/view-background`;
+const achievementAssets = `${Links.sourceAcademyAssets}achievement`;
+const backgroundUrl = `${achievementAssets}/view-background`;
 export const cardBackgroundUrl = `${achievementAssets}/card-background`;
 export const coverImageUrl = `${achievementAssets}/cover-image`;
 

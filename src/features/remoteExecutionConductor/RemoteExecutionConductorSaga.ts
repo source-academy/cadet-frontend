@@ -101,7 +101,7 @@ function* handleConductorDisconnect(): any {
   yield; // satisfies require-yield
 }
 
-export function* RemoteExecutionConductorSaga() {
+function* RemoteExecutionConductorSaga() {
   yield takeEvery(RemoteExecutionConductorActions.remoteExecConductorRun, handleConductorRun);
   yield takeEvery(
     RemoteExecutionConductorActions.remoteExecConductorDisconnect,

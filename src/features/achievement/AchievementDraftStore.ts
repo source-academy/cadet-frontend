@@ -4,7 +4,7 @@ import { v4 } from 'uuid';
 import AchievementInferencer from '../../commons/achievement/utils/AchievementInferencer';
 import type { AchievementGoal, AchievementItem, GoalDefinition } from './AchievementTypes';
 
-export type AchievementDraftSnapshot = {
+type AchievementDraftSnapshot = {
   readonly inferencer: AchievementInferencer;
   readonly isDirty: boolean;
   readonly deletedAchievementUuids: readonly string[];

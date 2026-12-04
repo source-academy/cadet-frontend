@@ -9,7 +9,6 @@ const RemoteExecutionActions = createActions('remoteExecution', {
   remoteExecUpdateSession: (session?: DeviceSession) => session,
   remoteExecConnect: (workspace: WorkspaceLocation, device: Device) => ({ workspace, device }),
   remoteExecDisconnect: () => ({}),
-  remoteExecReplInput: (input: string) => input,
 });
 
 // For compatibility with existing code (actions helper)

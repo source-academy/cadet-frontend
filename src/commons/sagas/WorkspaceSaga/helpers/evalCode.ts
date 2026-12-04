@@ -457,7 +457,7 @@ const replSessions = new Map<WorkspaceLocation, ReplSession>();
 const runGenerations = new Map<WorkspaceLocation, number>();
 
 /** Claims and returns the next run generation for `workspaceLocation` - see the map's comment. */
-export function nextRunGeneration(workspaceLocation: WorkspaceLocation): number {
+function nextRunGeneration(workspaceLocation: WorkspaceLocation): number {
   const generation = (runGenerations.get(workspaceLocation) ?? 0) + 1;
   runGenerations.set(workspaceLocation, generation);
   return generation;

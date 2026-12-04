@@ -10,7 +10,6 @@ import type {
   Question,
   Testcase,
 } from '../../commons/assessment/AssessmentTypes';
-import type { Notification } from '../../commons/notifications/NotificationTypes';
 
 export enum ColumnFields {
   assessmentName = 'assessmentName',
@@ -65,10 +64,6 @@ export type GradingOverviews = {
   data: GradingOverview[];
 };
 
-export type GradingOverviewWithNotifications = {
-  notifications: Notification[];
-} & GradingOverview;
-
 /**
  * The information fetched before
  * grading a submission.
@@ -83,8 +78,6 @@ export type AllColsSortStates = {
 export type ColumnFiltersState = ColumnFilter[];
 
 export type ColumnFilter = { id: string; value: unknown };
-
-export type GradingColumnVisibility = ColumnFieldsKeys[];
 
 export type GradingAssessment = {
   coverPicture: string;
@@ -114,8 +107,6 @@ export enum ColumnName {
   actionsIndex = 'Actions',
 }
 
-export type ColumnNameKeys = keyof typeof ColumnName;
-
 export type SortStateProperties = {
   assessmentName: SortStates;
   assessmentType: SortStates;
@@ -126,8 +117,6 @@ export type SortStateProperties = {
   xp: SortStates;
   actionsIndex: SortStates;
 };
-
-export type SortStatePropertiesTypes = keyof SortStateProperties;
 
 export type IGradingTableRow = {
   assessmentName: string;

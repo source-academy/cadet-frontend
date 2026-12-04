@@ -1,7 +1,7 @@
 import { Button, Icon, Tooltip } from '@blueprintjs/core';
 import type { CustomHeaderProps } from 'ag-grid-react';
 
-export type ColumnHeaderParams = {
+type ColumnHeaderParams = {
   /** When provided, renders an eye-off icon that hides the column on click. */
   onHide?: (colId: string) => void;
   /** Column ids for which the hide icon is suppressed. */

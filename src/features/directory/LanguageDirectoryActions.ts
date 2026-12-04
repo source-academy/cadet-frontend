@@ -21,7 +21,7 @@ const LanguageDirectoryActions = createActions('directory/languages', {
   }),
   /** Set selected evaluator explicitly */
   setSelectedEvaluator: (evaluatorId: string) => ({ evaluatorId }),
-  /** Clear the selected language and evaluator, falling back to js-slang */
+  /** Clear the selected language and evaluator, leaving both unset */
   clearSelectedLanguage: null,
 });
 
