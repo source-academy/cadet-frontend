@@ -22,7 +22,7 @@ function Dropdown() {
   const [isMyCoursesOpen, setIsMyCoursesOpen] = useState(false);
   const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
 
-  const { isLoggedIn, name, courses, courseId, superAdmin } = useSession();
+  const { isLoggedIn, name, courses, courseId } = useSession();
   const dispatch = useAppDispatch();
   const handleLogOut = () => dispatch(logOut());
 
@@ -47,10 +47,9 @@ function Dropdown() {
     <MenuItem icon={IconNames.PROPERTIES} onClick={toggleMyCoursesOpen} text={'My Courses'} />
   ) : null;
 
-  // Super admins and admins of at least one course can create courses; the backend enforces the
-  // same rule (source-academy/backend#1411).
-  const canCreateCourse =
-    isLoggedIn && (superAdmin === true || courses.some(course => course.role === Role.Admin));
+  // Shown only to admins of at least one course. Whether creating a course is allowed is still
+  // decided by the backend.
+  const canCreateCourse = isLoggedIn && courses.some(course => course.role === Role.Admin);
 
   const createCourse = canCreateCourse ? (
     <MenuItem icon={IconNames.ADD} onClick={toggleCreateCourseOpen} text={'Create Course'} />

@@ -15,19 +15,16 @@ const getMockedStore = ({
   name,
   courses,
   courseId,
-  superAdmin,
 }: {
   name?: string;
   courses: UserCourse[];
   courseId: number;
-  superAdmin?: boolean;
 }) =>
   mockInitialStore({
     session: {
       name,
       courses,
       courseId,
-      superAdmin,
     },
   });
 
@@ -74,8 +71,8 @@ const course = (courseId: number, role: Role): UserCourse => ({
   viewable: true,
 });
 
-const openMenu = (courses: UserCourse[], superAdmin?: boolean) => {
-  render(getElement(getMockedStore({ name: 'Some user', courses, courseId: 1, superAdmin })));
+const openMenu = (courses: UserCourse[]) => {
+  render(getElement(getMockedStore({ name: 'Some user', courses, courseId: 1 })));
   fireEvent.click(screen.getByRole('button'));
 };
 
@@ -88,11 +85,6 @@ test('Create Course is not shown to students or staff', async () => {
   openMenu([course(1, Role.Student), course(2, Role.Staff)]);
   expect(await screen.findByText('My Courses')).toBeTruthy();
   expect(screen.queryByText('Create Course')).toBeNull();
-});
-
-test('Create Course is shown to a super admin who is not admin of any course', async () => {
-  openMenu([course(1, Role.Student)], true);
-  expect(await screen.findByText('Create Course')).toBeTruthy();
 });
 
 test('Create Course is not shown to a logged-in user with no courses', async () => {
