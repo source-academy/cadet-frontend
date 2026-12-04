@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        commands: [tsc, "format:ci", lint, build, "test --bail=1", test-coveralls]
+        commands: [tsc, "format:ci", lint, knip, build, "test --bail=1", test-coveralls]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
