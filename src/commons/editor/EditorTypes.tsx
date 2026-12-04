@@ -28,6 +28,4 @@ export type AceMouseEvent = {
   cancelContextMenu(): () => void;
 };
 
-// This interface is actually unused but ace poorly documents this feature so
-// we leave this here for reference.
 export type HighlightedLines = [number, number]; // Start line, end line.
