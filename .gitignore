@@ -5,7 +5,6 @@
 
 # testing
 /coverage
-.coverage-fix.tmp
 
 # production
 /build

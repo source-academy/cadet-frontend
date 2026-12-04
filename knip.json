@@ -7,26 +7,16 @@
   ],
   "project": ["**/*.{ts,tsx,js,jsx}"],
   "ignore": [
-    "src/fileMock.ts",
     "src/commons/mocks/**",
     "public/**"
   ],
   "ignoreDependencies": [
-    "@babel/core",
-    "@babel/plugin-proposal-private-property-in-object",
-    "@babel/preset-typescript",
-    "@babel/runtime",
-    "@swc/core",
-    "@svgr/webpack",
     "coveralls",
     "flexboxgrid",
     "flexboxgrid-helpers",
-    "identity-obj-proxy",
     "sass-embedded",
     "tailwindcss",
     "@types/gapi.client",
-    "@types/gapi",
-    "@types/identity-obj-proxy",
-    "@types/react-redux"
+    "@types/gapi"
   ]
 }
