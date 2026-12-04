@@ -13,17 +13,6 @@ vi.mock('./commons/utils/notifications/createNotification', () => ({
   },
 }));
 
-// Fix for react-router v7 and vitest
-// https://stackoverflow.com/a/79332264
-
-if (!global.TextEncoder) {
-  global.TextEncoder = TextEncoder;
-}
-
-if (!global.TextDecoder) {
-  global.TextDecoder = TextDecoder as any;
-}
-
 // JSDOM does not implement window.matchMedia, so we have to mock it.
 window.matchMedia =
   window.matchMedia ||
