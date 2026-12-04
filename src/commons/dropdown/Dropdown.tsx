@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAppDispatch } from 'src/commons/utils/Hooks';
 
 import { logOut } from '../application/actions/CommonsActions';
+import { Role } from '../application/ApplicationTypes';
 import ControlButton from '../ControlButton';
 import Profile from '../profile/Profile';
 import { useSession } from '../utils/Hooks';
@@ -21,7 +22,7 @@ function Dropdown() {
   const [isMyCoursesOpen, setIsMyCoursesOpen] = useState(false);
   const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
 
-  const { isLoggedIn, name, courses, courseId } = useSession();
+  const { isLoggedIn, name, courses, courseId, superAdmin } = useSession();
   const dispatch = useAppDispatch();
   const handleLogOut = () => dispatch(logOut());
 
@@ -46,7 +47,12 @@ function Dropdown() {
     <MenuItem icon={IconNames.PROPERTIES} onClick={toggleMyCoursesOpen} text={'My Courses'} />
   ) : null;
 
-  const createCourse = isLoggedIn ? (
+  // Super admins and admins of at least one course can create courses; the backend enforces the
+  // same rule (source-academy/backend#1411).
+  const canCreateCourse =
+    isLoggedIn && (superAdmin === true || courses.some(course => course.role === Role.Admin));
+
+  const createCourse = canCreateCourse ? (
     <MenuItem icon={IconNames.ADD} onClick={toggleCreateCourseOpen} text={'Create Course'} />
   ) : null;
 
@@ -82,7 +88,9 @@ function Dropdown() {
             courses={courses}
             courseId={courseId}
           />
-          <DropdownCreateCourse isOpen={isCreateCourseOpen} onClose={toggleCreateCourseOpen} />
+          {canCreateCourse ? (
+            <DropdownCreateCourse isOpen={isCreateCourseOpen} onClose={toggleCreateCourseOpen} />
+          ) : null}
           <Profile isOpen={isProfileOpen} onClose={toggleProfileOpen} />
         </>
       ) : null}

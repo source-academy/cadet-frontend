@@ -20,6 +20,7 @@ export type SessionState = {
   readonly userId?: number;
   readonly name?: string;
   readonly courses: UserCourse[];
+  readonly superAdmin?: boolean;
 
   // Course Registration
   readonly courseRegId?: number;
@@ -93,6 +94,7 @@ export type User = {
   name: string;
   username: string;
   courses: UserCourse[];
+  superAdmin?: boolean;
 };
 
 export type CourseRegistration = {
