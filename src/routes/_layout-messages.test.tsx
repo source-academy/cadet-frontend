@@ -41,6 +41,7 @@ test('VS Code messages are handled once after Strict Mode refresh and stop after
   const first = show();
   send();
   expect(evaluations()).toHaveLength(1);
+  expect(evaluations()[0][0]).toEqual(WorkspaceActions.evalEditor('playground'));
   first.unmount();
   send();
   expect(evaluations()).toHaveLength(1);

@@ -10,14 +10,22 @@ function RagMessageRenderer(message: ChatMessage, ctx: RenderMessageContext) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        code({ node, className, children, ...props }) {
-          const match = /language-(\w+)/.exec(className || '');
-          const inline = !match && String(children).includes('\n');
+        pre({ node, children, ...props }) {
+          const codeNode = node?.children.find(
+            child => child.type === 'element' && child.tagName === 'code',
+          );
+          if (codeNode?.type !== 'element') {
+            return <pre {...props}>{children}</pre>;
+          }
+          const match = /language-(\w+)/.exec(String(codeNode.properties.className ?? ''));
           const lang = match ? match[1] : 'javascript';
-          const code = String(children).replace(/\n$/, '');
+          const code = codeNode.children
+            .map(child => (child.type === 'text' ? child.value : ''))
+            .join('')
+            .replace(/\n$/, '');
           const snippetId = `${message.id}-code-${node?.position?.start.offset ?? 0}`;
 
-          return !inline ? (
+          return (
             <ChatbotCodeSnippet
               key={snippetId}
               id={snippetId}
@@ -26,10 +34,6 @@ function RagMessageRenderer(message: ChatMessage, ctx: RenderMessageContext) {
               setActiveSnippet={setActiveSnippetId}
               language={lang}
             />
-          ) : (
-            <code className={className} {...props}>
-              {children}
-            </code>
           );
         },
       }}

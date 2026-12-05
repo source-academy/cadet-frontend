@@ -119,7 +119,7 @@ function createMessages<T extends Record<string, (...args: never[]) => object>>(
     key,
     (...args: Parameters<typeof creator>) => ({
       type: key,
-      payload: creator(...args),
+      ...creator(...args),
     }),
   ]);
 
