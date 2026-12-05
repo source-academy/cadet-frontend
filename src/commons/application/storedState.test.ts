@@ -1,9 +1,15 @@
 import { compressToUTF16 } from 'lz-string';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { defaultState } from './ApplicationTypes';
 import type { SavedState } from './storedState';
 import { loadStoredState, saveState } from './storedState';
+
+vi.mock('../utils/notifications/NotificationsHelper', () => ({ showWarningMessage: vi.fn() }));
+afterEach(() => {
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
 
 const mockShortDefaultState: SavedState = {
   session: {
@@ -55,5 +61,71 @@ describe('saveState() function', () => {
       compressToUTF16(JSON.stringify(mockShortDefaultState)),
     );
     localStorage.removeItem('storedState');
+  });
+});
+
+test('backs up the original and recovers valid editor tabs while remapping the active tab', () => {
+  const tab = { value: 'const keep = 1;', breakpoints: [], highlightedLines: [] };
+  const stored = {
+    ...mockShortDefaultState,
+    session: { accessToken: 12 },
+    featureFlags: [],
+    playgroundEditorTabs: [null, tab],
+    playgroundActiveEditorTabIndex: { value: 1 },
+  };
+  const original = compressToUTF16(JSON.stringify(stored));
+  localStorage.setItem('storedState', original);
+  expect(loadStoredState()).toMatchObject({
+    session: {},
+    featureFlags: {},
+    playgroundEditorTabs: [tab],
+    playgroundActiveEditorTabIndex: { value: 0 },
+  });
+  expect(localStorage.getItem('storedState.backup')).toBe(original);
+  expect(localStorage.getItem('storedState')).toBe(original);
+});
+
+test('backs up undecodable data and incomplete objects instead of trusting them', () => {
+  localStorage.setItem('storedState', compressToUTF16('not JSON'));
+  expect(loadStoredState()).toBeUndefined();
+  expect(localStorage.getItem('storedState.backup')).toBe(compressToUTF16('not JSON'));
+  localStorage.setItem('storedState', compressToUTF16('{}'));
+  expect(loadStoredState()?.session).toEqual({});
+});
+
+test('rejects invalid nested session settings and feature flag types', () => {
+  const stored = {
+    ...mockShortDefaultState,
+    session: { courses: [{ courseId: '1' }] },
+    featureFlags: { 'directory.language.enable': 'false' },
+  };
+  localStorage.setItem('storedState', compressToUTF16(JSON.stringify(stored)));
+  expect(loadStoredState()).toMatchObject({ session: {}, featureFlags: {} });
+});
+
+test('revives persisted achievement dates', async () => {
+  const { mockAchievements } = await import('../mocks/AchievementMocks');
+  localStorage.setItem(
+    'storedState',
+    compressToUTF16(JSON.stringify({ ...mockShortDefaultState, achievements: mockAchievements })),
+  );
+  expect(loadStoredState()?.achievements).toEqual(mockAchievements);
+});
+
+test('recovers a usable single-file editor when every tab is invalid', () => {
+  localStorage.setItem(
+    'storedState',
+    compressToUTF16(
+      JSON.stringify({
+        ...mockShortDefaultState,
+        playgroundIsFolderModeEnabled: false,
+        playgroundEditorTabs: [],
+        playgroundActiveEditorTabIndex: { value: null },
+      }),
+    ),
+  );
+  expect(loadStoredState()).toMatchObject({
+    playgroundActiveEditorTabIndex: { value: 0 },
+    playgroundEditorTabs: [{ value: '', highlightedLines: [], breakpoints: [] }],
   });
 });

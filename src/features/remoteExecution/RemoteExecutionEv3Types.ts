@@ -4,6 +4,7 @@ import SensorColor from 'src/assets/sColor.svg';
 import SensorGyro from 'src/assets/sGyro.svg';
 import SensorTouch from 'src/assets/sTouch.svg';
 import SensorUltrasonic from 'src/assets/sUltrasonic.svg';
+import { z } from 'zod';
 
 export enum Ev3MotorTypes {
   LARGE = 'lego-ev3-l-motor',
@@ -145,38 +146,92 @@ export const ev3SensorModeToValueTransformerMap: {
   [Ev3UltrasonicSensorModes.DISTANCE_CM]: value => `Dist: ${value / 10}cm`,
 });
 
+const IntegerReadingSchema = z
+  .string()
+  .regex(/^[+-]?\d+$/)
+  .transform(Number)
+  .pipe(z.number().int());
+
+export const Ev3SensorSchema = z.union([
+  z.object({
+    type: z.literal(Ev3SensorTypes.COLOR_SENSOR),
+    mode: z.literal(Ev3ColorSensorModes.COLOR),
+    value: z.enum(Ev3ColorSensorColorValues),
+  }),
+  z.object({
+    type: z.literal(Ev3SensorTypes.COLOR_SENSOR),
+    mode: z.enum([Ev3ColorSensorModes.AMBIENT_LIGHT, Ev3ColorSensorModes.REFLECTED_LIGHT]),
+    value: z.number().int().min(0).max(100),
+  }),
+  z.object({
+    type: z.literal(Ev3SensorTypes.GYRO_SENSOR),
+    mode: z.enum(Ev3GyroSensorModes),
+    value: z.number().int(),
+  }),
+  z.object({
+    type: z.literal(Ev3SensorTypes.TOUCH_SENSOR),
+    mode: z.literal(Ev3TouchSensorModes.TOUCH),
+    value: z.boolean(),
+  }),
+  z.object({
+    type: z.literal(Ev3SensorTypes.ULTRASONIC_SENSOR),
+    mode: z.literal(Ev3UltrasonicSensorModes.DISTANCE_CM),
+    value: z.number().int().nonnegative(),
+  }),
+]) satisfies z.ZodType<Ev3SensorData>;
+
+const SensorReadingSchema = z
+  .object({ type: z.string(), mode: z.string(), value: IntegerReadingSchema })
+  .transform((reading, ctx) => {
+    if (reading.type === Ev3SensorTypes.TOUCH_SENSOR) {
+      if (reading.value !== 0 && reading.value !== 1) {
+        ctx.addIssue({ code: 'custom', message: 'Touch reading must be 0 or 1' });
+        return z.NEVER;
+      }
+      return { ...reading, value: reading.value === 1 };
+    }
+    return reading;
+  })
+  .pipe(Ev3SensorSchema);
+
 export function parseEv3SensorData(
-  type: string,
-  mode: string,
-  rawValue: string,
+  type: unknown,
+  mode: unknown,
+  rawValue: unknown,
 ): Ev3SensorData | undefined {
-  const value = parseInt(rawValue);
-  if (!Number.isFinite(value)) {
-    return undefined;
-  }
-  switch (type) {
-    case Ev3SensorTypes.COLOR_SENSOR:
-      if (
-        mode === Ev3ColorSensorModes.AMBIENT_LIGHT ||
-        mode === Ev3ColorSensorModes.REFLECTED_LIGHT ||
-        mode === Ev3ColorSensorModes.COLOR
-      ) {
-        return { type, mode, value };
-      }
-      return undefined;
-    case Ev3SensorTypes.GYRO_SENSOR:
-      if (mode === Ev3GyroSensorModes.ANGLE || mode === Ev3GyroSensorModes.RATE) {
-        return { type, mode, value };
-      }
-      return undefined;
-    case Ev3SensorTypes.TOUCH_SENSOR:
-      return mode === Ev3TouchSensorModes.TOUCH ? { type, mode, value: value !== 0 } : undefined;
-    case Ev3SensorTypes.ULTRASONIC_SENSOR:
-      return mode === Ev3UltrasonicSensorModes.DISTANCE_CM ? { type, mode, value } : undefined;
-    default:
-      return undefined;
-  }
+  const result = SensorReadingSchema.safeParse({ type, mode, value: rawValue });
+  return result.success ? result.data : undefined;
 }
+
+export const Ev3MotorSchema = z.object({
+  type: z.enum(Ev3MotorTypes),
+  position: z.number().int(),
+  speed: z.number().int(),
+});
+const motorPorts = { A: 'portA', B: 'portB', C: 'portC', D: 'portD' } as const;
+const sensorPorts = { '1': 'port1', '2': 'port2', '3': 'port3', '4': 'port4' } as const;
+
+export const Ev3MonitorPacketSchema = z.union([
+  z
+    .tuple([
+      z.string().regex(/^[^:]+:[^:]*[ABCD]$/),
+      z.enum(Ev3MotorTypes),
+      IntegerReadingSchema,
+      IntegerReadingSchema,
+    ])
+    .transform(([address, type, position, speed]) => ({
+      key: motorPorts[z.enum(['A', 'B', 'C', 'D']).parse(address.slice(-1))],
+      peripheralData: Ev3MotorSchema.parse({ type, position, speed }),
+    })),
+  z
+    .tuple([z.string().regex(/^[^:]+:[^:]*[1-4]$/), z.string(), z.string(), z.string()])
+    .transform(([address, type, mode, value]) => ({ address, reading: { type, mode, value } }))
+    .pipe(z.object({ address: z.string(), reading: SensorReadingSchema }))
+    .transform(({ address, reading }) => ({
+      key: sensorPorts[z.enum(['1', '2', '3', '4']).parse(address.slice(-1))],
+      peripheralData: reading,
+    })),
+]);
 
 export function formatEv3SensorValue(sensor: Ev3SensorData): string {
   switch (sensor.mode) {

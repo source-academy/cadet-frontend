@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import { z } from 'zod';
 
 export enum EditorBinding {
   NONE = '',
@@ -6,9 +7,8 @@ export enum EditorBinding {
   EMACS = 'emacs',
 }
 
-export type WorkspaceSettings = {
-  editorBinding: EditorBinding;
-};
+export const WorkspaceSettingsSchema = z.object({ editorBinding: z.enum(EditorBinding) });
+export type WorkspaceSettings = z.infer<typeof WorkspaceSettingsSchema>;
 
 export const defaultWorkspaceSettings: WorkspaceSettings = {
   editorBinding: EditorBinding.NONE,

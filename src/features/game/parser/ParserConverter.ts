@@ -4,6 +4,7 @@ import { GameItemType, type LocationItemType } from '../location/GameMapTypes';
 import { GameMode } from '../mode/GameModeTypes';
 import { GameStateStorage, UserStateType } from '../state/GameStateTypes';
 import { mandatory } from '../utils/GameUtils';
+import { GameBooleanSchema } from './ActionSchemas';
 
 const stringToSizeMap = {
   small: GameSize.Small,
@@ -141,7 +142,7 @@ export default class ParserConverter {
   }
 
   public static stringToBoolean(str: string) {
-    return str === 'false' ? false : true;
+    return GameBooleanSchema.parse(str);
   }
 
   public static stringToUserStateType(str: string) {

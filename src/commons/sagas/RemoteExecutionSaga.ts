@@ -3,13 +3,7 @@ import { pickBy } from 'lodash-es';
 import { call, put, race, select, take } from 'redux-saga/effects';
 import { store } from 'src/commons/application/store';
 import RemoteExecutionActions from 'src/features/remoteExecution/RemoteExecutionActions';
-import {
-  type Ev3DevicePeripherals,
-  type Ev3MotorData,
-  Ev3MotorTypes,
-  type Ev3SensorData,
-  parseEv3SensorData,
-} from 'src/features/remoteExecution/RemoteExecutionEv3Types';
+import { Ev3MonitorPacketSchema } from 'src/features/remoteExecution/RemoteExecutionEv3Types';
 import {
   type Device,
   type DeviceSession,
@@ -119,39 +113,25 @@ const RemoteExecutionSaga = combineSagaHandlers({
       );
     });
     client.on('monitor', message => {
-      const port = message[0].split(':')[1];
-      const key = `port${port.substring(port.length - 1)}` as keyof Ev3DevicePeripherals;
-      const currentSession = store.getState().session.remoteExecutionSession!; // Guaranteed valid session
-
-      const dispatchAction = (peripheralData: Ev3MotorData | Ev3SensorData) =>
-        store.dispatch(
-          actions.remoteExecUpdateSession({
-            ...currentSession,
-            device: {
-              ...currentSession.device,
-              peripherals: {
-                ...pickBy(
-                  currentSession.device.peripherals,
-                  p => Date.now() - p.lastUpdated < 3000,
-                ),
-                [key]: { ...peripheralData, lastUpdated: Date.now() },
-              },
-            },
-          }),
-        );
-
-      if (message[1].endsWith('motor')) {
-        const type = message[1] as Ev3MotorTypes;
-        const position = parseInt(message[2]);
-        const speed = parseInt(message[3]);
-        const peripheralData: Ev3MotorData = { type, position, speed };
-        dispatchAction(peripheralData);
-      } else {
-        const peripheralData = parseEv3SensorData(message[1], message[2], message[3]);
-        if (peripheralData) {
-          dispatchAction(peripheralData);
-        }
+      const result = Ev3MonitorPacketSchema.safeParse(message);
+      const currentSession = store.getState().session.remoteExecutionSession;
+      if (!result.success || !currentSession) {
+        return;
       }
+      const { key, peripheralData } = result.data;
+
+      store.dispatch(
+        actions.remoteExecUpdateSession({
+          ...currentSession,
+          device: {
+            ...currentSession.device,
+            peripherals: {
+              ...pickBy(currentSession.device.peripherals, p => Date.now() - p.lastUpdated < 3000),
+              [key]: { ...peripheralData, lastUpdated: Date.now() },
+            },
+          },
+        }),
+      );
     });
 
     client.on('display', (message, type) => {

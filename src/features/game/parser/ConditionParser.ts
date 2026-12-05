@@ -2,6 +2,7 @@ import type { ActionCondition } from '../action/GameActionTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import { GameStateStorage } from '../state/GameStateTypes';
 import StringUtils from '../utils/StringUtils';
+import { ConditionArgumentSchemas, QuizScoreSchema } from './ActionSchemas';
 import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 import { GameEntityType } from './ParserValidator';
@@ -22,7 +23,17 @@ export default class ConditionParser {
       conditionDetails = conditionDetails.slice(1);
     }
     const [gameStateStorage, ...condParams] = StringUtils.splitByChar(conditionDetails, '.');
-    switch (ParserConverter.stringToGameStateStorage(gameStateStorage)) {
+    const state = ParserConverter.stringToGameStateStorage(gameStateStorage);
+    const result = ConditionArgumentSchemas[state].safeParse(condParams);
+    if (!result.success) {
+      throw new Error(
+        state === GameStateStorage.QuizScoreState
+          ? 'Parsing error: quiz score requires number as second param'
+          : `Parsing error: invalid arguments for ${gameStateStorage}`,
+        { cause: result.error },
+      );
+    }
+    switch (state) {
       case GameStateStorage.ChecklistState:
         ParserContext.validator.assertEntityType(GameEntityType.objectives, condParams[0]);
         return {
@@ -75,14 +86,11 @@ export default class ConditionParser {
 
       case GameStateStorage.QuizScoreState:
         ParserContext.validator.assertItemType(GameItemType.quizzes, condParams[0]);
-        if (Number.isNaN(parseInt(condParams[1]))) {
-          throw new Error('Parsing error: quiz score condition requires number as second param');
-        }
         return {
           state: GameStateStorage.QuizScoreState,
           conditionParams: {
             id: condParams[0],
-            score: parseInt(condParams[1]),
+            score: QuizScoreSchema.parse(condParams[1]),
           },
           boolean: !hasExclamation,
         };

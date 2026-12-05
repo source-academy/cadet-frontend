@@ -13,6 +13,7 @@ import {
   SICPY_INDEX,
   useSicPySectionQuery,
 } from 'src/features/textbook/hooks/useTextbookSectionQuery';
+import { z } from 'zod';
 
 import SicpErrorBoundary from '../../features/sicp/errors/SicpErrorBoundary';
 import getSicpError, { SicpErrorType } from '../../features/sicp/errors/SicpErrors';
@@ -30,7 +31,7 @@ function SicPyLayout() {
   // still use the browser back button to navigate the app.
   useEffect(() => {
     if (!section) {
-      const cached = readLocalStorage<string>(SICPY_CACHE_KEY, SICPY_INDEX);
+      const cached = readLocalStorage<string>(SICPY_CACHE_KEY, SICPY_INDEX, z.string());
       navigate(`/sicpy/${cached}`, { replace: true });
     }
   }, [section, navigate]);

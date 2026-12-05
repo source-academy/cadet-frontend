@@ -52,3 +52,40 @@ test('VS Code messages are handled once after Strict Mode refresh and stop after
   send();
   expect(evaluations()).toHaveLength(2);
 });
+
+test('ignores malformed VS Code messages and nested token payloads before dispatching', () => {
+  const store = createStore();
+  const dispatch = vi.spyOn(store, 'dispatch');
+  const { unmount } = render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <RootLayout />
+      </MemoryRouter>
+    </Provider>,
+  );
+  dispatch.mockClear();
+  for (const data of [
+    null,
+    [],
+    {},
+    { type: 'EvalEditor', workspaceLocation: 'invalid' },
+    { type: 'Text', workspaceLocation: 'playground', code: 1 },
+    {
+      type: 'McqAnswer',
+      workspaceLocation: 'assessment',
+      assessmentName: 'A',
+      questionId: 1,
+      choice: '0',
+    },
+    { type: 'ExtensionPong', token: 'not json' },
+    { type: 'ExtensionPong', token: '{"accessToken":12}' },
+  ]) {
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', { origin: 'vscode-webview://extension', data }),
+      );
+    });
+  }
+  expect(dispatch).not.toHaveBeenCalled();
+  unmount();
+});

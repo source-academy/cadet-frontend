@@ -19,7 +19,7 @@ import GameUserStateManager from './state/GameUserStateManager';
 
 export function createGame(config: Phaser.Types.Core.GameConfig, gameType: GameType) {
   return new SourceAcademyGame(config, gameType, {
-    createSaveManager: () => new GameSaveManager(),
+    createSaveManager: () => new GameSaveManager(gameType === GameType.Game ? 'remote' : 'memory'),
     createSoundManager: () => new GameSoundManager(),
     createUserStateManager: () => new GameUserStateManager(),
     fetchGameChapters,

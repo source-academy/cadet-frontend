@@ -132,3 +132,37 @@ test('validates item references through the public game-map API', () => {
   ActionParser.parseAction('show_quiz(missing)');
   expect(() => ParserContext.validator.verifyAssertions()).toThrow('missing');
 });
+
+test.each([
+  'delay(12junk)',
+  'delay(-1)',
+  'delay()',
+  'delay(1,2)',
+  'delay(2',
+  'show_topics(extra)',
+  'make_object_blink(item,yes)',
+  'show_object_layer(0)',
+  'start_animation(item,0,0)',
+  'start_animation(item,0,bad)',
+  'add_popup(item,unknown)',
+  'move_character(npc,room,up)',
+  'add_popup(item,left,2,enormous)',
+])('rejects malformed action %s before storing it', source => {
+  expect(() => ActionParser.parseAction(source)).toThrow();
+  expect(ParserContext.checkpoint.map.getActionMap().size).toBe(0);
+});
+
+test.each([
+  'quizScore.quiz.3junk',
+  'quizScore.quiz.-1',
+  'quizScore.quiz.1.extra',
+  'userstate.collectibles',
+  'checklist.',
+  'tasklist.task.extra',
+])('rejects malformed condition %s', source => {
+  expect(() => ConditionParser.parse(source)).toThrow();
+});
+
+test('retains fractional seconds rather than truncating a valid duration', () => {
+  expect(ActionParser.parseActionContent('delay(0.5)').actionParams).toEqual({ duration: 500 });
+});

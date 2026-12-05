@@ -1,5 +1,9 @@
 import { call } from 'redux-saga/effects';
 import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
+import {
+  AchievementGoalsSchema,
+  AchievementItemsSchema,
+} from 'src/features/achievement/AchievementSchemas';
 import { backendParamsToProgressStatus } from 'src/features/grading/GradingUtils';
 import type {
   ContestLeaderboardRow,
@@ -38,8 +42,6 @@ import type { TeamFormationOverview } from '../../features/teamFormation/TeamFor
 import {
   backendifyAchievementItem,
   backendifyGoalDefinition,
-  frontendifyAchievementGoal,
-  frontendifyAchievementItem,
 } from '../achievement/utils/AchievementBackender';
 import { Role } from '../application/ApplicationTypes';
 import { store } from '../application/store';
@@ -237,7 +239,7 @@ export const getAchievements = async (tokens: Tokens): Promise<AchievementItem[]
 
   const achievements = await resp.json();
 
-  return achievements.map((achievement: any) => frontendifyAchievementItem(achievement));
+  return AchievementItemsSchema.parse(achievements);
 };
 
 /**
@@ -257,7 +259,7 @@ export const getGoals = async (
 
   const achievementGoals = await resp.json();
 
-  return achievementGoals.map((goal: any) => frontendifyAchievementGoal(goal));
+  return AchievementGoalsSchema.parse(achievementGoals);
 };
 
 /**
@@ -274,7 +276,7 @@ export const getOwnGoals = async (tokens: Tokens): Promise<AchievementGoal[] | n
 
   const achievementGoals = await resp.json();
 
-  return achievementGoals.map((goal: any) => frontendifyAchievementGoal(goal));
+  return AchievementGoalsSchema.parse(achievementGoals);
 };
 
 /**

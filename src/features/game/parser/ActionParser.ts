@@ -6,6 +6,7 @@ import type { ItemId } from '../commons/CommonTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import type { ObjectProperty } from '../objects/GameObjectTypes';
 import StringUtils from '../utils/StringUtils';
+import { ActionArgumentSchemas, ActionSourceSchema } from './ActionSchemas';
 import ConditionParser from './ConditionParser';
 import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
@@ -66,6 +67,7 @@ export default class ActionParser {
    * @returns {GameAction} resulting action that can be stored in the game map
    */
   public static parseActionContent(actionString: string): GameAction {
+    actionString = ActionSourceSchema.parse(actionString);
     const [action, actionParamString] = StringUtils.splitByChar(actionString, '(');
     let repeatable = false;
     let actionType = action;
@@ -75,7 +77,9 @@ export default class ActionParser {
     }
 
     const gameActionType = ParserConverter.stringToActionType(actionType);
-    const actionParams = StringUtils.splitByChar(actionParamString.slice(0, -1), ',');
+    const rawParams = actionParamString.slice(0, -1);
+    const actionParams = rawParams.trim() ? StringUtils.splitByChar(rawParams, ',') : [];
+    ActionArgumentSchemas[gameActionType].parse(actionParams);
     const command = this.parseParameters(gameActionType, actionParams, actionType);
     return {
       ...command,
@@ -180,7 +184,7 @@ export default class ActionParser {
             id: actionParams[0],
             position: ParserConverter.stringToPosition(actionParams[1]),
             duration: actionParams[2]
-              ? parseInt(actionParams[2]) * MILLISECONDS_PER_SECOND
+              ? Number(actionParams[2]) * MILLISECONDS_PER_SECOND
               : undefined,
             size: actionParams[3] ? ParserConverter.stringToSize(actionParams[3]) : undefined,
           },
@@ -257,7 +261,7 @@ export default class ActionParser {
       case GameActionType.Delay:
         return {
           actionType: gameActionType,
-          actionParams: { duration: parseInt(actionParams[0]) * MILLISECONDS_PER_SECOND },
+          actionParams: { duration: Number(actionParams[0]) * MILLISECONDS_PER_SECOND },
         };
 
       case GameActionType.ShowQuiz:

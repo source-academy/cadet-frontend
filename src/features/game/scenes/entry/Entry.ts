@@ -15,21 +15,35 @@ import { loadImage } from '../../utils/LoaderUtils';
  * This is where all the fetching happens
  */
 class Entry extends Phaser.Scene {
+  private loading: Promise<void> = Promise.resolve();
+  private loadFailed = false;
   constructor() {
     super('Entry');
   }
 
-  public async preload() {
+  public preload() {
     SourceAcademyGame.getInstance().setCurrentSceneRef(this);
     this.preloadAssets();
     addLoadingScreen(this);
 
+    this.loadFailed = false;
+    this.loading = this.loadGame().catch(() => {
+      this.loadFailed = true;
+    });
+  }
+
+  private async loadGame() {
     await SourceAcademyGame.getInstance().loadGameChapters();
     await SourceAcademyGame.getInstance().loadRoomCode();
     await SourceAcademyGame.getInstance().getSaveManager().loadLastSaveState();
   }
 
   public async create() {
+    await this.loading;
+    if (this.loadFailed) {
+      this.add.text(30, 30, 'Unable to load game data. Your saved progress has not been changed.');
+      return;
+    }
     await this.preloadAwards();
     await SourceAcademyGame.getInstance().getUserStateManager().loadUserState();
     await this.preloadRoomPreviewBackgrounds();
