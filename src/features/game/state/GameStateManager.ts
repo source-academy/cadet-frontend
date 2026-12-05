@@ -3,6 +3,7 @@ import type { GameCheckpoint } from '../chapter/GameChapterTypes';
 import type { ItemId } from '../commons/CommonTypes';
 import { GamePosition } from '../commons/CommonTypes';
 import GameMap from '../location/GameMap';
+import type { LocationItemType } from '../location/GameMapTypes';
 import type { LocationId } from '../location/GameMapTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import type { GameMode } from '../mode/GameModeTypes';
@@ -241,9 +242,9 @@ class GameStateManager {
    * @param locationId id of location
    * @returns {ItemId[]} items IDS of all game items of that type in the location
    */
-  public getGameItemsInLocation(gameItemType: GameItemType, locationId: LocationId): ItemId[] {
+  public getGameItemsInLocation(gameItemType: LocationItemType, locationId: LocationId): ItemId[] {
     const location = this.gameMap.getLocationAtId(locationId);
-    const items = location[gameItemType as keyof typeof location];
+    const items = location[gameItemType];
     // Non-strict equality check to match both null and undefined
     return items == undefined ? [] : Array.from(items);
   }
@@ -257,10 +258,10 @@ class GameStateManager {
    * @param locationId id of location to add items to
    * @param itemId item ID to be added
    */
-  public addItem(gameItemType: GameItemType, locationId: LocationId, itemId: ItemId) {
+  public addItem(gameItemType: LocationItemType, locationId: LocationId, itemId: ItemId) {
     const location = this.gameMap.getLocationAtId(locationId);
-    const items = location[gameItemType as keyof typeof location];
-    (items as Set<any> | undefined)?.add(itemId);
+    const items = location[gameItemType];
+    items?.add(itemId);
 
     if (this.isCurrentLocation(locationId)) {
       this.getSubscriberForItemType(gameItemType)?.handleAdd(itemId);
@@ -279,10 +280,10 @@ class GameStateManager {
    * @param locationId id of location to remove items from
    * @param itemId item ID to be removed
    */
-  public removeItem(gameItemType: GameItemType, locationId: LocationId, itemId: string) {
+  public removeItem(gameItemType: LocationItemType, locationId: LocationId, itemId: string) {
     const location = this.gameMap.getLocationAtId(locationId);
-    const items = location[gameItemType as keyof typeof location];
-    (items as Set<any> | undefined)?.delete(itemId);
+    const items = location[gameItemType];
+    items?.delete(itemId);
 
     if (this.isCurrentLocation(locationId)) {
       this.getSubscriberForItemType(gameItemType)?.handleDelete(itemId);

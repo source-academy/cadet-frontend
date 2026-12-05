@@ -25,6 +25,12 @@ import { createInBrowserFileSystem } from './bootstrap/fileSystem';
 import { startApplicationSagas } from './bootstrap/sagas';
 import { initializeSentryLogging } from './bootstrap/sentry';
 
+declare global {
+  interface Window {
+    __REDUX_STORE__: typeof store;
+  }
+}
+
 SyntaxHighlighter.registerLanguage('javascript', javascript);
 SyntaxHighlighter.registerLanguage('python', python);
 
@@ -34,7 +40,7 @@ startApplicationSagas();
 
 const rootContainer = document.getElementById('root') as HTMLElement;
 const root = createRoot(rootContainer);
-(window as any).__REDUX_STORE__ = store; // need this for slang's display
+window.__REDUX_STORE__ = store; // need this for slang's display
 console.log(
   `%cSource Academy ${Constants.sourceAcademyEnvironment}-${Constants.sourceAcademyVersion}; ` +
     `Please visit ${Links.githubIssues} to report bugs or issues.`,

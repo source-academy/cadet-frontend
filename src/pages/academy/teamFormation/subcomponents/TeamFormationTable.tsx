@@ -45,7 +45,7 @@ const columns = [
           {', '}
         </Fragment>
       )),
-    filterFn: (row, id: string | number, filterValue: any): boolean => {
+    filterFn: (row, id: string | number, filterValue: string): boolean => {
       const rowValue = row.original[id as keyof typeof row.original];
       if (typeof rowValue === 'string' || typeof rowValue === 'number') {
         return rowValue === filterValue;
@@ -83,7 +83,7 @@ function TeamFormationTable({ group, teams }: TeamFormationTableProps) {
   const globalFilterFn = (
     row: Row<TeamFormationOverview>,
     columnId: string | number,
-    filterValue: any,
+    filterValue: string,
   ): boolean => {
     for (const column of objectKeys(row.original)) {
       const rowValue = row.original[column];
@@ -194,7 +194,7 @@ function TeamFormationTable({ group, teams }: TeamFormationTableProps) {
 }
 
 type FilterableProps = {
-  column: Column<any, unknown>;
+  column: Column<TeamFormationOverview, unknown>;
   value: string;
   children?: React.ReactNode;
 };

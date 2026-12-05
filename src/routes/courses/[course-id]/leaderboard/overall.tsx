@@ -22,8 +22,7 @@ const columnDefs: ColDef<LeaderboardRow>[] = [
     headerName: 'Rank',
     flex: 84,
     sortable: true,
-    cellRenderer: (params: any) => {
-      const rank = params.value;
+    cellRenderer: ({ value: rank }: { value: number }) => {
       const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
       return `${rank} ${medal}`;
     },
@@ -33,9 +32,9 @@ const columnDefs: ColDef<LeaderboardRow>[] = [
     headerName: 'Avatar',
     flex: 180,
     sortable: false,
-    cellRenderer: (params: any) => (
+    cellRenderer: ({ value }: { value: string }) => (
       <img
-        src={params.value}
+        src={value}
         alt="avatar"
         className="avatar"
         onError={e => (e.currentTarget.src = default_avatar)}

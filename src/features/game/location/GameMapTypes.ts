@@ -52,3 +52,10 @@ export enum GameItemType {
   collectibles = 'collectibles',
   quizzes = 'quizzes',
 }
+
+export type LocationItemType =
+  | GameItemType.navigation
+  | GameItemType.talkTopics
+  | GameItemType.objects
+  | GameItemType.boundingBoxes
+  | GameItemType.characters;

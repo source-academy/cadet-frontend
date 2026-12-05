@@ -1,6 +1,6 @@
 import { Button, Menu, MenuItem, Popover } from '@blueprintjs/core';
 
-type OptionType = { value: any; label: string };
+type OptionType = { value: unknown; label: string };
 type Props<T extends OptionType> = {
   options: T[];
   selectedValue?: T['value'];

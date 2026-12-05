@@ -173,7 +173,7 @@ class GameDashboardManager implements IGameUI {
    * @param yPos y position of the button
    * @param callback callback to be executed on click
    */
-  private createPageOpt(text: string, xPos: number, yPos: number, callback: any) {
+  private createPageOpt(text: string, xPos: number, yPos: number, callback: () => void) {
     return createButton(this.scene, {
       assetKey: ImageAssets.awardsPage.key,
       message: text,

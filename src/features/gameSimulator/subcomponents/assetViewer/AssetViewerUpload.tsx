@@ -12,7 +12,7 @@ function AssetViewerUpload() {
   const [folderOverwrite, setFolderOverwrite] = useState<string>();
   const [showfolderOverwrite, setShowFolderOverwrite] = useState(false);
 
-  function handleLoadFile(e: any) {
+  function handleLoadFile(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files) {
       return;
     }
@@ -29,30 +29,29 @@ function AssetViewerUpload() {
     alert(response);
   }
 
-  function handleChangeUploadFolder(e: any) {
-    if (!e.target.innerText) {
-      return;
-    }
-    setUploadFolder(e.target.innerText);
+  function handleChangeUploadFolder(folder: string) {
+    setUploadFolder(folder);
     setShowFolderOverwrite(false);
   }
 
-  function handleChangeFolderOverwrite(e: any) {
-    setFolderOverwrite(e.target.value);
+  function handleChangeFolderOverwrite(e: React.ChangeEvent<HTMLInputElement>) {
+    setFolderOverwrite(e.currentTarget.value);
   }
 
-  function showSpecifyFolder(e: any) {
-    if (!e.target.innerText) {
-      return;
-    }
-    setUploadFolder(e.target.innerText);
+  function showSpecifyFolder() {
+    setUploadFolder('Custom Folder');
     setShowFolderOverwrite(true);
   }
 
   const uploadButtonPopoverContent = (
     <Menu>
       {s3AssetFolders.map(folder => (
-        <MenuItem onClick={handleChangeUploadFolder} id={folder} key={folder} text={folder} />
+        <MenuItem
+          onClick={() => handleChangeUploadFolder(folder)}
+          id={folder}
+          key={folder}
+          text={folder}
+        />
       ))}
       <MenuItem onClick={showSpecifyFolder} text="Custom Folder" />
     </Menu>

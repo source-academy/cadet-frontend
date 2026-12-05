@@ -689,7 +689,7 @@ export const getAssessment = async (
     // Make globals into an Array of (string, value)
     q.library.globals = Object.entries(q.library.globals as object).map(entry => {
       try {
-        entry[1] = (window as any).eval(entry[1]);
+        entry[1] = window.eval(entry[1]);
       } catch (e) {
         // Preserve the original value when it cannot be evaluated as JavaScript.
       }
@@ -775,13 +775,17 @@ export const postAssessment = async (id: number, tokens: Tokens): Promise<Respon
 export const getGradingOverviews = async (
   tokens: Tokens,
   group: boolean,
-  graded: Record<string, any> | undefined,
-  pageParams: Record<string, any>,
-  filterParams: Record<string, any>,
-  sortedBy: Record<string, any>,
+  graded: Record<string, string | number | boolean | undefined> | undefined,
+  pageParams: Record<string, string | number | boolean | undefined>,
+  filterParams: Record<string, string | number | boolean | undefined>,
+  sortedBy: Record<string, string | number | boolean | undefined>,
 ): Promise<GradingOverviews | null> => {
   // gradedQuery placed behind filterQuery to override progress filter if any
-  const params = new URLSearchParams({ ...pageParams, ...filterParams, ...graded, ...sortedBy });
+  const params = new URLSearchParams(
+    Object.entries({ ...pageParams, ...filterParams, ...graded, ...sortedBy }).map(
+      ([key, value]) => [key, String(value)],
+    ),
+  );
   params.append('group', `${group}`);
 
   const resp = await request(`${courseId()}/admin/grading?${params.toString()}`, 'GET', {

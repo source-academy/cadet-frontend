@@ -8,7 +8,10 @@ import AchievementLevel from './overview/AchievementLevel';
 
 type Props = {
   name: string;
-  userState: [AchievementUser | undefined, any];
+  userState: [
+    AchievementUser | undefined,
+    React.Dispatch<React.SetStateAction<AchievementUser | undefined>>,
+  ];
 };
 
 function AchievementOverview({ name, userState }: Props) {

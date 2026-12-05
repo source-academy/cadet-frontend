@@ -48,8 +48,7 @@ export default class ActionConditionChecker {
         return GameGlobalAPI.getInstance().isQuizComplete(conditionParams.id) === boolean;
       case GameStateStorage.QuizScoreState:
         return (
-          GameGlobalAPI.getInstance().getQuizScore(conditionParams.id) >=
-            parseInt(conditionParams.score) ===
+          GameGlobalAPI.getInstance().getQuizScore(conditionParams.id) >= conditionParams.score ===
           boolean
         );
       default:

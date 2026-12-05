@@ -20,8 +20,10 @@ type Props = {
   key: string;
 };
 
-function handleError(error: any) {
-  showWarningMessage(`Could not connect: ${(error && error.message) || error || 'Unknown error'}`);
+function handleError(error: unknown) {
+  showWarningMessage(
+    `Could not connect: ${(error instanceof Error ? error.message : error) || 'Unknown error'}`,
+  );
 }
 
 function ControlBarSessionButtons(props: Props) {

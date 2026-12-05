@@ -1,5 +1,6 @@
 import 'src/styles/Leaderboard.scss';
 
+import type { ICellRendererParams } from 'ag-grid-community';
 import { type ColDef, themeAlpine } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useEffect, useMemo } from 'react';
@@ -88,7 +89,7 @@ function ContestLeaderboard({
         headerName: 'Rank',
         flex: 84,
         sortable: true,
-        cellRenderer: (params: any) => {
+        cellRenderer: (params: ICellRendererParams<ContestLeaderboardRow>) => {
           const rank = params.value;
           const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
           return `${rank} ${medal}`;
@@ -99,7 +100,7 @@ function ContestLeaderboard({
         headerName: 'Avatar',
         flex: 180,
         sortable: false,
-        cellRenderer: (params: any) => (
+        cellRenderer: (params: ICellRendererParams<ContestLeaderboardRow>) => (
           <img
             src={params.value}
             alt="avatar"
@@ -122,12 +123,14 @@ function ContestLeaderboard({
         headerName: 'Code',
         flex: 260,
         sortable: false,
-        cellRenderer: (params: any) => (
+        cellRenderer: (params: ICellRendererParams<ContestLeaderboardRow>) => (
           <a
             href="code"
             onClick={e => {
               e.preventDefault();
-              handleLinkClick(params.data.code, params.data.votingId);
+              if (params.data) {
+                handleLinkClick(params.data.code, params.data.votingId);
+              }
             }}
             style={{ color: 'white', fontStyle: 'italic' }}
           >

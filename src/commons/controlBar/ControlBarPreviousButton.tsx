@@ -3,7 +3,7 @@ import { IconNames } from '@blueprintjs/icons';
 import ControlButton from '../ui/ControlButton';
 
 type Props = {
-  onClick?(): any;
+  onClick?(): void;
   key: string;
   questionProgress: [number, number] | null;
 };

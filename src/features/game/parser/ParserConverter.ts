@@ -1,6 +1,6 @@
 import { GameActionType } from '../action/GameActionTypes';
 import { GamePosition, GameSize } from '../commons/CommonTypes';
-import { GameItemType } from '../location/GameMapTypes';
+import { GameItemType, type LocationItemType } from '../location/GameMapTypes';
 import { GameMode } from '../mode/GameModeTypes';
 import { GameStateStorage, UserStateType } from '../state/GameStateTypes';
 import { mandatory } from '../utils/GameUtils';
@@ -124,6 +124,20 @@ export default class ParserConverter {
       stringToGameItemMap[str as keyof typeof stringToGameItemMap],
       `Invalid entity type, ${str}`,
     );
+  }
+
+  public static stringToLocationItemType(str: string): LocationItemType {
+    const type = this.stringToGameItemType(str);
+    switch (type) {
+      case GameItemType.navigation:
+      case GameItemType.talkTopics:
+      case GameItemType.objects:
+      case GameItemType.boundingBoxes:
+      case GameItemType.characters:
+        return type;
+      default:
+        throw new Error(`Invalid location item type, ${str}`);
+    }
   }
 
   public static stringToBoolean(str: string) {

@@ -37,10 +37,10 @@ type Props = {
 
 export function EditingOverviewCard(props: Props) {
   const [editingOverviewField, setEditingOverviewField] = useState('');
-  const [fieldValue, setFieldValue] = useState<any>('');
+  const [fieldValue, setFieldValue] = useState<string | number>('');
   const [showOptionsOverlay, setShowOptionsOverlay] = useState(false);
 
-  const saveEditOverview = (field: keyof AssessmentOverview) => (e: any) => {
+  const saveEditOverview = (field: keyof AssessmentOverview) => () => {
     const overview = {
       ...props.overview,
       [field]: fieldValue,
@@ -51,14 +51,15 @@ export function EditingOverviewCard(props: Props) {
     props.updateEditingOverview(overview);
   };
 
-  const handleEditOverview = (e: any) => {
-    setFieldValue(e.target.value);
+  const handleEditOverview = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFieldValue(e.currentTarget.value);
   };
 
-  const toggleEditField = (field: keyof AssessmentOverview) => (e: any) => {
+  const toggleEditField = (field: keyof AssessmentOverview) => () => {
     if (editingOverviewField !== field) {
       setEditingOverviewField(field);
-      setFieldValue(props.overview[field]);
+      const value = props.overview[field];
+      setFieldValue(typeof value === 'string' || typeof value === 'number' ? value : '');
     }
   };
 
@@ -66,7 +67,7 @@ export function EditingOverviewCard(props: Props) {
     setShowOptionsOverlay(!showOptionsOverlay);
   };
 
-  const handleExportXml = (e: any) => {
+  const handleExportXml = () => {
     exportXml();
   };
 

@@ -73,7 +73,7 @@ const getDB = memoize((): Promise<IDBDatabase> => {
     // Set it up if necessary (on upgrade)
     request.onupgradeneeded = evt => {
       // Create the database here
-      const db: IDBDatabase = (evt?.target as any).result; // Bug with the types...
+      const db = request.result;
       db.createObjectStore(STORE_NAME, {
         keyPath: 'id', // Entry id, only used to figure out the last transfered value
         autoIncrement: true,
@@ -105,10 +105,8 @@ export function getRecords(): Promise<LoggedRecord[]> {
     getDB().then(db => {
       const transaction = db.transaction([STORE_NAME], 'readwrite');
       const objectStore = transaction.objectStore(STORE_NAME);
-      objectStore.getAll().onsuccess = function (evt) {
-        const result = (evt?.target as any).result;
-        resolve(result);
-      };
+      const request: IDBRequest<LoggedRecord[]> = objectStore.getAll();
+      request.onsuccess = () => resolve(request.result);
     });
   });
 }

@@ -4,7 +4,9 @@ export type MaybePromise<T, U = T> = T extends Promise<infer V> ? V : U;
 
 export type PromiseResolveType<T> = MaybePromise<T, never>;
 
-export type AsyncReturnType<T extends (...args: any) => any> = PromiseResolveType<ReturnType<T>>;
+export type AsyncReturnType<T extends (...args: never[]) => unknown> = PromiseResolveType<
+  ReturnType<T>
+>;
 
 export type PropsType<T extends React.Component> = T extends React.Component<infer P> ? P : never;
 
@@ -17,7 +19,7 @@ export type KeysOfType<O, T> = {
  * `keyof T` which would give keyof(union(<member>)).
  * @param T - The union type to extract keys from
  */
-export type DistributedKeyOf<T extends Record<any, any>> = T extends any ? keyof T : never;
+export type DistributedKeyOf<T extends object> = T extends unknown ? keyof T : never;
 
 /**
  * Generates a "set difference" of two types, keeping the properties of T that are not
@@ -25,10 +27,7 @@ export type DistributedKeyOf<T extends Record<any, any>> = T extends any ? keyof
  * @param T - The type to extract keys from
  * @param S - The type to compare against
  */
-export type Diff<T extends Record<any, any>, S extends Record<any, any>> = Pick<
-  T,
-  Exclude<keyof T, keyof S>
->;
+export type Diff<T extends object, S extends object> = Pick<T, Exclude<keyof T, keyof S>>;
 
 /**
  * Merges two types together, keeping the properties of T and adding the
@@ -36,10 +35,10 @@ export type Diff<T extends Record<any, any>, S extends Record<any, any>> = Pick<
  * @param T - The first type
  * @param U - The second type (also "universal" set of properties to add to T)
  */
-export type Merge<T extends Record<any, any>, U extends Record<any, any>> = T & Diff<U, T>;
+export type Merge<T extends object, U extends object> = T & Diff<U, T>;
 
 // Adapted from https://github.com/piotrwitek/typesafe-actions/blob/a1fe54bb150ac1b935bb9ca78361d2d024d2efaf/src/type-helpers.ts#L117-L130
-export type ActionType<T extends Record<string, any>> = {
+export type ActionType<T extends Record<string, (...args: never[]) => unknown>> = {
   [k in keyof T]: ReturnType<T[k]>;
 }[keyof T];
 
@@ -73,7 +72,7 @@ export type SharedProperties<A, B> = Pick<A, Extract<keyof RemoveIndex<A>, keyof
  * (i.e. a ref that can be used to call methods on the component). Such
  * components are typically wrapped in `forwardRef` and `useImperativeHandle`.
  */
-export type WithImperativeApi<T, C extends React.ComponentType<any> = React.FC> = React.FC<
+export type WithImperativeApi<T, C extends React.ElementType = React.FC> = React.FC<
   React.ComponentProps<C> & React.RefAttributes<T>
 >;
 
@@ -82,33 +81,33 @@ export type WithImperativeApi<T, C extends React.ComponentType<any> = React.FC> 
  * ========================================= */
 
 /** Creates a new tuple type with the first element of T removed. */
-export type RemoveFirst<T extends any[]> = T extends [any, ...infer U] ? U : T;
+export type RemoveFirst<T extends unknown[]> = T extends [unknown, ...infer U] ? U : T;
 /** Creates a new tuple type with the first N elements of T removed. */
 export type RemoveFirstN<
-  T extends any[],
+  T extends unknown[],
   N extends number,
-  Carry extends any[] = [],
-> = Carry['length'] extends N ? T : RemoveFirstN<RemoveFirst<T>, N, [any, ...Carry]>;
+  Carry extends unknown[] = [],
+> = Carry['length'] extends N ? T : RemoveFirstN<RemoveFirst<T>, N, [unknown, ...Carry]>;
 /** Creates a new tuple type with the first N elements of T. */
 export type FirstN<
-  T extends any[],
+  T extends unknown[],
   N extends number,
-  Counter extends any[] = [],
+  Counter extends unknown[] = [],
 > = Counter['length'] extends N ? Counter : FirstN<RemoveFirst<T>, N, [...Counter, T[0]]>;
 
 /** Creates a new tuple type with the last element of T removed. */
-export type RemoveLast<T extends any[]> = T extends [...infer U, any] ? U : T;
+export type RemoveLast<T extends unknown[]> = T extends [...infer U, unknown] ? U : T;
 /** Creates a new tuple type with the last N elements of T. */
 export type LastN<
-  T extends any[],
+  T extends unknown[],
   N extends number,
-  Counter extends any[] = [],
+  Counter extends unknown[] = [],
 > = Counter['length'] extends N
   ? Counter
   : LastN<RemoveLast<T>, N, [[never, ...T][T['length']], ...Counter]>;
 
 /** Creates a new tuple type with the type at index I of T replaced with S. */
-export type ReplaceTypeAtIndex<T extends any[], I extends number, S> = [
+export type ReplaceTypeAtIndex<T extends unknown[], I extends number, S> = [
   ...FirstN<T, I>,
   S,
   ...RemoveFirst<RemoveFirstN<T, I>>,
@@ -124,7 +123,7 @@ export type ReplaceTypeAtIndex<T extends any[], I extends number, S> = [
  * type of the object.
  */
 export const assertType =
-  <S extends Record<string, any>>() =>
+  <S extends object>() =>
   // Currying to allow for TS 4.7 instantion expressions to make this generic function specific
   <
     T extends {
@@ -140,7 +139,7 @@ export const assertType =
       // `--exactOptionalPropertyTypes` flag in tsconfig.json,
       // but this allows us to only enforce it when we want to.
       [key in keyof T]: key extends keyof S ? S[key] : never;
-    } = any,
+    },
   >(
     obj: T,
     // Keep the original type as inferred by TS
@@ -150,14 +149,14 @@ export const assertType =
 /**
  * Type safe `Object.keys`
  */
-export function objectKeys<T extends string | number | symbol>(obj: Record<T, any>): T[] {
+export function objectKeys<T extends string | number | symbol>(obj: Record<T, unknown>): T[] {
   return Object.keys(obj) as T[];
 }
 
 /**
  * Type safe `Object.values`
  */
-export function objectValues<T>(obj: Record<any, T>) {
+export function objectValues<T>(obj: Record<PropertyKey, T>) {
   return Object.values(obj) as T[];
 }
 
@@ -165,7 +164,7 @@ export function objectValues<T>(obj: Record<any, T>) {
  * Utility type for getting the key-value tuple types
  * of a record
  */
-type DeconstructRecord<T extends Record<any, any>> = Exclude<
+type DeconstructRecord<T extends object> = Exclude<
   {
     [K in keyof T]: [K, T[K]];
   }[keyof T],
@@ -175,7 +174,7 @@ type DeconstructRecord<T extends Record<any, any>> = Exclude<
 /**
  * Type safe `Object.entries`
  */
-export function objectEntries<T extends Record<any, any>>(obj: T) {
+export function objectEntries<T extends object>(obj: T) {
   return Object.entries(obj) as DeconstructRecord<T>;
 }
 
@@ -185,5 +184,5 @@ export function objectEntries<T extends Record<any, any>>(obj: T) {
  */
 export type ActionTypeToCreator<T extends SourceActionType['type']> = Extract<
   (typeof actions)[keyof typeof actions],
-  (...args: any[]) => { type: T }
+  (...args: never[]) => { type: T }
 >;

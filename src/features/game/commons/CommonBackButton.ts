@@ -24,12 +24,12 @@ class CommonBackButton extends Phaser.GameObjects.Container {
    * @param scene scene for the button to be attached to
    * @param callback callback to be executed on onClick
    */
-  constructor(scene: Phaser.Scene, callback: any) {
+  constructor(scene: Phaser.Scene, callback: () => void) {
     super(scene, 0, 0);
     this.renderBackButton(callback, backMessage);
   }
 
-  private renderBackButton(callback: any, message: string) {
+  private renderBackButton(callback: () => void, message: string) {
     const backButton = createButton(this.scene, {
       assetKey: ImageAssets.topButton.key,
       message: message,

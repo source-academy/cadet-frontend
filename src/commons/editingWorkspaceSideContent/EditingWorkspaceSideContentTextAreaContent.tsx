@@ -22,7 +22,7 @@ export function TextAreaContent(props: Props) {
   const [fieldValue, setFieldValue] = useState('');
   const [useRawValue] = useState(props.useRawValue || isNumberVal);
 
-  const saveEditAssessment = (e: any) => {
+  const saveEditAssessment = () => {
     let parsedFieldValue: number | string;
     if (isNumber) {
       parsedFieldValue = parseInt(fieldValue, 10);
@@ -45,8 +45,8 @@ export function TextAreaContent(props: Props) {
     setIsEditing(false);
   };
 
-  const handleEditAssessment = (e: any) => {
-    setFieldValue(e.target.value);
+  const handleEditAssessment = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setFieldValue(e.currentTarget.value);
   };
 
   const makeEditingTextarea = () => (
@@ -59,7 +59,7 @@ export function TextAreaContent(props: Props) {
     />
   );
 
-  const toggleEditField = () => (e: any) => {
+  const toggleEditField = () => () => {
     if (!isEditing) {
       const fieldVal = getValueFromPath(props.path, props.assessment) || '';
       setIsEditing(true);

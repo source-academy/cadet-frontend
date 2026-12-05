@@ -39,7 +39,7 @@ export async function exchangeAccessCode(
  *
  * This function allows for mocking Octokit behaviour in tests.
  */
-export function getGitHubOctokitInstance(): any {
+export function getGitHubOctokitInstance() {
   const octokitObject = store.getState().session.githubOctokitObject;
   if (octokitObject === undefined) {
     return undefined;
@@ -188,25 +188,25 @@ export async function openFileInEditor(
     return;
   }
 
-  type GetContentResponse = GetResponseTypeFromEndpointMethod<typeof octokit.repos.getContent>;
-  const results: GetContentResponse = await octokit.repos.getContent({
+  const results = await octokit.repos.getContent({
     owner: repoOwner,
     repo: repoName,
     path: filePath,
   });
 
-  const content = (results.data as any).content;
-
-  if (content) {
-    const newEditorValue = Buffer.from(content, 'base64').toString();
-    const activeEditorTabIndex = store.getState().workspaces.playground.activeEditorTabIndex;
-    if (activeEditorTabIndex === null) {
-      throw new Error('No active editor tab found.');
-    }
-    store.dispatch(actions.updateEditorValue('playground', activeEditorTabIndex, newEditorValue));
-    store.dispatch(actions.playgroundUpdateGitHubSaveInfo(repoName, filePath, new Date()));
-    showSuccessMessage('Successfully loaded file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
+  if (Array.isArray(results.data) || results.data.type !== 'file') {
+    showWarningMessage("Can't open " + filePath + ' as a file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
+    return;
   }
+  const content = results.data.content;
+  const newEditorValue = Buffer.from(content, 'base64').toString();
+  const activeEditorTabIndex = store.getState().workspaces.playground.activeEditorTabIndex;
+  if (activeEditorTabIndex === null) {
+    throw new Error('No active editor tab found.');
+  }
+  store.dispatch(actions.updateEditorValue('playground', activeEditorTabIndex, newEditorValue));
+  store.dispatch(actions.playgroundUpdateGitHubSaveInfo(repoName, filePath, new Date()));
+  showSuccessMessage('Successfully loaded file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
 }
 
 export async function performOverwritingSave(

@@ -4,8 +4,6 @@
 
 /** A subset of the WorkspaceLocation type found in source-academy/frontend */
 
-const VscWorkspaceLocationArray = ['assessment', 'playground'];
-export const isVscWorkspaceLocation = (s: any) => VscWorkspaceLocationArray.includes(s);
 export type VscWorkspaceLocation = 'assessment' | 'playground';
 
 export type VscAssessmentOverview = {
@@ -107,21 +105,25 @@ type BaseMessage<T extends string, P extends object> = {
   type: T;
 } & P;
 
+type MessageCreators<T extends Record<string, (...args: never[]) => object>> = {
+  [K in keyof T]: K extends string
+    ? (...args: Parameters<T[K]>) => BaseMessage<K, ReturnType<T[K]>>
+    : never;
+};
+
 // A helper function to create messages dynamically from schema (hoisted!)
-function createMessages<T extends Record<string, (...args: any[]) => object>>(
+function createMessages<T extends Record<string, (...args: never[]) => object>>(
   creators: T,
-): {
-  [K in Extract<keyof T, string>]: (...args: Parameters<T[K]>) => BaseMessage<K, ReturnType<T[K]>>;
-} {
-  return Object.fromEntries(
-    Object.entries(creators).map(([key, creator]) => [
-      key,
-      (...args: any[]) => ({
-        type: key,
-        ...creator(...args),
-      }),
-    ]),
-  ) as any;
+): MessageCreators<T> {
+  const entries = Object.entries(creators).map(([key, creator]) => [
+    key,
+    (...args: Parameters<typeof creator>) => ({
+      type: key,
+      payload: creator(...args),
+    }),
+  ]);
+
+  return Object.fromEntries(entries) as MessageCreators<T>;
 }
 
 // Define MessageTypes as a map of each key in Messages to its specific message type
@@ -164,7 +166,11 @@ export function sendToWebview(message: MessageType) {
 /** Stub type of vscode.WebviewPanel */
 // Would be great to figure out how this can be typed to vscode.WebviewPanel in source-academy/vscode;
 // but to never in source-academy/frontend
-type VscodeWebviewPanel = any;
+type VscodeWebviewPanel = {
+  webview: {
+    postMessage: (message: MessageType) => void;
+  };
+};
 
 /**
  * API to send a Message to the Frontend iframe.

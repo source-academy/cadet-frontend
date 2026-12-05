@@ -10,8 +10,9 @@ function RagMessageRenderer(message: ChatMessage, ctx: RenderMessageContext) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        code({ node, inline, className, children, ...props }: any) {
+        code({ node, className, children, ...props }) {
           const match = /language-(\w+)/.exec(className || '');
+          const inline = !match && String(children).includes('\n');
           const lang = match ? match[1] : 'javascript';
           const code = String(children).replace(/\n$/, '');
           const snippetId = `${message.id}-code-${node?.position?.start.offset ?? 0}`;

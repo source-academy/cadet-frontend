@@ -172,7 +172,7 @@ function GradingWorkspace(props: Props) {
         dispatch(WorkspaceActions.updateCurrentSubmissionId(submissionId, questionId)),
       handleUpdateHasUnsavedChanges: (unsavedChanges: boolean) =>
         dispatch(WorkspaceActions.updateHasUnsavedChanges(workspaceLocation, unsavedChanges)),
-      handlePromptAutocomplete: (row: number, col: number, callback: any) =>
+      handlePromptAutocomplete: (row: number, col: number, callback: () => void) =>
         dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
       handleFetchVersionHistory: () =>
         dispatch(WorkspaceActions.fetchVersionHistory(workspaceLocation)),

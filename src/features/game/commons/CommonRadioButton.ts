@@ -108,7 +108,7 @@ class CommonRadioButton extends Phaser.GameObjects.Container {
   }
 
   private renderRadioButtons(
-    buttons: { text: string; callback: any }[],
+    buttons: { text: string; callback: () => void }[],
     buttonPos: Array<[number, number]>,
     radioChoiceConfig: RadioButtonChoiceConfig,
   ) {
@@ -127,7 +127,7 @@ class CommonRadioButton extends Phaser.GameObjects.Container {
   private createRadioButton(
     xPos: number,
     yPos: number,
-    callback: any,
+    callback: () => void,
     radioChoiceConfig: RadioButtonChoiceConfig,
   ) {
     return new Phaser.GameObjects.Ellipse(

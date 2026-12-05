@@ -3,7 +3,7 @@ import { GamePhaseType } from '../phase/GamePhaseTypes';
 import GameGlobalAPI from '../scenes/gameManager/GameGlobalAPI';
 import SourceAcademyGame from '../SourceAcademyGame';
 import { sleep } from '../utils/GameUtils';
-import { GameActionType } from './GameActionTypes';
+import { type GameActionCommand, GameActionType } from './GameActionTypes';
 
 /**
  * This class executes game actions by calling the right functions
@@ -12,10 +12,9 @@ import { GameActionType } from './GameActionTypes';
 export default class GameActionExecuter {
   /**
    * Executes the game action based on given type and parameters
-   * @param actionType the type of action that will be executed
-   * @param actionParams an object containing all the parameters
+   * @param action the action type paired with its parameters
    */
-  public static async executeGameAction(actionType: GameActionType, actionParams: any) {
+  public static async executeGameAction({ actionType, actionParams }: GameActionCommand) {
     const globalAPI = GameGlobalAPI.getInstance();
     switch (actionType) {
       case GameActionType.AddItem:

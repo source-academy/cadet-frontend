@@ -9,6 +9,7 @@ import {
   SpinnerSize,
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
+import type { Ace } from 'ace-builds';
 import classNames from 'classnames';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -143,8 +144,11 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
         dispatch(WorkspaceActions.updateHasUnsavedChanges(workspaceLocation, hasUnsavedChanges)),
       handleUpdateCurrentAssessmentId: (assessmentId: number, questionId: number) =>
         dispatch(WorkspaceActions.updateCurrentAssessmentId(assessmentId, questionId)),
-      handlePromptAutocomplete: (row: number, col: number, callback: any) =>
-        dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
+      handlePromptAutocomplete: (
+        row: number,
+        col: number,
+        callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
+      ) => dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
       setActiveEditorTabIndex: (activeEditorTabIndex: number | null) =>
         dispatch(
           WorkspaceActions.updateActiveEditorTabIndex(workspaceLocation, activeEditorTabIndex),

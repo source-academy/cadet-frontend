@@ -10,9 +10,9 @@ import { createDialogueBox, createTypewriter } from './GameDialogueHelper';
  * the box itself, the text animations as well as the blinking diamond click prompt
  */
 class DialogueRenderer {
-  private typewriter: any;
+  private typewriter: ReturnType<typeof createTypewriter>;
   private dialogueBox: Phaser.GameObjects.Image;
-  private blinkingDiamond: any;
+  private blinkingDiamond: ReturnType<DialogueRenderer['drawDiamond']>;
 
   /**
    * @param typewriterStyle the style of the typewriter you want to use

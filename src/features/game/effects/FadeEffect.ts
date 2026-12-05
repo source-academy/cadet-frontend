@@ -111,7 +111,7 @@ export const blackFade = async (
   scene: IBaseScene,
   fadeDuration: number,
   delay: number,
-  callback: any,
+  callback: () => void | Promise<void>,
 ) => {
   const fadeBlack = blackScreen(scene);
   scene.getLayerManager().addToLayer(Layer.Effects, fadeBlack);

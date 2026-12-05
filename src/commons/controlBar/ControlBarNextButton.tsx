@@ -5,9 +5,9 @@ import ControlBarReturnToAcademyButton from './ControlBarReturnToAcademyButton';
 import ControlBarSubmit from './ControlBarSubmit';
 
 type Props = {
-  onClickNext?(): any;
-  onClickReturn?(): any;
-  onClickSubmit?(): any;
+  onClickNext?(): void;
+  onClickReturn?(): void;
+  onClickSubmit?(): void;
   key: string;
   questionProgress: [number, number] | null;
   submitOnFinish?: boolean;

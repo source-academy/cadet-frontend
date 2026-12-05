@@ -8,16 +8,16 @@ import { useState } from 'react';
  *
  * @param defaultValue default value of input field
  */
-export function useInput<T>(defaultValue: T) {
-  const [value, setValue] = useState<T>(defaultValue);
+export function useInput(defaultValue: string) {
+  const [value, setValue] = useState(defaultValue);
 
   return {
     value,
     setValue,
     inputProps: {
       value,
-      onChange: (event: any) => {
-        setValue(event.target.value);
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setValue(event.currentTarget.value);
       },
     },
   };

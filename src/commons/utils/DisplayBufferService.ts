@@ -22,17 +22,17 @@ class BufferService {
 
   public attachConsole(workspaceLocation: WorkspaceLocation): () => void {
     const bufferCallback = (log: string) => this.push(log, workspaceLocation);
-    const defaultConsole: Record<string, any> = {};
+    const defaultConsole: Partial<Pick<Console, keyof typeof consoleOverloads>> = {};
     Object.entries(consoleOverloads).forEach(([method, overload]) => {
       const key = method as keyof typeof consoleOverloads;
-      defaultConsole[method] = console[key];
+      defaultConsole[key] = console[key];
       console[key] = overload(bufferCallback);
     });
 
     return () => {
       Object.entries(consoleOverloads).forEach(([method]) => {
         const key = method as keyof typeof consoleOverloads;
-        console[key] = defaultConsole[key];
+        console[key] = defaultConsole[key]!;
       });
     };
   }

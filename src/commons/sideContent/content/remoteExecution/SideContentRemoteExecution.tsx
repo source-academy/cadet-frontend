@@ -21,7 +21,7 @@ import PeripheralContainer from 'src/features/remoteExecution/PeripheralContaine
 import RemoteExecutionAddDeviceDialog from 'src/features/remoteExecution/RemoteExecutionDeviceDialog';
 import {
   ev3PeripheralToComponentMap,
-  ev3SensorModeToValueTransformerMap,
+  formatEv3SensorValue,
 } from 'src/features/remoteExecution/RemoteExecutionEv3Types';
 import type { Device, DeviceSession } from 'src/features/remoteExecution/RemoteExecutionTypes';
 
@@ -231,7 +231,7 @@ function SideContentRemoteExecution(props: SideContentRemoteExecutionProps) {
                 return portData ? (
                   <PeripheralContainer
                     src={ev3PeripheralToComponentMap[portData.type]}
-                    text={ev3SensorModeToValueTransformerMap[portData.mode](portData.value)}
+                    text={formatEv3SensorValue(portData)}
                   />
                 ) : (
                   <PeripheralContainer src={<PortSvg port={port.substring(port.length - 1)} />} />

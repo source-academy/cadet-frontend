@@ -8,7 +8,7 @@ import {
   type Ev3MotorData,
   Ev3MotorTypes,
   type Ev3SensorData,
-  type Ev3SensorTypes,
+  parseEv3SensorData,
 } from 'src/features/remoteExecution/RemoteExecutionEv3Types';
 import {
   type Device,
@@ -147,11 +147,10 @@ const RemoteExecutionSaga = combineSagaHandlers({
         const peripheralData: Ev3MotorData = { type, position, speed };
         dispatchAction(peripheralData);
       } else {
-        const type = message[1] as Ev3SensorTypes;
-        const mode = message[2] as any;
-        const value = parseInt(message[3]);
-        const peripheralData: Ev3SensorData = { type, mode, value };
-        dispatchAction(peripheralData);
+        const peripheralData = parseEv3SensorData(message[1], message[2], message[3]);
+        if (peripheralData) {
+          dispatchAction(peripheralData);
+        }
       }
     });
 

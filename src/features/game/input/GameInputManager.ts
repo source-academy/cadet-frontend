@@ -59,7 +59,7 @@ class GameInputManager {
   public registerKeyboardListener(
     key: string | number | Phaser.Input.Keyboard.Key,
     event: string | symbol,
-    callback: Function,
+    callback: (key: Phaser.Input.Keyboard.Key, event: KeyboardEvent) => void,
   ) {
     if (!this.scene.input.keyboard) {
       return;
@@ -77,7 +77,10 @@ class GameInputManager {
    * @param event event to be listened to
    * @param callback callback to execute on event
    */
-  public registerEventListener(event: string | symbol, callback: Function) {
+  public registerEventListener<Args extends unknown[]>(
+    event: string | symbol,
+    callback: (...args: Args) => void,
+  ) {
     const eventListener = this.scene.input.addListener(event, callback);
     this.eventListeners.concat(eventListener);
   }

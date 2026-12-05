@@ -1,6 +1,7 @@
 import type { ITabService } from '@sourceacademy/common-tabs';
 import { languages } from '@sourceacademy/language-directory';
 import { act, render } from '@testing-library/react';
+import type { Ace } from 'ace-builds';
 import { require as acequire } from 'ace-builds/src-noconflict/ace';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
@@ -43,8 +44,12 @@ describe('the completers of the editor', () => {
   /** The editor of a language whose evaluator, if it has published one, has published `mode`. */
   async function renderEditorOf(languageId: string, evaluatorId: string, mode?: string) {
     const setCompleters = vi.spyOn(acequire('ace/ext/language_tools'), 'setCompleters');
-    const handlePromptAutocomplete = vi.fn((_row: number, _column: number, callback: any) =>
-      callback(null, []),
+    const handlePromptAutocomplete = vi.fn(
+      (
+        _row: number,
+        _column: number,
+        callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
+      ) => callback(null, []),
     );
     const store = createStore();
     store.dispatch(LanguageDirectoryActions.setLanguages(languages));

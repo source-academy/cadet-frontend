@@ -82,7 +82,7 @@ export default class ConditionParser {
           state: GameStateStorage.QuizScoreState,
           conditionParams: {
             id: condParams[0],
-            score: condParams[1],
+            score: parseInt(condParams[1]),
           },
           boolean: !hasExclamation,
         };

@@ -27,7 +27,7 @@ interface ConditionalBase {
 }
 
 interface GenericConditional extends ConditionalBase {
-  condition?: (evt: any) => boolean;
+  condition?: (evt: unknown) => boolean;
   restriction?: string;
 }
 

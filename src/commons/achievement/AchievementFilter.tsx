@@ -4,7 +4,7 @@ import { getFilterColor } from '../../features/achievement/AchievementConstants'
 import { FilterStatus } from '../../features/achievement/AchievementTypes';
 
 type Props = {
-  filterState: [FilterStatus, any];
+  filterState: [FilterStatus, React.Dispatch<React.SetStateAction<FilterStatus>>];
   icon: IconName;
   ownStatus: FilterStatus;
 };

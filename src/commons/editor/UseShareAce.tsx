@@ -117,7 +117,7 @@ const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
       window.history.pushState({}, document.title, '/playground/' + editorSessionId);
     };
 
-    const shareAceError = (path: string, error: any) => {
+    const shareAceError = (path: string, error: unknown) => {
       console.error('ShareAce error', error);
       Sentry.captureException(error);
     };
@@ -129,7 +129,7 @@ const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
     const WS = ShareAce.WS;
     // Since interval is used as a closure.
     // eslint-disable-next-line prefer-const
-    let interval: any;
+    let interval: ReturnType<typeof setInterval>;
     const checkStatus = async () => {
       if (ShareAce === null) {
         return;
@@ -156,7 +156,7 @@ const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
 
     return () => {
       clearInterval(interval);
-      for (const connection of Object.values<any>(ShareAce.connections)) {
+      for (const connection of Object.values(ShareAce.connections)) {
         connection.unlisten();
       }
       ShareAce.WS.close();

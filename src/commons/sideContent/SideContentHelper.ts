@@ -55,7 +55,7 @@ export const requireProvider = (x: string) => {
   if (!(x in exports)) {
     throw new Error(`Dynamic require of ${x} is not supported`);
   }
-  return exports[x as keyof typeof exports] as any;
+  return exports[x as keyof typeof exports];
 };
 
 export const generateIconId = (tabId: TabId) => `${tabId}-icon`;

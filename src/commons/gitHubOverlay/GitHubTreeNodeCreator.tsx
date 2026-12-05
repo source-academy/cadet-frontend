@@ -1,5 +1,4 @@
 import type { TreeNodeInfo } from '@blueprintjs/core';
-import type { Octokit } from '@octokit/rest';
 import type { GetResponseTypeFromEndpointMethod } from '@octokit/types';
 
 import { getGitHubOctokitInstance } from '../../features/github/GitHubUtils';
@@ -45,7 +44,7 @@ export class GitHubTreeNodeCreator {
       return childNodes;
     }
 
-    const octokit: Octokit = getGitHubOctokitInstance();
+    const octokit = getGitHubOctokitInstance();
 
     if (octokit === undefined) {
       return childNodes;
@@ -84,7 +83,7 @@ export class GitHubTreeNodeCreator {
    *
    * @param octokitFileData File data as described by Octokit's REST API
    */
-  private static createNode(octokitFileData: any) {
+  private static createNode(octokitFileData: { type: string; path: string; name: string }) {
     const index = GitHubTreeNodeCreator.fileIndex;
 
     let node: TreeNodeInfo<GitHubFileNodeData> = {

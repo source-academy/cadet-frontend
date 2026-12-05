@@ -23,8 +23,8 @@ function ChapterPublisher() {
       <h3>Publish / Edit Chapters</h3>
       <select
         className={Classes.MENU}
-        onChange={(e: any) => {
-          setChosenIndex(e.target.value);
+        onChange={e => {
+          setChosenIndex(Number(e.currentTarget.value));
         }}
       >
         {chapters.map((chapter, chapterIndex) => (

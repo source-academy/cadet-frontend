@@ -1,4 +1,4 @@
-import type { ColDef } from 'ag-grid-community';
+import type { ColDef, Components } from 'ag-grid-community';
 
 import type {
   AssessmentStatus,
@@ -142,7 +142,7 @@ export type IGradingTableRow = {
 };
 
 export type IGradingTableProperties = {
-  customComponents: any;
+  customComponents: Components;
   defaultColDefs: ColDef;
   headerHeight: number;
   overlayLoadingTemplate: string;

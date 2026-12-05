@@ -198,10 +198,10 @@ export type Library = {
   external: ExternalLibrary;
   globals: Array<{
     0: string;
-    1: any;
+    1: unknown;
     2?: string; // For mission control
   }>;
-  moduleParams?: any;
+  moduleParams?: Record<string, unknown>;
   languageOptions?: Record<string, string>;
 };
 

@@ -87,17 +87,17 @@ export const exportGradingCSV = (gradingOverviews: GradingOverview[] | undefined
 export const convertFilterToBackendParams = (column: ColumnFilter) => {
   switch (column.id) {
     case ColumnFields.assessmentName:
-      return { title: column.value };
+      return { title: String(column.value) };
     case ColumnFields.assessmentType:
-      return { type: column.value };
+      return { type: String(column.value) };
     case ColumnFields.studentName:
-      return { name: column.value };
+      return { name: String(column.value) };
     case ColumnFields.studentUsername:
-      return { username: column.value };
+      return { username: String(column.value) };
     case ColumnFields.progressStatus:
       return progressStatusToBackendParams(column.value as ProgressStatus);
     case ColumnFields.groupName:
-      return { groupName: column.value };
+      return { groupName: String(column.value) };
     default:
       return {};
   }

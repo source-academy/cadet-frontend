@@ -45,10 +45,13 @@ export default class QuizManager {
     await GameGlobalAPI.getInstance().getGameManager().getDialogueManager().hideAll();
     let numOfCorrect = 0;
     for (let i = 0; i < numOfQuestions; i++) {
-      numOfCorrect += await this.showQuizQuestion(
+      const isCorrect = await this.showQuizQuestion(
         GameGlobalAPI.getInstance().getGameManager(),
         quiz.questions[i],
       );
+      if (isCorrect) {
+        numOfCorrect++;
+      }
     }
     GameGlobalAPI.getInstance().setQuizScore(quizId, numOfCorrect);
     await GameGlobalAPI.getInstance().showNextLine(() => {});
@@ -137,7 +140,7 @@ export default class QuizManager {
     GameGlobalAPI.getInstance().addToLayer(Layer.Dialogue, quizContainer);
 
     //Create options for users to select
-    const activateQuizContainer: Promise<any> = new Promise(resolve => {
+    const activateQuizContainer = new Promise<boolean>(resolve => {
       quizContainer.add(
         choices.map((response, index) =>
           createButton(scene, {
@@ -147,7 +150,7 @@ export default class QuizManager {
             bitMapTextStyle: quizOptStyle,
             onUp: async () => {
               quizContainer.destroy();
-              const isCorrect = index === question.answer ? 1 : 0;
+              const isCorrect = index === question.answer;
               if (response.reaction) {
                 await this.showReaction(response.reaction);
               }
