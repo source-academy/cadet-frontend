@@ -1,6 +1,7 @@
-import { compressToUTF16 } from 'lz-string';
+import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
+import { getBreakpointLineNumbers } from '../editor/breakpoints';
 import { defaultState } from './ApplicationTypes';
 import type { SavedState } from './storedState';
 import { loadStoredState, saveState } from './storedState';
@@ -128,4 +129,75 @@ test('recovers a usable single-file editor when every tab is invalid', () => {
     playgroundActiveEditorTabIndex: { value: 0 },
     playgroundEditorTabs: [{ value: '', highlightedLines: [], breakpoints: [] }],
   });
+});
+
+test('round-trips tabs with sparse Ace breakpoints without losing code or shifting rows', () => {
+  const breakpoints: string[] = [];
+  breakpoints[3] = 'ace_breakpoint';
+  breakpoints[8] = 'ace_breakpoint';
+  const tab = {
+    ...defaultState.workspaces.playground.editorTabs[0],
+    value: Array.from({ length: 10 }, (_, row) => `display(${row});`).join('\n'),
+    breakpoints,
+  };
+  saveState({
+    ...defaultState,
+    workspaces: {
+      ...defaultState.workspaces,
+      playground: {
+        ...defaultState.workspaces.playground,
+        isFolderModeEnabled: false,
+        activeEditorTabIndex: 0,
+        editorTabs: [tab],
+      },
+    },
+  });
+
+  const serialized = localStorage.getItem('storedState')!;
+  const persisted = JSON.parse(decompressFromUTF16(serialized)!);
+  expect(persisted.playgroundEditorTabs[0].breakpoints).toEqual([
+    null,
+    null,
+    null,
+    'ace_breakpoint',
+    null,
+    null,
+    null,
+    null,
+    'ace_breakpoint',
+  ]);
+
+  const restored = loadStoredState();
+  expect(restored?.playgroundEditorTabs).toHaveLength(1);
+  expect(restored?.playgroundEditorTabs[0]).toEqual({
+    ...tab,
+    breakpoints: ['', '', '', 'ace_breakpoint', '', '', '', '', 'ace_breakpoint'],
+  });
+  expect(getBreakpointLineNumbers(restored!.playgroundEditorTabs[0].breakpoints)).toEqual([3, 8]);
+  expect(restored?.playgroundActiveEditorTabIndex.value).toBe(0);
+  expect(localStorage.getItem('storedState.backup')).toBeNull();
+});
+
+test('recovers tabs with serialized breakpoint holes when other stored fields are invalid', () => {
+  const tab = {
+    value: 'display(1);\ndisplay(2);\ndisplay(3);',
+    highlightedLines: [],
+    breakpoints: [null, null, 'ace_breakpoint'],
+  };
+  localStorage.setItem(
+    'storedState',
+    compressToUTF16(
+      JSON.stringify({
+        ...mockShortDefaultState,
+        session: { accessToken: 12 },
+        playgroundEditorTabs: [tab],
+        playgroundActiveEditorTabIndex: { value: 0 },
+      }),
+    ),
+  );
+
+  expect(loadStoredState()?.playgroundEditorTabs).toEqual([
+    { ...tab, breakpoints: ['', '', 'ace_breakpoint'] },
+  ]);
+  expect(localStorage.getItem('storedState.backup')).not.toBeNull();
 });

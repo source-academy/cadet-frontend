@@ -60,7 +60,12 @@ export const EditorTabSchema = z.object({
   filePath: z.string().optional(),
   value: z.string(),
   highlightedLines: z.array(z.tuple([z.number().int(), z.number().int()])),
-  breakpoints: z.array(z.string()),
+  breakpoints: z.array(
+    z
+      .string()
+      .nullish()
+      .transform(marker => marker ?? ''),
+  ),
   newCursorPosition: z
     .object({ row: z.number().int().nonnegative(), column: z.number().int().nonnegative() })
     .optional(),
