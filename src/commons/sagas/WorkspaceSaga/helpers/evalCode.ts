@@ -2,7 +2,7 @@ import type { IConduit } from '@sourceacademy/conductor/conduit';
 import { RunnerStatus } from '@sourceacademy/conductor/types';
 import type { IEvaluatorDefinition } from '@sourceacademy/language-directory/dist/types';
 import { channel, eventChannel, type SagaIterator, type Task } from 'redux-saga';
-import { call, cancel, cancelled, put, race, select, spawn, take } from 'redux-saga/effects';
+import { call, cancel, cancelled, fork, put, race, select, spawn, take } from 'redux-saga/effects';
 
 import type { BrowserHostPlugin } from '../../../../features/conductor/BrowserHostPlugin';
 import LanguageDirectoryActions from '../../../../features/directory/LanguageDirectoryActions';
@@ -27,6 +27,7 @@ import { selectWorkspace } from '../../SafeEffects';
 
 const OUTPUT_DRAIN_TIMEOUT_MS = 5_000;
 const OUTPUT_DRAIN_POLL_INTERVAL_MS = 5;
+const HELD_MESSAGE_QUIET_POLLS = 2;
 const SESSION_OUTPUT_FLUSH_DELAY_MS = 50;
 const EVALUATOR_INITIALIZATION_TIMEOUT_MS = 5_000;
 
@@ -113,6 +114,56 @@ type ReceivedCount = { count: number };
  * prepend concatenation at all.
  */
 type LineOffsetRef = { current: number };
+
+/**
+ * Results and errors a session has received but not yet shown. Each arrives on its own
+ * MessagePort, so it can overtake output the program printed before it
+ * (source-academy/frontend#3746). It is held until that output is in: when handleStatuses' count
+ * says the chunk's messages have all arrived, or, if the chunk still has pending work (e.g.
+ * set_timeout) and so no status yet, once no message has arrived for a few poll intervals.
+ */
+type HeldMessages = {
+  queue: Array<{ result: unknown } | { error: unknown; lineOffset: number }>;
+  showing: boolean;
+};
+
+/** Shows the held results and errors, in the order they arrived. */
+function* showHeldMessages(held: HeldMessages, workspaceLocation: WorkspaceLocation): SagaIterator {
+  if (held.showing) {
+    return;
+  }
+  held.showing = true;
+  try {
+    while (held.queue.length > 0) {
+      const message = held.queue.shift()!;
+      if ('error' in message) {
+        yield* surfaceConductorError(message.error, workspaceLocation, false, message.lineOffset);
+      } else {
+        yield put(actions.appendInterpreterResult(message.result, workspaceLocation));
+      }
+    }
+  } finally {
+    held.showing = false;
+  }
+}
+
+function* showHeldMessagesWhenQuiet(
+  held: HeldMessages,
+  workspaceLocation: WorkspaceLocation,
+  receivedCount: ReceivedCount,
+): SagaIterator {
+  let seen = receivedCount.count;
+  for (let quietPolls = 0; quietPolls < HELD_MESSAGE_QUIET_POLLS;) {
+    yield call(() => new Promise(resolve => setTimeout(resolve, OUTPUT_DRAIN_POLL_INTERVAL_MS)));
+    if (receivedCount.count === seen) {
+      quietPolls++;
+    } else {
+      seen = receivedCount.count;
+      quietPolls = 0;
+    }
+  }
+  yield* showHeldMessages(held, workspaceLocation);
+}
 
 /** Reported by handleStatuses (via a session's chunkSettledChan) each time a chunk finishes:
  * `terminal: false` for an ordinary chunk boundary (RunnerStatus.EVAL_READY - the evaluator is
@@ -212,6 +263,7 @@ function* handleResults(
   hostPlugin: BrowserHostPlugin,
   workspaceLocation: WorkspaceLocation,
   receivedCount: ReceivedCount,
+  held: HeldMessages,
 ): SagaIterator {
   const resultChan = eventChannel(emitter => {
     const onReceiveResult = (result: any) => emitter({ value: result });
@@ -227,7 +279,8 @@ function* handleResults(
       const { value: result } = yield take(resultChan);
       receivedCount.count++;
       if (result !== undefined) {
-        yield put(actions.appendInterpreterResult(result, workspaceLocation));
+        held.queue.push({ result });
+        yield fork(showHeldMessagesWhenQuiet, held, workspaceLocation, receivedCount);
       }
       // Completion is signalled by a genuine terminal STATUS (handleStatuses), not by RESULT:
       // an evaluator may still have pending async work after sending its result (e.g. Python's
@@ -289,6 +342,7 @@ function* handleErrors(
   workspaceLocation: WorkspaceLocation,
   receivedCount: ReceivedCount,
   lineOffsetRef: LineOffsetRef,
+  held: HeldMessages,
 ): SagaIterator {
   const errorChan = eventChannel(emitter => {
     // Wrapped in an object, not emitted bare: eventChannel forbids undefined (and the conductor
@@ -309,7 +363,8 @@ function* handleErrors(
     while (true) {
       const { error } = yield take(errorChan);
       receivedCount.count++;
-      yield* surfaceConductorError(error, workspaceLocation, false, lineOffsetRef.current);
+      held.queue.push({ error, lineOffset: lineOffsetRef.current });
+      yield fork(showHeldMessagesWhenQuiet, held, workspaceLocation, receivedCount);
     }
   } catch (e) {
     // A conductor evaluator may report a preprocessing/syntax error by rejecting its run rather than
@@ -342,6 +397,7 @@ function* handleStatuses(
   receivedCount: ReceivedCount,
   chunkSettledChan: ReturnType<typeof channel<ChunkSettled>>,
   generation: number,
+  held: HeldMessages,
 ): SagaIterator {
   const statusChan = eventChannel<{ status: RunnerStatus; isActive: boolean; sentCount: number }>(
     emitter => {
@@ -401,6 +457,8 @@ function* handleStatuses(
             () => new Promise(resolve => setTimeout(resolve, OUTPUT_DRAIN_POLL_INTERVAL_MS)),
           );
         }
+        // Every message of the chunk is in, so its held result or error can follow its output.
+        yield* showHeldMessages(held, workspaceLocation);
         chunkSettledChan.put({ terminal: isTerminalStatus });
         if (isTerminalStatus) {
           // The session itself is over - nothing more will ever come through this channel.
@@ -704,6 +762,7 @@ export function* evalCodeConductorSaga(
     // about to be sent via startEvaluator, below) - see LineOffsetRef's own doc comment for why a
     // later REPL chunk reuses this same ref but resets it to 0 first.
     const lineOffsetRef: LineOffsetRef = { current: preludeLineOffset };
+    const held: HeldMessages = { queue: [], showing: false };
     const session: ReplSession = {
       hostPlugin,
       conduit,
@@ -716,9 +775,11 @@ export function* evalCodeConductorSaga(
     replSessions.set(workspaceLocation, session);
     session.tasks.push(yield spawn(handleStdout, hostPlugin, workspaceLocation, receivedCount));
     session.tasks.push(yield spawn(handleInputRequest, hostPlugin, workspaceLocation));
-    session.tasks.push(yield spawn(handleResults, hostPlugin, workspaceLocation, receivedCount));
     session.tasks.push(
-      yield spawn(handleErrors, hostPlugin, workspaceLocation, receivedCount, lineOffsetRef),
+      yield spawn(handleResults, hostPlugin, workspaceLocation, receivedCount, held),
+    );
+    session.tasks.push(
+      yield spawn(handleErrors, hostPlugin, workspaceLocation, receivedCount, lineOffsetRef, held),
     );
     session.tasks.push(
       yield spawn(
@@ -728,6 +789,7 @@ export function* evalCodeConductorSaga(
         receivedCount,
         chunkSettledChan,
         generation,
+        held,
       ),
     );
 

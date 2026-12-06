@@ -601,6 +601,116 @@ describe('Conductor runtime errors keep the output printed before them (source-a
   });
 });
 
+type Delivery = { output: string } | { result: unknown } | { error: unknown } | { gap: number };
+
+/**
+ * A fake runner that delivers one chunk's messages in the given order, one macrotask apart (as
+ * separate MessagePorts can), then the chunk's status with the RunnerPlugin's sentCount. `gap`
+ * models pending work (set_timeout) that sends more output later in the same chunk.
+ */
+function makeScriptedConductor(deliveries: Delivery[]) {
+  const terminate = vi.fn();
+  const hostPlugin: any = {
+    startEvaluator: vi.fn(() => {
+      void (async () => {
+        let sentCount = 0;
+        for (const d of deliveries) {
+          await new Promise(resolve => setTimeout(resolve, 'gap' in d ? d.gap : 0));
+          if ('output' in d) {
+            hostPlugin.receiveOutput?.(d.output);
+          } else if ('result' in d) {
+            hostPlugin.receiveResult?.(d.result);
+          } else if ('error' in d) {
+            hostPlugin.receiveError?.(d.error);
+          }
+          if (!('gap' in d)) {
+            sentCount++;
+          }
+        }
+        hostPlugin.receiveStatusUpdate?.(RunnerStatus.STOPPED, true, sentCount);
+      })();
+    }),
+  };
+  return { hostPlugin, conduit: { terminate } as any, terminate };
+}
+
+/** Runs one chunk against `deliveries` and returns what the REPL was given, in order. */
+async function replOrder(deliveries: Delivery[]): Promise<string[]> {
+  const fake = makeScriptedConductor(deliveries);
+  const shown: string[] = [];
+  await expectSaga(
+    evalCodeConductorSaga,
+    { '/code.js': 'program' },
+    '/code.js',
+    'playground',
+    WorkspaceActions.evalEditor.type,
+  )
+    .withState(generateDefaultState('playground'))
+    .provide([
+      [matchers.call.fn(getEvaluatorDefinitionSaga), { path: 'fake-evaluator-path' }],
+      [matchers.call.fn(getPreparedConductorSaga), fake],
+      [matchers.spawn.fn(preloadConductorEvaluatorSaga), undefined],
+      {
+        put(effect, next) {
+          const { type, payload } = effect.action;
+          if (type === InterpreterActions.handleConsoleLog.type) {
+            shown.push(...payload.logString);
+          } else if (type === InterpreterActions.appendInterpreterResult.type) {
+            shown.push(`result ${payload.value}`);
+          } else if (type === InterpreterActions.appendInterpreterError.type) {
+            shown.push(`error ${payload.errors[0].explain()}`);
+          }
+          return next();
+        },
+      },
+    ])
+    .silentRun(1000);
+  return shown;
+}
+
+describe('Conductor shows a result or error after the output printed before it (source-academy/frontend#3746)', () => {
+  test('a result that overtakes the output is shown after it', async () => {
+    const order = await replOrder([
+      { result: 42 },
+      { output: '1' },
+      { output: '2' },
+      { output: '3' },
+    ]);
+    expect(order).toEqual(['1', '2', '3', 'result 42']);
+  });
+
+  test('output that pending work prints after the result stays after the result', async () => {
+    // set_timeout(() => display("later"), 100); display(1); display(2); 42;
+    const order = await replOrder([
+      { output: '1' },
+      { result: 42 },
+      { output: '2' },
+      { gap: 100 },
+      { output: 'later' },
+    ]);
+    expect(order).toEqual(['1', '2', 'result 42', 'later']);
+  });
+
+  test('an error that overtakes the output is shown after it', async () => {
+    const order = await replOrder([
+      { error: new Error('division by zero') },
+      { output: 'abc' },
+      { output: 'abc' },
+    ]);
+    expect(order).toEqual(['abc', 'abc', 'error division by zero']);
+  });
+
+  test('an error followed by an undefined result keeps its place and shows no result', async () => {
+    // What an evaluator that reports its own error and then returns nothing sends.
+    const order = await replOrder([
+      { error: new Error('out of bounds') },
+      { result: undefined },
+      { output: '0' },
+    ]);
+    expect(order).toEqual(['0', 'error out of bounds']);
+  });
+});
+
 describe('Conductor errors subtract the prepend line shift (source-academy/frontend#4244)', () => {
   const workspaceLocation: WorkspaceLocation = 'playground';
 
