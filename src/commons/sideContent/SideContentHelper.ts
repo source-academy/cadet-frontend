@@ -1,12 +1,6 @@
 import type { TabId } from '@blueprintjs/core';
 import * as bpcore from '@blueprintjs/core';
 import * as bpicons from '@blueprintjs/icons';
-import * as jsslang from 'js-slang';
-import * as jsslangDist from 'js-slang/dist';
-import * as jsslangErrors from 'js-slang/dist/errors/base';
-import * as rttcErrors from 'js-slang/dist/errors/rttcErrors';
-import * as jsslangOperators from 'js-slang/dist/utils/operators';
-import * as jsslangRttc from 'js-slang/dist/utils/rttc';
 import Konva from 'konva';
 import * as lodash from 'lodash-es';
 // We need it to inject modules into the context
@@ -43,12 +37,6 @@ export const requireProvider = (x: string) => {
     'react-dom/client': ReactDOMClient,
     '@blueprintjs/core': bpcore,
     '@blueprintjs/icons': bpicons,
-    'js-slang': jsslang,
-    'js-slang/dist': jsslangDist,
-    'js-slang/dist/utils/operators': jsslangOperators,
-    'js-slang/dist/utils/rttc': jsslangRttc,
-    'js-slang/dist/errors/base': jsslangErrors,
-    'js-slang/dist/errors/rttcErrors': rttcErrors,
     lodash,
   };
 
