@@ -22,7 +22,7 @@ import { promisifyDialog } from '../utils/DialogHelper';
 import { showSuccessMessage } from '../utils/notifications/NotificationsHelper';
 import type { EditorTabState } from '../workspace/WorkspaceTypes';
 
-export const GitHubPersistenceSaga = combineSagaHandlers({
+const GitHubPersistenceSaga = combineSagaHandlers({
   [SessionActions.loginGitHub.type]: githubLoginSaga,
   [SessionActions.logoutGitHub.type]: githubLogoutSaga,
   [GitHubActions.githubOpenFile.type]: githubOpenFileSaga,

@@ -7,7 +7,7 @@ import type {
   AchievementView,
 } from '../../../../features/achievement/AchievementTypes';
 
-export const viewTemplate: AchievementView = {
+const viewTemplate: AchievementView = {
   coverImage: `${coverImageUrl}/default.png`,
   description: '',
   completionText: '',

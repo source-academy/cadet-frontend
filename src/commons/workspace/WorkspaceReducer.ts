@@ -73,13 +73,6 @@ const newWorkspaceReducer = createReducer(defaultWorkspaceManager, builder => {
           type: 'notification',
         });
       }
-      const customNotification = state[workspaceLocation].customNotification;
-      if (customNotification !== '') {
-        notificationOutputs.push({
-          consoleLog: customNotification,
-          type: 'notification',
-        });
-      }
       newOutput = state[workspaceLocation].output
         .slice(0, -1)
         .concat([...notificationOutputs, newOutputEntryWithLogs]);
@@ -129,10 +122,6 @@ const newWorkspaceReducer = createReducer(defaultWorkspaceManager, builder => {
     .addCase(WorkspaceActions.setTokenCount, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);
       state[workspaceLocation].tokenCount = action.payload.tokenCount;
-    })
-    .addCase(WorkspaceActions.changeExecTime, (state, action) => {
-      const workspaceLocation = getWorkspaceLocation(action);
-      state[workspaceLocation].execTime = action.payload.execTime;
     })
     .addCase(InterpreterActions.handleConsoleLog, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);
@@ -225,13 +214,7 @@ const newWorkspaceReducer = createReducer(defaultWorkspaceManager, builder => {
      */
     .addCase(InterpreterActions.endInterruptExecution, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);
-      /**
-       * Set the isRunning property of the
-       * context to false, to ensure a re-render.
-       * Also in case the async js-slang interrupt()
-       * function does not finish interrupting before
-       * this action is called.
-       */
+      // Mark the program as stopped, even if the evaluator has not finished stopping yet.
       state[workspaceLocation].isRunning = false;
     })
     .addCase(WorkspaceActions.resetTestcase, (state, action) => {
@@ -241,8 +224,7 @@ const newWorkspaceReducer = createReducer(defaultWorkspaceManager, builder => {
       testcase.errors = undefined;
     })
     /**
-     * Resets the workspace to default settings,
-     * including the js-slang Context. Apply
+     * Resets the workspace to default settings, then applies
      * any specified settings (workspaceOptions)
      */
     .addCase(WorkspaceActions.resetWorkspace, (state, action) => {
@@ -299,10 +281,6 @@ const newWorkspaceReducer = createReducer(defaultWorkspaceManager, builder => {
           },
         },
       };
-    })
-    .addCase(WorkspaceActions.setIsEditorReadonly, (state, action) => {
-      const workspaceLocation = getWorkspaceLocation(action);
-      state[workspaceLocation].isEditorReadonly = action.payload.isEditorReadonly;
     })
     .addCase(setSharedbConnected, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);

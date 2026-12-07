@@ -38,9 +38,6 @@ const AUTOCOMPLETE_TIMEOUT_MS = 3_000;
 const LOCAL_COMPLETION_SCORE_BONUS = 1_000;
 
 const WorkspaceSaga = combineSagaHandlers({
-  [WorkspaceActions.addHtmlConsoleError.type]: function* (action) {
-    yield put(actions.handleConsoleLog(action.payload.workspaceLocation, action.payload.errorMsg));
-  },
   [WorkspaceActions.toggleFolderMode.type]: function* (action) {
     const workspaceLocation = action.payload.workspaceLocation;
     const isFolderModeEnabled: boolean = yield select(
@@ -211,7 +208,7 @@ const WorkspaceSaga = combineSagaHandlers({
     if (remoteExecutionSession && remoteExecutionSession.workspace === workspaceLocation) {
       // Mirrors evalEditorSaga's own remote-execution branch (evalEditor.ts) - a REPL line must be
       // shipped to the connected device through the same Run pipeline as the editor's Run button,
-      // not evaluated below against the browser's own local js-slang/Conductor context. That local
+      // not evaluated below against the browser's own local Conductor context. That local
       // context has no access to the device's hardware (its EV3 functions are meaningless without a
       // real robot attached), so evaluating it there would silently do nothing (or error) instead of
       // actually running on the robot - which is what disabled the REPL outright during remote

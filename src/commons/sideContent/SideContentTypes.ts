@@ -29,7 +29,6 @@ export enum SideContentType {
   mobileEditor = 'mobile_editor',
   mobileEditorRun = 'mobile_editor_run',
   testcases = 'testcases',
-  htmlDisplay = 'html_display',
 }
 
 /**
@@ -85,10 +84,3 @@ export type ChangeTabsCallback = (
   oldId: SideContentTabId,
   event: React.MouseEvent<HTMLElement>,
 ) => void;
-
-export type SideContentDispatchProps = {
-  /**
-   * Call this function to cause the icon of the tab with the provided ID to flash
-   */
-  alertSideContent: (newId: SideContentTabId) => void;
-};

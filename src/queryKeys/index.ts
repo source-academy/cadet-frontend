@@ -1,4 +1,4 @@
-import { type inferQueryKeyStore, mergeQueryKeys } from '@lukemorales/query-key-factory';
+import { mergeQueryKeys } from '@lukemorales/query-key-factory';
 
 import { contributors } from './contributors';
 import { sicp } from './sicp';
@@ -9,6 +9,3 @@ export const queries = mergeQueryKeys(
   contributors,
   sicp,
 );
-
-// Export type for use in components
-export type QueryKeys = inferQueryKeyStore<typeof queries>;

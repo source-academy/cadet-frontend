@@ -22,26 +22,6 @@ export const exitTweenProps = {
 
 /**
  * A tween config that makes the object fly in
- * from the left of screen into the middle of the screen
- */
-export const leftSideEntryTweenProps = {
-  x: 0,
-  duration: 350,
-  ease: 'Power2',
-};
-
-/**
- * Makes the object fly out from the middle of the screen
- * to the left of the screen
- */
-export const leftSideExitTweenProps = {
-  x: -screenSize.x,
-  duration: 350,
-  ease: 'Power2',
-};
-
-/**
- * A tween config that makes the object fly in
  * from the right of screen into the middle of the screen
  */
 export const rightSideEntryTweenProps = {

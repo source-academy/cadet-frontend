@@ -12,7 +12,7 @@ import type { SessionState } from './types/SessionTypes';
 // the two cases, we wrap nullable values in an object. Missing
 // keys would then be deserialised as 'null' while keys with
 // the value 'null' would be deserialised as { value: null }.
-export type NullableValue<T> = {
+type NullableValue<T> = {
   value: T | null;
 };
 

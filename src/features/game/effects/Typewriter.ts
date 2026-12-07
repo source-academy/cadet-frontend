@@ -20,7 +20,7 @@ type TypewriterProps = {
  * @param scene - scene to add the typewriter sprite
  * @param typeWriterProps - properties to describe the appearance and animation of the typewriter
  */
-export function Typewriter(
+function Typewriter(
   scene: Phaser.Scene,
   { x = 0, y = 0, textStyle = {}, typeWriterInterval = 1 }: TypewriterProps,
 ) {
