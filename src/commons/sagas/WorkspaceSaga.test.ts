@@ -41,7 +41,7 @@ import {
 import { getEvaluatorDefinitionSaga } from './LanguageDirectorySaga';
 import { getVersionHistory, updateVersionName } from './RequestsSaga';
 import workspaceSaga from './WorkspaceSaga';
-import { evalCodeConductorSaga, nextRunGeneration } from './WorkspaceSaga/helpers/evalCode';
+import { evalCodeConductorSaga } from './WorkspaceSaga/helpers/evalCode';
 import { evalEditorSaga } from './WorkspaceSaga/helpers/evalEditor';
 import { runTestCase, runTestCaseConductor } from './WorkspaceSaga/helpers/runTestCase';
 import { watchSavingStatus } from './WorkspaceSaga/helpers/versionHistory';
@@ -583,13 +583,17 @@ describe('Conductor runtime errors keep the output printed before them (source-a
   });
 });
 
-type Delivery = { output: string } | { result: unknown } | { error: unknown } | { gap: number };
+type Delivery =
+  | { output: string }
+  | { result: unknown }
+  | { error: unknown }
+  | { after: Promise<void> };
 
 /**
  * A fake runner that delivers one chunk's messages in the given order, one macrotask apart (as
- * separate MessagePorts can), then the chunk's status with the RunnerPlugin's sentCount. `gap`
- * models pending work (set_timeout) that sends more output later in the same chunk; with
- * `status: false` that pending work never settles, so no status is sent.
+ * separate MessagePorts can), then the chunk's status with the RunnerPlugin's sentCount. `after`
+ * models pending work (set_timeout) that sends more output later in the same chunk, once the
+ * promise resolves; with `status: false` that pending work never settles, so no status is sent.
  */
 function makeScriptedConductor(deliveries: Delivery[], { status = true } = {}) {
   const terminate = vi.fn();
@@ -600,17 +604,19 @@ function makeScriptedConductor(deliveries: Delivery[], { status = true } = {}) {
       void (async () => {
         let sentCount = 0;
         for (const d of deliveries) {
-          await new Promise(resolve => setTimeout(resolve, 'gap' in d ? d.gap : 0));
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if ('after' in d) {
+            await d.after;
+            continue;
+          }
           if ('output' in d) {
             hostPlugin.receiveOutput?.(d.output);
           } else if ('result' in d) {
             hostPlugin.receiveResult?.(d.result);
-          } else if ('error' in d) {
+          } else {
             hostPlugin.receiveError?.(d.error);
           }
-          if (!('gap' in d)) {
-            sentCount++;
-          }
+          sentCount++;
         }
         markDelivered();
         if (status) {
@@ -639,10 +645,30 @@ function recordRepl(shown: string[]) {
   };
 }
 
+/** Resolves once the REPL has been given `entry` (as recordRepl names it); stops checking after
+ * 2 s, longer than any run here, leaving the promise pending. */
+function whenShown(shown: string[], entry: string): Promise<void> {
+  const deadline = Date.now() + 2000;
+  return new Promise(resolve => {
+    const check = () => {
+      if (shown.includes(entry)) {
+        resolve();
+      } else if (Date.now() < deadline) {
+        setTimeout(check, 1);
+      }
+    };
+    check();
+  });
+}
+
 /** Runs one chunk against `deliveries` and returns what the REPL was given, in order. */
-async function replOrder(deliveries: Delivery[]): Promise<string[]> {
-  const fake = makeScriptedConductor(deliveries);
+async function replOrder(
+  deliveries: Delivery[] | ((shown: string[]) => Delivery[]),
+): Promise<string[]> {
   const shown: string[] = [];
+  const fake = makeScriptedConductor(
+    typeof deliveries === 'function' ? deliveries(shown) : deliveries,
+  );
   await expectSaga(
     evalCodeConductorSaga,
     { '/code.js': 'program' },
@@ -663,10 +689,14 @@ async function replOrder(deliveries: Delivery[]): Promise<string[]> {
 
 /**
  * Runs a chunk whose result arrives while pending work keeps it from settling, lets `takeOver`
- * act on the workspace the moment the result is in, and returns what the REPL was given.
+ * act on the workspace the moment the result is in, and returns what the REPL was given. A later
+ * run gets a different evaluator and a conductor that sends nothing.
  */
 async function replAfterTakeover(takeOver: () => SagaIterator): Promise<string[]> {
   const fake = makeScriptedConductor([{ output: '1' }, { result: 42 }], { status: false });
+  const laterFake = makeScriptedConductor([]);
+  let definitions = 0;
+  let prepared = 0;
   const shown: string[] = [];
   function* runThenTakeOver(): SagaIterator {
     const run = yield fork(
@@ -684,8 +714,17 @@ async function replAfterTakeover(takeOver: () => SagaIterator): Promise<string[]
   await expectSaga(runThenTakeOver)
     .withState(generateDefaultState('playground'))
     .provide([
-      [matchers.call.fn(getEvaluatorDefinitionSaga), { path: 'fake-evaluator-path' }],
-      [matchers.call.fn(getPreparedConductorSaga), fake],
+      {
+        call(effect, next) {
+          if (effect.fn === getEvaluatorDefinitionSaga) {
+            return { path: definitions++ === 0 ? 'evaluator-a' : 'evaluator-b' };
+          }
+          if (effect.fn === getPreparedConductorSaga) {
+            return prepared++ === 0 ? fake : laterFake;
+          }
+          return next();
+        },
+      },
       [matchers.spawn.fn(preloadConductorEvaluatorSaga), undefined],
       recordRepl(shown),
     ])
@@ -705,12 +744,14 @@ describe('Conductor shows a result or error after the output printed before it (
   });
 
   test('output that pending work prints after the result stays after the result', async () => {
-    // set_timeout(() => display("later"), 100); display(1); display(2); 42;
-    const order = await replOrder([
+    // set_timeout(() => display("later"), ...); display(1); display(2); 42;
+    // The timer fires only once the result is shown, so the test does not depend on how long
+    // the quiet window takes; a design that holds the result until the status never shows it.
+    const order = await replOrder(shown => [
       { output: '1' },
       { result: 42 },
       { output: '2' },
-      { gap: 100 },
+      { after: whenShown(shown, 'result 42') },
       { output: 'later' },
     ]);
     expect(order).toEqual(['1', '2', 'result 42', 'later']);
@@ -745,8 +786,15 @@ describe('Conductor shows a result or error after the output printed before it (
   });
 
   test('a held result is dropped when a newer run takes over the workspace', async () => {
+    // A REPL line for another evaluator starts a new session without interrupting the old one.
     const shown = await replAfterTakeover(function* () {
-      yield call(nextRunGeneration, 'playground');
+      yield fork(
+        evalCodeConductorSaga,
+        { '/code.js': 'x' },
+        '/code.js',
+        'playground',
+        WorkspaceActions.evalRepl.type,
+      );
     });
     expect(shown).toEqual(['1']);
   });
