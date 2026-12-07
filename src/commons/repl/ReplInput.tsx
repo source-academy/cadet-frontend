@@ -7,9 +7,9 @@ import classNames from 'classnames';
 import { useEffect, useRef } from 'react';
 import AceEditor from 'react-ace';
 import ReactAce from 'react-ace/lib/ace';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import { useActiveAceMode } from '../editor/useActiveAceMode';
-import { useResponsive } from '../utils/Hooks';
 // source mode and chapter imported in Editor.tsx
 
 export type ReplInputProps = {

@@ -1,8 +1,9 @@
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import Stats from 'browserfs/dist/node/core/node_fs_stats';
 import path from 'path';
+import { BROWSER_FS_DIRECTORY_MODE } from 'src/commons/fileSystem/fileSystemConstants';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 
-import { WORKSPACE_BASE_PATHS } from '../../pages/fileSystem/createInBrowserFileSystem';
 import type { WorkspaceLocation } from '../workspace/WorkspaceTypes';
 
 type File = {
@@ -131,10 +132,7 @@ export const overwriteFilesInWorkspace = async (
  * @param fileSystem    The file system instance.
  * @param directoryPath The path of the directory to be removed.
  */
-export const rmFilesInDirRecursively = (
-  fileSystem: FSModule,
-  directoryPath: string,
-): Promise<void> => {
+const rmFilesInDirRecursively = (fileSystem: FSModule, directoryPath: string): Promise<void> => {
   return new Promise((resolve, reject) => {
     fileSystem.readdir(directoryPath, async (err, fileNames): Promise<void> => {
       if (err) {
@@ -245,7 +243,7 @@ export const writeFileRecursively = (
             return;
           }
 
-          fileSystem.mkdir(dirPath, 777, err => {
+          fileSystem.mkdir(dirPath, BROWSER_FS_DIRECTORY_MODE, err => {
             if (err) {
               reject(err);
               return;

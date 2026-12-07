@@ -17,10 +17,12 @@ import { AgGridReact } from 'ag-grid-react';
 import { uniqBy } from 'lodash-es';
 import { useState } from 'react';
 import { useCSVReader } from 'react-papaparse';
-import { themeSource } from 'src/commons/agGrid/theme';
 import { Role } from 'src/commons/application/ApplicationTypes';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
 
 import Constants from '../../../commons/utils/Constants';
+
+const MAX_USERS_PER_CSV_UPLOAD = 1_000;
 
 type Props = {
   handleAddNewUsersToCourse: (users: UsernameRoleGroup[], provider: string) => void;
@@ -87,8 +89,8 @@ function AddUserPanel(props: Props) {
      * valid uploaded entries in the table
      */
     const processed: UsernameRoleGroup[] = [...users];
-    if (data.length + users.length > 1000) {
-      setInvalidCsvMsg('Please limit each upload to 1000 entries!');
+    if (data.length + users.length > MAX_USERS_PER_CSV_UPLOAD) {
+      setInvalidCsvMsg(`Please limit each upload to ${MAX_USERS_PER_CSV_UPLOAD} entries!`);
       return;
     }
 

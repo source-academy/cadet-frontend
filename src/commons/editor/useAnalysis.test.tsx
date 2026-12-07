@@ -2,7 +2,7 @@ import type { ITabService } from '@sourceacademy/common-tabs';
 import type { ILanguageDefinition } from '@sourceacademy/language-directory/dist/types';
 import { act, renderHook } from '@testing-library/react';
 import { Provider } from 'react-redux';
-import { createStore } from 'src/pages/createStore';
+import { createStore } from 'src/commons/application/store';
 import { describe, expect, test } from 'vitest';
 
 import {

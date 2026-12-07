@@ -1,5 +1,5 @@
-import { postRefresh } from 'src/commons/sagas/RequestsSaga';
-import { store } from 'src/pages/createStore';
+import { store } from 'src/commons/application/store';
+import { refreshTokens } from 'src/commons/auth/refreshTokens';
 import { beforeEach, describe, expect, type Mock, test, vi } from 'vitest';
 
 import type { Tokens } from '../application/types/SessionTypes';
@@ -25,9 +25,9 @@ vi.mock('./notifications/NotificationsHelper', () => ({
   showWarningMessage: vi.fn(),
 }));
 const showWarningMessageSpy = showWarningMessage as Mock<typeof showWarningMessage>;
-vi.mock('../sagas/RequestsSaga');
-const postRefreshSpy = postRefresh as Mock<typeof postRefresh>;
-vi.mock('../../pages/createStore', () => ({
+vi.mock('../auth/refreshTokens');
+const refreshTokensSpy = refreshTokens as Mock<typeof refreshTokens>;
+vi.mock('../application/store', () => ({
   store: {
     dispatch: vi.fn(),
   },
@@ -76,8 +76,8 @@ const mockNon401ErrorResponseOnce = () =>
   fetchMock.mockImplementationOnce(() => Promise.resolve(NON_UNAUTHORIZED_401_ERROR_RESP));
 const mock401ErrorResponseOnce = () =>
   fetchMock.mockImplementationOnce(() => Promise.resolve(UNAUTHORIZED_401_ERROR_RESP));
-const mockPostRefresh = (success: boolean) =>
-  postRefreshSpy.mockImplementation(
+const mockRefreshTokens = (success: boolean) =>
+  refreshTokensSpy.mockImplementation(
     () => new Promise(resolve => setTimeout(() => resolve(success ? refreshedTokens : null), 500)),
   );
 
@@ -119,8 +119,8 @@ const expectRefreshFlowFetchesToBeCalledWithCorrectParams = () => {
   //   expect.objectContaining(generateApiCallHeadersAndFetchOptions(GET_METHOD, refreshFetchOptions))
   // );
 };
-const expectPostRefreshToBeCalled = (called: boolean) =>
-  called ? expect(postRefreshSpy).toBeCalledTimes(1) : expect(postRefreshSpy).not.toBeCalled();
+const expectRefreshTokensToBeCalled = (called: boolean) =>
+  called ? expect(refreshTokensSpy).toBeCalledTimes(1) : expect(refreshTokensSpy).not.toBeCalled();
 const expectStoreToDispatchRefreshedTokens = (dispatchOccurs: boolean) =>
   dispatchOccurs
     ? expect(storeDispatchSpy).toBeCalledWith(actions.setTokens(refreshedTokens))
@@ -139,8 +139,36 @@ describe('request', () => {
   beforeEach(() => {
     fetchMock.mockClear();
     showWarningMessageSpy.mockClear();
-    postRefreshSpy.mockClear();
+    refreshTokensSpy.mockClear();
     storeDispatchSpy.mockClear();
+  });
+
+  test('exchanges expired credentials through the request transport and retries with fresh tokens', async () => {
+    const actual =
+      await vi.importActual<typeof import('../auth/refreshTokens')>('../auth/refreshTokens');
+    refreshTokensSpy.mockImplementationOnce(actual.refreshTokens);
+    fetchMock
+      .mockResolvedValueOnce(UNAUTHORIZED_401_ERROR_RESP)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          access_token: refreshedTokens.accessToken,
+          refresh_token: refreshedTokens.refreshToken,
+        }),
+      })
+      .mockResolvedValueOnce(OK_RESP);
+
+    expect(await makeRequest()).toEqual(OK_RESP);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      Constants.backendUrl + '/v2/auth/refresh',
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ refresh_token: tokens.refreshToken }),
+      }),
+    );
+    expectStoreToDispatchRefreshedTokens(true);
   });
 
   test('OK response -> returns response', async () => {
@@ -149,7 +177,7 @@ describe('request', () => {
 
     expectFetchToBeCalledWithCorrectParams();
     expect(showWarningMessageSpy).not.toBeCalled();
-    expectPostRefreshToBeCalled(false);
+    expectRefreshTokensToBeCalled(false);
     expect(resp).toEqual(OK_RESP);
   });
 
@@ -161,17 +189,17 @@ describe('request', () => {
     expect(showWarningMessageSpy).toBeCalledWith(
       getResponseErrorMessage(NON_UNAUTHORIZED_401_ERROR_RESP),
     );
-    expectPostRefreshToBeCalled(false);
+    expectRefreshTokensToBeCalled(false);
     expect(resp).toBeNull();
   });
 
   test('401 unauthorized -> refresh token flow succeeds -> OK response -> returns response', async () => {
     mock401ErrorResponseOnce();
-    mockPostRefresh(true);
+    mockRefreshTokens(true);
     mockOkResponseOnce();
     const resp = await makeRequest();
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(true);
     expectRefreshFlowFetchesToBeCalledWithCorrectParams();
     expect(showWarningMessageSpy).not.toBeCalled();
@@ -181,11 +209,11 @@ describe('request', () => {
 
   test('401 unauthorized -> refresh token flow succeeds -> non-401 unauthorized error response -> shows warning and returns null', async () => {
     mock401ErrorResponseOnce();
-    mockPostRefresh(true);
+    mockRefreshTokens(true);
     mockNon401ErrorResponseOnce();
     const resp = await makeRequest();
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(true);
     expectRefreshFlowFetchesToBeCalledWithCorrectParams();
     expect(showWarningMessageSpy).toBeCalledWith(
@@ -198,11 +226,11 @@ describe('request', () => {
   test('401 unauthorized -> refresh token flow succeeds -> 401 unauthorized response -> shows warning and logs out in non-assessment page', async () => {
     window.location.pathname = '/';
     mock401ErrorResponseOnce();
-    mockPostRefresh(true);
+    mockRefreshTokens(true);
     mock401ErrorResponseOnce();
     const resp = await makeRequest();
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(true);
     expectRefreshFlowFetchesToBeCalledWithCorrectParams();
     expect(showWarningMessageSpy).toBeCalledWith(
@@ -217,11 +245,11 @@ describe('request', () => {
   test('401 unauthorized -> refresh token flow succeeds -> 401 unauthorized response -> shows warning and does not logout in assessment page', async () => {
     window.location.pathname = '/courses/3/missions/1/0';
     mock401ErrorResponseOnce();
-    mockPostRefresh(true);
+    mockRefreshTokens(true);
     mock401ErrorResponseOnce();
     const resp = await makeRequest();
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(true);
     expectRefreshFlowFetchesToBeCalledWithCorrectParams();
     expect(showWarningMessageSpy).toBeCalledWith(
@@ -236,12 +264,12 @@ describe('request', () => {
   test('401 unauthorized -> refresh token flow fails -> shows warning and logs out in non-assessment page', async () => {
     window.location.pathname = '/';
     mock401ErrorResponseOnce();
-    mockPostRefresh(false);
+    mockRefreshTokens(false);
     mock401ErrorResponseOnce();
     const resp = await makeRequest();
 
     expectFetchToBeCalledWithCorrectParams();
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(false);
     expect(showWarningMessageSpy).toBeCalledWith(
       autoLogoutMessage,
@@ -255,12 +283,12 @@ describe('request', () => {
   test('401 unauthorized -> refresh token flow fails -> shows warning and does not logout in assessment page', async () => {
     window.location.pathname = '/courses/3/missions/1/1';
     mock401ErrorResponseOnce();
-    mockPostRefresh(false);
+    mockRefreshTokens(false);
     mock401ErrorResponseOnce();
     const resp = await makeRequest();
 
     expectFetchToBeCalledWithCorrectParams();
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expectStoreToDispatchRefreshedTokens(false);
     expect(showWarningMessageSpy).toBeCalledWith(
       promptReloginMessage,
@@ -277,7 +305,7 @@ describe('request', () => {
     for (let i = 0; i < numRequests; i++) {
       mock401ErrorResponseOnce();
     }
-    mockPostRefresh(true);
+    mockRefreshTokens(true);
 
     const requests = [makeRequest('GET'), makeRequest('POST'), makeRequest('DELETE')];
     expect(requests).toHaveLength(numRequests);
@@ -285,7 +313,7 @@ describe('request', () => {
     // Fire requests off in parallel
     await Promise.all(requests);
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expect(fetchMock).toBeCalledTimes(numRequests * 2);
     expect(fetchMock.mock.calls).toEqual(
       expect.arrayContaining(
@@ -305,7 +333,7 @@ describe('request', () => {
     for (let i = 0; i < numRequests; i++) {
       mock401ErrorResponseOnce();
     }
-    mockPostRefresh(false);
+    mockRefreshTokens(false);
 
     const requests = [makeRequest('GET'), makeRequest('POST'), makeRequest('DELETE')];
     expect(requests).toHaveLength(numRequests);
@@ -313,7 +341,7 @@ describe('request', () => {
     // Fire requests off in parallel
     await Promise.all(requests);
 
-    expectPostRefreshToBeCalled(true);
+    expectRefreshTokensToBeCalled(true);
     expect(fetchMock).toBeCalledTimes(numRequests);
   });
 
@@ -322,7 +350,7 @@ describe('request', () => {
     const resp = await makeRequest();
 
     expectFetchToBeCalledWithCorrectParams();
-    expectPostRefreshToBeCalled(false);
+    expectRefreshTokensToBeCalled(false);
     expect(showWarningMessageSpy).toBeCalledWith(
       networkErrorMessage,
       undefined,

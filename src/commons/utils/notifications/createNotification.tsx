@@ -4,7 +4,6 @@ import {
   Position,
   type Toaster,
 } from '@blueprintjs/core';
-import { createRoot } from 'react-dom/client';
 
 /**
  * React Testing Library (@testing-library/react) does not support refs and accessing component
@@ -18,10 +17,7 @@ export let notification: Toaster;
 
 const createToaster = async (props?: OverlayToasterProps) => {
   // Workaround no top-level await
-  notification = await OverlayToaster.createAsync(props, {
-    // See https://github.com/palantir/blueprint/issues/5212#issuecomment-1881229199
-    domRenderer: (toaster, containerElement) => createRoot(containerElement).render(toaster),
-  });
+  notification = await OverlayToaster.create(props);
 };
 
 createToaster({

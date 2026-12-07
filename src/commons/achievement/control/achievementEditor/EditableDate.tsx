@@ -1,7 +1,7 @@
 import { Button, Dialog, Tooltip } from '@blueprintjs/core';
 import { useState } from 'react';
 import { prettifyDate } from 'src/commons/achievement/utils/DateHelper';
-import { DatePicker } from 'src/commons/DateTimePickers';
+import { DatePicker } from 'src/commons/ui/dateTimePickers';
 
 type Props = {
   type: string;

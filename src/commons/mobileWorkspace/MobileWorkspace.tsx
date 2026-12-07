@@ -4,20 +4,20 @@ import { useMediaQuery } from '@mantine/hooks';
 import { Ace } from 'ace-builds';
 import { useCallback, useEffect, useState } from 'react';
 import type { DraggableEvent } from 'react-draggable';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import { tabBehaviour } from '../../features/directory/toolTabs';
 import ControlBar from '../controlBar/ControlBar';
 import EditorContainer, { type EditorContainerProps } from '../editor/EditorContainer';
 import McqChooser, { type McqChooserProps } from '../mcqChooser/McqChooser';
-import { Prompt } from '../ReactRouterPrompt';
+import NavigationPrompt from '../navigation/NavigationPrompt';
 import type { ReplProps } from '../repl/Repl';
-import type { SideBarTab } from '../sideBar/SideBar';
 import {
   type SideContentTab,
   type SideContentTabId,
   SideContentType,
 } from '../sideContent/SideContentTypes';
-import { useAppSelector } from '../utils/Hooks';
+import type { SideBarTab } from '../ui/sideBar/SideBar';
 import DraggableRepl from './DraggableRepl';
 import MobileKeyboard from './MobileKeyboard';
 import { mobileReplBehaviour } from './mobileReplBehaviour';
@@ -31,7 +31,7 @@ export type MobileWorkspaceProps = {
   mcqProps?: McqChooserProps; // Not used in Playground
   replProps: ReplProps;
   sideBarProps: {
-    tabs: SideBarTab[];
+    tabs: SideBarTab<SideContentType>[];
   };
   mobileSideContentProps: MobileSideContentProps;
 };
@@ -62,6 +62,11 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
     // This effect should only trigger once during the initial rendering of the workspace
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleHideRepl = () => {
+    setDraggableReplPosition({ x: 0, y: 0 });
+    document.documentElement.style.setProperty('--mobile-repl-height', '0px');
+  };
 
   /**
    * The following effect prevents the bottom MobileSideContent tabs from floating above the
@@ -169,11 +174,6 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
     setDraggableReplPosition({ x: 0, y: offset });
   };
 
-  const handleHideRepl = () => {
-    setDraggableReplPosition({ x: 0, y: 0 });
-    document.documentElement.style.setProperty('--mobile-repl-height', '0px');
-  };
-
   const pluginMap = useAppSelector(state => state.pluginDirectory.pluginMap);
   const handleEditorEval = props.editorContainerProps?.handleEditorEval;
   const handleTabChangeForRepl = useCallback(
@@ -233,7 +233,7 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
 
   return (
     <div className="workspace mobile-workspace">
-      <Prompt
+      <NavigationPrompt
         when={!!props.hasUnsavedChanges}
         message={'You have changes that may not be saved. Are you sure you want to leave?'}
       />

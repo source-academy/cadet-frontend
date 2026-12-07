@@ -14,12 +14,13 @@ import {
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { useCallback, useState } from 'react';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import AcademyActions from 'src/features/academy/AcademyActions';
 
-import { CourseHelpTextEditorTab } from '../../features/adminPanel/subcomponents/CourseConfigPanel';
+import { CourseHelpTextEditorTab } from '../../features/adminPanel/subcomponents/CourseConfigTypes';
 import type { UpdateCourseConfiguration } from '../application/types/SessionTypes';
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 type Props = {

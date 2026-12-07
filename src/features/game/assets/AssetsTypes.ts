@@ -12,7 +12,7 @@ export type ImageAsset = {
   config?: ImageConfig;
 };
 
-export type ImageConfig = {
+type ImageConfig = {
   frameWidth: number;
   frameHeight: number;
   centreX: number;
@@ -44,9 +44,4 @@ export type FontAsset = {
   key: string;
   pngPath: string;
   fntPath: string;
-};
-
-export type TextAsset = {
-  key: string;
-  path: string;
 };

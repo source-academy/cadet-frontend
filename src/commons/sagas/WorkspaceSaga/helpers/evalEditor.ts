@@ -1,11 +1,11 @@
 import type { FSModule } from 'browserfs/dist/node/core/FS';
 import { call, put, select, type StrictEffect } from 'redux-saga/effects';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 
 import { EventType } from '../../../../features/achievement/AchievementTypes';
 import { selectDefaultFileExtension } from '../../../../features/directory/LanguageDirectoryTypes';
 import type { DeviceSession } from '../../../../features/remoteExecution/RemoteExecutionTypes';
-import { WORKSPACE_BASE_PATHS } from '../../../../pages/fileSystem/createInBrowserFileSystem';
 import type { OverallState } from '../../../application/ApplicationTypes';
 import { retrieveFilesInWorkspaceAsRecord } from '../../../fileSystem/utils';
 import { actions } from '../../../utils/ActionsHelper';

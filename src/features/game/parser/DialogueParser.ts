@@ -9,7 +9,7 @@ import { mapValues } from '../utils/GameUtils';
 import StringUtils from '../utils/StringUtils';
 import ActionParser from './ActionParser';
 import ConditionParser from './ConditionParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import PromptParser from './PromptParser';
 import SpeakerParser from './SpeakerParser';
 
@@ -46,7 +46,7 @@ export default class DialogueParser {
    */
   private static parseDialogue(dialogueDetails: string, dialogueBody: string[]) {
     const [dialogueId, title] = StringUtils.splitWithLimit(dialogueDetails, ',', 1);
-    Parser.validator.registerId(dialogueId);
+    ParserContext.validator.registerId(dialogueId);
 
     const content = this.parseDialogueContent(dialogueBody);
     const dialogue: Dialogue = { title, content };
@@ -56,7 +56,7 @@ export default class DialogueParser {
       dialogue.title = StringUtils.toCapitalizedWords(dialogueId);
     }
 
-    Parser.checkpoint.map.setItemInMap(GameItemType.dialogues, dialogueId, dialogue);
+    ParserContext.checkpoint.map.setItemInMap(GameItemType.dialogues, dialogueId, dialogue);
   }
 
   /**

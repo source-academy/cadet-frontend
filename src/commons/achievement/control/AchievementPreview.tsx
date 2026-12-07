@@ -3,7 +3,7 @@ import { IconNames } from '@blueprintjs/icons';
 import { useContext, useReducer, useState } from 'react';
 import { AchievementContext } from 'src/features/achievement/AchievementConstants';
 import { FilterStatus } from 'src/features/achievement/AchievementTypes';
-import { generateAchievementTasks } from 'src/pages/achievement/subcomponents/AchievementDashboard';
+import { generateAchievementTasks } from 'src/pages/achievement/subcomponents/generateAchievementTasks';
 
 import AchievementView from '../AchievementView';
 

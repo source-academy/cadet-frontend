@@ -4,7 +4,8 @@ import { type ColDef, themeAlpine } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import LeaderboardActions from 'src/features/leaderboard/LeaderboardActions';
 import type {
   ContestLeaderboardRow,
@@ -32,8 +33,16 @@ function ContestLeaderboard({
   const dispatch = useAppDispatch();
 
   // Retrieve Contest Score Data from store
-  const rankedLeaderboard: ContestLeaderboardRow[] = useAppSelector(store =>
+  const leaderboard: ContestLeaderboardRow[] = useAppSelector(store =>
     type === 'score' ? store.leaderboard.contestScore : store.leaderboard.contestPopularVote,
+  );
+  const rankedLeaderboard = useMemo(
+    () =>
+      leaderboard.map(row => ({
+        ...row,
+        avatar: `/assets/Sample_Profile_${convertToRandomNumber(row.username)}.jpg`,
+      })),
+    [leaderboard],
   );
 
   useEffect(() => {
@@ -42,7 +51,7 @@ function ContestLeaderboard({
     } else {
       dispatch(LeaderboardActions.getAllContestPopularVotes(contestId, visibleEntries));
     }
-  }, [dispatch, contestId, type]);
+  }, [dispatch, contestId, type, visibleEntries]);
 
   useEffect(() => {
     dispatch(LeaderboardActions.getContests());
@@ -63,10 +72,6 @@ function ContestLeaderboard({
   const rest = rankedLeaderboard
     .filter(row => row.rank <= Number(visibleEntries))
     .slice(top3.length);
-
-  rankedLeaderboard.map((row: ContestLeaderboardRow) => {
-    row.avatar = `/assets/Sample_Profile_${convertToRandomNumber(row.username)}.jpg`;
-  });
 
   // const workspaceLocation = 'assessment';
   const navigate = useNavigate();

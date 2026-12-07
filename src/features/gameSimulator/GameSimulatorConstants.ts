@@ -2,30 +2,10 @@ import * as Phaser from 'phaser';
 import type { AssetMap, ImageAsset } from 'src/features/game/assets/AssetsTypes';
 import { AssetType } from 'src/features/game/assets/AssetsTypes';
 import FontAssets from 'src/features/game/assets/FontAssets';
-import { screenSize } from 'src/features/game/commons/CommonConstants';
 import type { BitmapFontStyle } from 'src/features/game/commons/CommonTypes';
 
-import CheckpointTransition from '../game/scenes/checkpointTransition/CheckpointTransition';
-import GameManager from '../game/scenes/gameManager/GameManager';
-import GameSimulatorMenu from './GameSimulatorMenu';
+import { screenSize } from '../game/commons/CommonConstants';
 import { dateOneYearFromNow } from './GameSimulatorUtils';
-
-export const gameSimulatorConfig: Phaser.Types.Core.GameConfig = {
-  type: Phaser.CANVAS,
-  width: screenSize.x,
-  height: screenSize.y,
-  physics: {
-    default: 'arcade',
-  },
-  scale: {
-    mode: Phaser.Scale.FIT,
-    parent: 'game-display',
-  },
-  fps: {
-    target: 24,
-  },
-  scene: [GameSimulatorMenu, GameManager, CheckpointTransition],
-};
 
 export const gameSimulatorMenuAssets: AssetMap<ImageAsset> = {
   gameSimBg: {

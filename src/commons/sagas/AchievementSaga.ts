@@ -2,7 +2,7 @@ import { call, delay, put, select } from 'redux-saga/effects';
 import AchievementActions from 'src/features/achievement/AchievementActions';
 
 import { type AchievementGoal, EventType } from '../../features/achievement/AchievementTypes';
-import { updateGoalProcessed } from '../achievement/AchievementManualEditor';
+import { updateGoalProcessed } from '../achievement/achievementNotifications';
 import AchievementInferencer from '../achievement/utils/AchievementInferencer';
 import { goalIncludesEvents, incrementCount } from '../achievement/utils/EventHandler';
 import type { OverallState } from '../application/ApplicationTypes';

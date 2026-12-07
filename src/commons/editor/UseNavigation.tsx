@@ -1,16 +1,11 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import { useLanguageDocumentation } from '../../features/directory/useLanguageDocumentation';
 import type { EditorHook } from './Editor';
 import { moveCursor } from './moveCursor';
 import { captureAnalysisRequest, useAnalysis } from './useAnalysis';
 
-// EditorHook structure:
-// EditorHooks grant access to 4 things:
-// inProps are provided by the parent component
-// outProps go into the underlying React-Ace
-// keyBindings allow exporting new hotkeys
-// reactAceRef is the underlying reactAce instance for hooking.
+// Editor hooks return additional Ace props and hotkeys without mutating their inputs.
 
 type Token = { type: string; value: string } | null;
 
@@ -28,11 +23,13 @@ function documentationUrl(languageDocsUrl: string | undefined, token: Token): st
   return undefined;
 }
 
-const useNavigation: EditorHook = (_inProps, _outProps, keyBindings, reactAceRef) => {
+const useNavigation: EditorHook = (_inProps, _outProps, reactAceRef) => {
   const analysis = useAnalysis();
   const documentation = useLanguageDocumentation();
   const documentationRef = useRef(documentation);
-  documentationRef.current = documentation;
+  useLayoutEffect(() => {
+    documentationRef.current = documentation;
+  }, [documentation]);
 
   const handleNavigate = useCallback(async () => {
     if (!analysis.current?.capabilities.definition) {
@@ -75,7 +72,7 @@ const useNavigation: EditorHook = (_inProps, _outProps, keyBindings, reactAceRef
     }
   }, [reactAceRef, analysis]);
 
-  keyBindings.navigate = handleNavigate;
+  return { keyBindings: { navigate: handleNavigate } };
 };
 
 export default useNavigation;

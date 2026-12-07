@@ -4,10 +4,8 @@ import { type HotkeyItem, useHotkeys } from '@mantine/hooks';
 import type { IEvaluatorDefinition } from '@sourceacademy/language-directory/dist/types';
 import type { SharedbAceUser } from '@sourceacademy/sharedb-ace/types';
 import { Ace, Range } from 'ace-builds';
-import type { FSModule } from 'browserfs/dist/node/core/FS';
 import classNames from 'classnames';
 import { isEqual } from 'lodash-es';
-import { decompressFromEncodedURIComponent } from 'lz-string';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router';
@@ -18,28 +16,28 @@ import {
   setSessionDetails,
   setSharedbConnected,
 } from 'src/commons/collabEditing/CollabEditingActions';
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 import { changeSideContentHeight } from 'src/commons/sideContent/SideContentActions';
 import { useSideContent } from 'src/commons/sideContent/SideContentHelper';
 import sideContentManager, { useTabOwnerPath } from 'src/commons/sideContent/SideContentManager';
-import type { SourceActionType } from 'src/commons/utils/ActionsHelper';
-import { useAppDispatch, useAppSelector, useResponsive } from 'src/commons/utils/Hooks';
-import { recordLegacyUsage } from 'src/commons/utils/legacyUsage';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type { WorkspaceLocation } from 'src/commons/workspace/WorkspaceTypes';
 import { isToolEvaluator } from 'src/features/conductor/toolEvaluators';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
-import { joinEvaluatorId, joinLanguageId } from 'src/features/directory/languageIdCodec';
 import { tabBehaviour, toolTabsOf } from 'src/features/directory/toolTabs';
 import GithubActions from 'src/features/github/GitHubActions';
 import PersistenceActions from 'src/features/persistence/PersistenceActions';
 import {
   generateLzString,
+  resetShareLink,
   shortenURL,
-  updateShortURL,
 } from 'src/features/playground/PlaygroundActions';
 import Messages, { sendToWebview } from 'src/features/vscode/messages';
 
-import { getDefaultFilePath, type OverallState } from '../../commons/application/ApplicationTypes';
+import { type OverallState } from '../../commons/application/ApplicationTypes';
 import ControlBarAutorunButtons from '../../commons/controlBar/ControlBarAutorunButtons';
 import ControlBarChapterSelect from '../../commons/controlBar/ControlBarChapterSelect';
 import ControlBarClearButton from '../../commons/controlBar/ControlBarClearButton';
@@ -49,21 +47,16 @@ import ControlBarSessionButtons from '../../commons/controlBar/ControlBarSession
 import ControlBarShareButton from '../../commons/controlBar/ControlBarShareButton';
 import ControlBarToggleFolderModeButton from '../../commons/controlBar/ControlBarToggleFolderModeButton';
 import ControlBarGitHubButtons from '../../commons/controlBar/github/ControlBarGitHubButtons';
-import {
-  convertEditorTabStateToProps,
-  type NormalEditorContainerProps,
-} from '../../commons/editor/EditorContainer';
-import { ensureLeadingSlash, overwriteFilesInWorkspace } from '../../commons/fileSystem/utils';
+import { type NormalEditorContainerProps } from '../../commons/editor/EditorContainer';
+import { convertEditorTabStateToProps } from '../../commons/editor/editorTabs';
 import FileSystemView from '../../commons/fileSystemView/FileSystemView';
 import MobileWorkspace, {
   type MobileWorkspaceProps,
 } from '../../commons/mobileWorkspace/MobileWorkspace';
-import type { SideBarTab } from '../../commons/sideBar/SideBar';
 import { type SideContentTab, SideContentType } from '../../commons/sideContent/SideContentTypes';
+import type { SideBarTab } from '../../commons/ui/sideBar/SideBar';
 import Constants, { Links } from '../../commons/utils/Constants';
 import { DEFAULT_WELCOME_TEXT } from '../../commons/utils/IntroductionHelper';
-import { convertParamToBoolean, convertParamToInt } from '../../commons/utils/ParamParseHelper';
-import { type IParsedQuery, parseQuery } from '../../commons/utils/QueryHelper';
 import Workspace, { type WorkspaceProps } from '../../commons/workspace/Workspace';
 import { initSession, log } from '../../features/eventLogging';
 import type {
@@ -73,7 +66,7 @@ import type {
 } from '../../features/eventLogging/EventLoggingTypes';
 import { hashNamesLanguage, languageOfSnippetAt } from '../../features/sicp/snippetLanguage';
 import { snippetShareHash } from '../../features/sicp/snippetShareHash';
-import { WORKSPACE_BASE_PATHS } from '../fileSystem/createInBrowserFileSystem';
+import { handleHash } from './playgroundHash';
 import {
   desktopOnlyTabIds,
   makeConductorToolPlaceholderTab,
@@ -90,87 +83,6 @@ export type PlaygroundProps = {
   prependLength?: number;
   handleCloseEditor?: () => void;
 };
-
-export async function handleHash(
-  hash: string,
-  workspaceLocation: WorkspaceLocation,
-  dispatch: React.Dispatch<SourceActionType>,
-  fileSystem: FSModule | null,
-) {
-  // Make the parsed query string object a Partial because we might access keys which are not set.
-  const qs: Partial<IParsedQuery> = parseQuery(hash);
-
-  // For backward compatibility with old share links - 'prgrm' is no longer used.
-  const program = qs.prgrm === undefined ? '' : decompressFromEncodedURIComponent(qs.prgrm);
-
-  // By default, create just the default file.
-  const defaultFilePath = getDefaultFilePath(workspaceLocation);
-  // Some share links have historically encoded file paths without a leading slash (e.g.
-  // `playground/program.py` instead of `/playground/program.py`). Normalize them here so
-  // they match WORKSPACE_BASE_PATHS everywhere else they're used below (the BrowserFS write,
-  // and the removeEditorTabsForDirectory/addEditorTab dispatches).
-  const files: Record<string, string> =
-    qs.files === undefined
-      ? {
-          [defaultFilePath]: program,
-        }
-      : Object.fromEntries(
-          Object.entries(parseQuery(decompressFromEncodedURIComponent(qs.files))).map(
-            ([filePath, contents]) => [ensureLeadingSlash(filePath), contents],
-          ),
-        );
-  if (fileSystem !== null) {
-    await overwriteFilesInWorkspace(workspaceLocation, fileSystem, files);
-  }
-
-  // BrowserFS does not provide a way of listening to changes in the file system, which makes
-  // updating the file system view troublesome. To force the file system view to re-render
-  // (and thus display the updated file system), we first disable Folder mode.
-  dispatch(WorkspaceActions.setFolderMode(workspaceLocation, false));
-  const isFolderModeEnabled = convertParamToBoolean(qs.isFolder) ?? false;
-  // If Folder mode should be enabled, enabling it after disabling it earlier will cause the
-  // newly-added files to be shown. Note that this has to take place after the files are
-  // already added to the file system.
-  dispatch(WorkspaceActions.setFolderMode(workspaceLocation, isFolderModeEnabled));
-
-  // By default, open a single editor tab containing the default playground file.
-  const editorTabFilePaths = (
-    qs.tabs?.split(',').map(decompressFromEncodedURIComponent) ?? [defaultFilePath]
-  ).map(ensureLeadingSlash);
-  // Remove all editor tabs before populating with the ones from the query string.
-  dispatch(
-    WorkspaceActions.removeEditorTabsForDirectory(
-      workspaceLocation,
-      WORKSPACE_BASE_PATHS[workspaceLocation],
-    ),
-  );
-  // Add editor tabs from the query string.
-  editorTabFilePaths.forEach(filePath =>
-    // Fall back on the empty string if the file contents do not exist.
-    dispatch(WorkspaceActions.addEditorTab(workspaceLocation, filePath, files[filePath] ?? '')),
-  );
-
-  // By default, use the first editor tab.
-  const activeEditorTabIndex = convertParamToInt(qs.tabIdx) ?? 0;
-  dispatch(WorkspaceActions.updateActiveEditorTabIndex(workspaceLocation, activeEditorTabIndex));
-  const legacyChapter = convertParamToInt(qs.chap);
-  if (qs.language) {
-    // Conductor-based languages (e.g. Python) aren't part of the js-slang Chapter enum, so
-    // they're shared via separate `language`/`variant`/`evaluator` params instead of
-    // `chap`/`variant`. Reassemble the directory's compound ids from those three fields.
-    const languageId = joinLanguageId(qs.language, qs.variant);
-    const evaluatorId = qs.evaluator ? joinEvaluatorId(languageId, qs.evaluator) : undefined;
-    dispatch(LanguageDirectoryActions.setSelectedLanguage(languageId, evaluatorId));
-  } else if (legacyChapter !== null && legacyChapter >= 1 && legacyChapter <= 4) {
-    // Links from before the language directory encode a Source chapter in `chap`; the
-    // directory's Source languages are named after them. The old variants (typed, native, ...)
-    // have no directory counterpart, so they open the chapter's default.
-    recordLegacyUsage('share-link-chapter');
-    dispatch(
-      LanguageDirectoryActions.setSelectedLanguage(joinLanguageId('source', `${legacyChapter}`)),
-    );
-  }
-}
 
 // Stable empty-array identity for the `conductorEvaluators` selector's not-a-conductor-language
 // fallback - a fresh `[]` literal there would make useSelector see a "changed" value on every
@@ -220,7 +132,7 @@ function Playground(props: PlaygroundProps) {
     return languages.findIndex(language => language.id === selectedLanguageId) + 1;
   });
   const fileSystem = useAppSelector(state => state.fileSystem.inBrowserFileSystem);
-  const { queryString, shortURL, persistenceFile, githubSaveInfo } = useAppSelector(
+  const { queryString, shareLink, persistenceFile, githubSaveInfo } = useAppSelector(
     state => state.playground,
   );
   const { googleUser: persistenceUser, githubOctokitObject } = useAppSelector(
@@ -263,15 +175,7 @@ function Playground(props: PlaygroundProps) {
   // The event-log session starts once a language is selected, so that its initial event does not
   // record "no language" while the language directory is still loading.
   const hasLanguage = languagePosition > 0;
-  const [sessionId, setSessionId] = useState(() =>
-    hasLanguage
-      ? initSession('playground', {
-          // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
-          editorValue: editorTabs[0]?.value ?? '',
-          chapter: languagePosition,
-        })
-      : undefined,
-  );
+  const sessionId = useRef<string | undefined>(undefined);
   const [users, setUsers] = useState<Record<string, SharedbAceUser>>({});
 
   // Playground hotkeys
@@ -306,13 +210,11 @@ function Playground(props: PlaygroundProps) {
     if (!hasLanguage) {
       return;
     }
-    setSessionId(
-      initSession('playground', {
-        // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
-        editorValue: editorTabs[0]?.value ?? '',
-        chapter: languagePosition,
-      }),
-    );
+    sessionId.current = initSession('playground', {
+      // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
+      editorValue: editorTabs[0]?.value ?? '',
+      chapter: languagePosition,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editorSessionId, hasLanguage, sessionLanguage]);
 
@@ -391,14 +293,11 @@ function Playground(props: PlaygroundProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLanguageDirectoryLoaded]);
 
-  const pushLog = useCallback(
-    (newInput: Input) => {
-      if (sessionId) {
-        log(sessionId, newInput);
-      }
-    },
-    [sessionId],
-  );
+  const pushLog = useCallback((newInput: Input) => {
+    if (sessionId.current) {
+      log(sessionId.current, newInput);
+    }
+  }, []);
 
   const autorunButtonHandlers = useMemo(() => {
     return {
@@ -538,9 +437,9 @@ function Playground(props: PlaygroundProps) {
       <ControlBarShareButton
         handleGenerateLz={() => dispatch(generateLzString())}
         handleShortenURL={s => dispatch(shortenURL(s))}
-        handleUpdateShortURL={s => dispatch(updateShortURL(s))}
+        handleResetShareLink={() => dispatch(resetShareLink())}
         queryString={qs}
-        shortURL={shortURL}
+        shareLink={shareLink}
         isSicp={isSicpEditor}
         key="share"
       />
@@ -552,7 +451,7 @@ function Playground(props: PlaygroundProps) {
     queryString,
     selectedEvaluatorId,
     selectedLanguageId,
-    shortURL,
+    shareLink,
   ]);
 
   // Language Directory's foldersEnabled (defaults to true when the field is
@@ -685,8 +584,6 @@ function Playground(props: PlaygroundProps) {
   // Python §1 ⇌ §2). Not stepper-specific: any tab tied to the previous language — a plugin-provided
   // one, or one only some languages offer, like the Stepper — may not exist or apply to the new one,
   // so unconditionally falling back avoids stranding the user on a tab that no longer makes sense.
-  // (The legacy Source/full-JS/Java/C chapter-and-variant picker already does this: its `chapterSelect`
-  // saga dispatches `resetSideContent` whenever the chapter or variant actually changes.)
   const previousSelectedLanguageIdRef = useRef(selectedLanguageId);
   useEffect(() => {
     // The directory auto-selects the first language on startup (see `LanguageDirectorySaga`); that
@@ -749,9 +646,7 @@ function Playground(props: PlaygroundProps) {
     playgroundIntroductionTab,
     usingRemoteExecution,
     isSicpEditor,
-    output,
     workspaceLocation,
-    dispatch,
     hasDocumentation,
     toolTabs,
     remoteExecutionTab,
@@ -828,7 +723,7 @@ function Playground(props: PlaygroundProps) {
     (editorTabIndex: number, breakpoints: string[]) => {
       handleSetEditorBreakpoints(editorTabIndex, breakpoints);
     },
-    [dispatch, workspaceLocation, handleSetEditorBreakpoints],
+    [handleSetEditorBreakpoints],
   );
 
   // Unlike the other remote-execution disables above (chapter/language switching, visualizer tabs -
@@ -900,7 +795,7 @@ function Playground(props: PlaygroundProps) {
     disableScrolling: isSicpEditor,
   };
 
-  const sideBarProps: { tabs: SideBarTab[] } = useMemo(() => {
+  const sideBarProps: { tabs: SideBarTab<SideContentType>[] } = useMemo(() => {
     // The sidebar is rendered if and only if there is at least one tab present.
     // Because whether the sidebar is rendered or not affects the sidebar resizing
     // logic, we cannot defer the decision on which sidebar tabs should be rendered

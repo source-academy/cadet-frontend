@@ -6,7 +6,7 @@ import SourceAcademyGame from '../../SourceAcademyGame';
 import { createButton } from '../../utils/ButtonUtils';
 import { createBitmapText } from '../../utils/TextUtils';
 import { callGameManagerOnTxtLoad } from '../../utils/TxtLoaderUtils';
-import ChapterSelect from './ChapterSelect';
+import type ChapterSelect from './ChapterSelect';
 import chapConstants, { chapterIndexStyle, chapterTitleStyle } from './ChapterSelectConstants';
 
 /**

@@ -19,7 +19,7 @@ export type CodeVersion = CodeVersionMetadata & {
   readonly code: string;
 };
 
-export type VersionHistoryState = {
+type VersionHistoryState = {
   readonly versions: CodeVersionMetadata[];
   readonly selectedVersion: CodeVersionMetadata | null;
   readonly selectedVersionCode: string | null;
@@ -54,7 +54,7 @@ type GradingWorkspaceState = GradingWorkspaceAttr & WorkspaceState;
 
 export type PlaygroundWorkspaceState = WorkspaceState;
 
-export type SicpWorkspaceState = PlaygroundWorkspaceState;
+type SicpWorkspaceState = PlaygroundWorkspaceState;
 
 export type WorkspaceManagerState = {
   readonly assessment: AssessmentWorkspaceState;
@@ -81,17 +81,13 @@ export type WorkspaceState = {
   readonly editorSessionId: string;
   readonly sessionDetails: { docId: string; readOnly: boolean; owner: boolean } | null;
   readonly editorTestcases: Testcase[];
-  readonly execTime: number;
   readonly isRunning: boolean;
   readonly isWaitingForInput: boolean;
-  readonly enableDebugging: boolean;
-  readonly isEditorReadonly: boolean;
   readonly output: InterpreterOutput[];
   readonly replHistory: ReplHistory;
   readonly replValue: string;
   readonly hasTokenCounter: boolean;
   readonly tokenCount: integer;
-  readonly customNotification: string;
   readonly sharedbConnected: boolean;
   readonly updateUserRoleCallback: (id: string, newRole: CollabEditingAccess) => void;
   readonly versionHistory: VersionHistoryState;
@@ -106,9 +102,4 @@ type ReplHistory = {
 
 export type SubmissionsTableFilters = {
   columnFilters: { id: string; value: unknown }[];
-};
-
-export type TeamFormationsTableFilters = {
-  columnFilters: { id: string; value: unknown }[];
-  globalFilter: string | null;
 };

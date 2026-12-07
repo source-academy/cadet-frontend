@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useNavigate } from 'react-router';
-import { useSession } from 'src/commons/utils/Hooks';
+import { useSession } from 'src/commons/hooks/useSession';
 
 function Login() {
   const { isLoggedIn, courseId } = useSession();

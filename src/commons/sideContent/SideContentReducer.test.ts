@@ -9,19 +9,19 @@ describe('alertSideContent', () => {
   test('alerts a tab that is not open', () => {
     const state = SideContentReducer(
       defaultSideContentManager,
-      alertSideContent(SideContentType.htmlDisplay, 'playground'),
+      alertSideContent(SideContentType.testcases, 'playground'),
     );
-    expect(state.playground.alerts).toEqual([SideContentType.htmlDisplay]);
+    expect(state.playground.alerts).toEqual([SideContentType.testcases]);
   });
 
   test('does not alert the tab that is open', () => {
     const open = SideContentReducer(
       defaultSideContentManager,
-      visitSideContent(SideContentType.htmlDisplay, undefined, 'playground'),
+      visitSideContent(SideContentType.testcases, undefined, 'playground'),
     );
     const state = SideContentReducer(
       open,
-      alertSideContent(SideContentType.htmlDisplay, 'playground'),
+      alertSideContent(SideContentType.testcases, 'playground'),
     );
     expect(state.playground.alerts).toEqual([]);
   });
@@ -29,23 +29,23 @@ describe('alertSideContent', () => {
   test('alerts a tab only once', () => {
     const once = SideContentReducer(
       defaultSideContentManager,
-      alertSideContent(SideContentType.htmlDisplay, 'playground'),
+      alertSideContent(SideContentType.testcases, 'playground'),
     );
     const twice = SideContentReducer(
       once,
-      alertSideContent(SideContentType.htmlDisplay, 'playground'),
+      alertSideContent(SideContentType.testcases, 'playground'),
     );
-    expect(twice.playground.alerts).toEqual([SideContentType.htmlDisplay]);
+    expect(twice.playground.alerts).toEqual([SideContentType.testcases]);
   });
 
   test('visiting a tab clears its alert', () => {
     const alerted = SideContentReducer(
       defaultSideContentManager,
-      alertSideContent(SideContentType.htmlDisplay, 'playground'),
+      alertSideContent(SideContentType.testcases, 'playground'),
     );
     const state = SideContentReducer(
       alerted,
-      visitSideContent(SideContentType.htmlDisplay, undefined, 'playground'),
+      visitSideContent(SideContentType.testcases, undefined, 'playground'),
     );
     expect(state.playground.alerts).toEqual([]);
   });

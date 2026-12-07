@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import { setLocalStorage } from 'src/commons/hooks/useLocalStorageState';
-import { useAppSelector } from 'src/commons/utils/Hooks';
 import { parseArr, ParseJsonError } from 'src/features/sicp/parser/ParseJson';
 import { queries } from 'src/queryKeys';
 

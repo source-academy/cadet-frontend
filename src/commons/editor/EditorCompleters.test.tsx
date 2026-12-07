@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react';
 import { require as acequire } from 'ace-builds/src-noconflict/ace';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
-import { createStore } from 'src/pages/createStore';
+import { createStore } from 'src/commons/application/store';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import {

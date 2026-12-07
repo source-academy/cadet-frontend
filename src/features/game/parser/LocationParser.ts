@@ -8,7 +8,7 @@ import BoundingBoxParser from './BoundingBoxParser';
 import CharacterParser from './CharacterParser';
 import MusicParser from './MusicParser';
 import ObjectParser from './ObjectParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 import { GameEntityType } from './ParserValidator';
 
@@ -25,7 +25,7 @@ export default class LocationParser {
    * @param locationBody The entire body of the location as string array
    */
   public static parse(locationId: LocationId, locationBody: string[]) {
-    const location = Parser.checkpoint.map.getLocationAtId(locationId);
+    const location = ParserContext.checkpoint.map.getLocationAtId(locationId);
     const locationParagraphs = StringUtils.splitToParagraph(locationBody);
 
     locationParagraphs.forEach(([header, body]: [string, string[]]) => {
@@ -56,19 +56,19 @@ export default class LocationParser {
         break;
       case 'nav':
         configValues.forEach(otherLocationId => {
-          Parser.validator.assertEntityType(GameEntityType.locations, otherLocationId);
+          ParserContext.validator.assertEntityType(GameEntityType.locations, otherLocationId);
           location.navigation.add(otherLocationId);
         });
         break;
       case 'back':
         configValues.forEach(backLocationId => {
-          Parser.validator.assertEntityType(GameEntityType.locations, backLocationId);
+          ParserContext.validator.assertEntityType(GameEntityType.locations, backLocationId);
           location.back = backLocationId;
         });
         break;
       case 'talkTopics': {
         const talkTopics = configValues;
-        Parser.validator.assertItemTypes(GameItemType.dialogues, talkTopics);
+        ParserContext.validator.assertItemTypes(GameItemType.dialogues, talkTopics);
         location.talkTopics = new Set(talkTopics);
         break;
       }
@@ -76,7 +76,7 @@ export default class LocationParser {
         const [previewPath] = configValues;
         if (previewPath) {
           const previewKey = '/preview' + previewPath;
-          Parser.checkpoint.map.addMapAsset(previewKey, {
+          ParserContext.checkpoint.map.addMapAsset(previewKey, {
             type: AssetType.Image,
             key: location.id + 'Preview',
             path: previewPath,

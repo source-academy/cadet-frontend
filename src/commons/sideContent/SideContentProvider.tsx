@@ -10,7 +10,7 @@ import type {
   SideContentTabId,
 } from './SideContentTypes';
 
-type SideContentProviderProps = {
+type Props = {
   tabs?: PredefinedTabs;
   children: (args: {
     tabs: SideContentTab[];
@@ -43,14 +43,14 @@ type SideContentProviderProps = {
  *
  * If not, the component, will automatically handle dispatching events to the Redux store
  */
-export default function SideContentProvider({
+function SideContentProvider({
   tabs,
   defaultTab,
   children,
   onChange,
   selectedTab: propsSelectedTab,
   workspaceLocation,
-}: SideContentProviderProps) {
+}: Props) {
   const { alerts, height, setSelectedTab, selectedTab } = useSideContent(
     workspaceLocation,
     defaultTab,
@@ -92,3 +92,5 @@ export default function SideContentProvider({
     height,
   });
 }
+
+export default SideContentProvider;

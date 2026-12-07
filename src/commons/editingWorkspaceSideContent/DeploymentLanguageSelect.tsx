@@ -1,8 +1,7 @@
 import { Button, Classes, MenuItem } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { type ItemRenderer, Select } from '@blueprintjs/select';
-
-import { useAppSelector } from '../utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 type LanguageChoice = { chapter: number; name: string };
 

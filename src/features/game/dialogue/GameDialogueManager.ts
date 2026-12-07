@@ -13,6 +13,9 @@ import DialogueGenerator from './GameDialogueGenerator';
 import DialogueRenderer from './GameDialogueRenderer';
 import DialogueSpeakerRenderer from './GameDialogueSpeakerRenderer';
 
+const MINIMUM_SKIP_LINE_DELAY_MS = 500;
+const SKIP_DELAY_PER_CHARACTER_MS = 8;
+
 /**
  * Given a dialogue Id, this manager renders the correct dialogue.
  * It displays the lines, speakers, and performs actions
@@ -209,7 +212,15 @@ export default class DialogueManager {
           break;
         }
 
-        await new Promise(resolve => setTimeout(resolve, Math.max(500, nextLine.line.length * 8)));
+        await new Promise(resolve =>
+          setTimeout(
+            resolve,
+            Math.max(
+              MINIMUM_SKIP_LINE_DELAY_MS,
+              nextLine.line.length * SKIP_DELAY_PER_CHARACTER_MS,
+            ),
+          ),
+        );
       }
     } finally {
       this.isSkipping = false;

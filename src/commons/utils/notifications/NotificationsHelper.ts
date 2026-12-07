@@ -1,10 +1,11 @@
 import { Intent, type ToastProps } from '@blueprintjs/core';
 
 import { notification } from './createNotification';
+import { DEFAULT_NOTIFICATION_TIMEOUT_MS } from './notificationConstants';
 
 export const showSuccessMessage = (
   message: string | React.ReactElement,
-  timeout: number = 2000,
+  timeout: number = DEFAULT_NOTIFICATION_TIMEOUT_MS,
   key?: string,
 ) =>
   notification.show(
@@ -18,7 +19,7 @@ export const showSuccessMessage = (
 
 export const showWarningMessage = (
   message: string | React.ReactElement,
-  timeout: number = 2000,
+  timeout: number = DEFAULT_NOTIFICATION_TIMEOUT_MS,
   key?: string,
 ) =>
   notification.show(
@@ -32,7 +33,7 @@ export const showWarningMessage = (
 
 export const showDangerMessage = (
   message: string | React.ReactElement,
-  timeout: number = 2000,
+  timeout: number = DEFAULT_NOTIFICATION_TIMEOUT_MS,
   key?: string,
 ) =>
   notification.show(

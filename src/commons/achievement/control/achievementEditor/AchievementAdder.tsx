@@ -1,7 +1,6 @@
 import { Button } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { useContext } from 'react';
-import { AchievementContext } from 'src/features/achievement/AchievementConstants';
+import { useAchievementDraftActions } from 'src/features/achievement/AchievementDraftContext';
 
 import { achievementTemplate } from './AchievementTemplate';
 
@@ -11,9 +10,9 @@ type Props = {
 };
 
 function AchievementAdder({ allowNewUuid, setNewUuid }: Props) {
-  const inferencer = useContext(AchievementContext);
+  const draft = useAchievementDraftActions();
 
-  const addAchievement = () => setNewUuid(inferencer.insertAchievement(achievementTemplate));
+  const addAchievement = () => setNewUuid(draft.insertAchievement(achievementTemplate));
 
   return (
     <Button

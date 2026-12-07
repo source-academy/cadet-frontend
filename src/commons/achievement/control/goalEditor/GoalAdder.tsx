@@ -1,7 +1,6 @@
 import { Button } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
-import { useContext } from 'react';
-import { AchievementContext } from 'src/features/achievement/AchievementConstants';
+import { useAchievementDraftActions } from 'src/features/achievement/AchievementDraftContext';
 
 import { goalDefinitionTemplate } from './GoalTemplate';
 
@@ -11,9 +10,9 @@ type Props = {
 };
 
 function GoalAdder({ allowNewUuid, setNewUuid }: Props) {
-  const inferencer = useContext(AchievementContext);
+  const draft = useAchievementDraftActions();
 
-  const addGoal = () => setNewUuid(inferencer.insertGoalDefinition(goalDefinitionTemplate));
+  const addGoal = () => setNewUuid(draft.insertGoalDefinition(goalDefinitionTemplate));
 
   return (
     <Button

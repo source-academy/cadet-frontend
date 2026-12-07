@@ -1,8 +1,5 @@
+import { AuthProviderType } from '../auth/authTypes';
 import Constants from './Constants';
-
-export enum AuthProviderType {
-  OAUTH2 = 'OAUTH2',
-}
 
 export function computeEndpointUrl(providerId: string, forVscode?: boolean): string | undefined {
   const ep = Constants.authProviders.get(providerId);

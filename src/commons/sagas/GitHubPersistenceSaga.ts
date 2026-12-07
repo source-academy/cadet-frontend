@@ -3,13 +3,14 @@ import type {
   GetResponseTypeFromEndpointMethod,
 } from '@octokit/types';
 import { call, put, select } from 'redux-saga/effects';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 import GitHubActions from 'src/features/github/GitHubActions';
 
 import * as GitHubUtils from '../../features/github/GitHubUtils';
 import { getGitHubOctokitInstance } from '../../features/github/GitHubUtils';
-import { store } from '../../pages/createStore';
 import SessionActions from '../application/actions/SessionActions';
 import type { OverallState } from '../application/ApplicationTypes';
+import { store } from '../application/store';
 import FileExplorerDialog, {
   type FileExplorerDialogProps,
 } from '../gitHubOverlay/FileExplorerDialog';
@@ -21,7 +22,7 @@ import { promisifyDialog } from '../utils/DialogHelper';
 import { showSuccessMessage } from '../utils/notifications/NotificationsHelper';
 import type { EditorTabState } from '../workspace/WorkspaceTypes';
 
-export const GitHubPersistenceSaga = combineSagaHandlers({
+const GitHubPersistenceSaga = combineSagaHandlers({
   [SessionActions.loginGitHub.type]: githubLoginSaga,
   [SessionActions.logoutGitHub.type]: githubLogoutSaga,
   [GitHubActions.githubOpenFile.type]: githubOpenFileSaga,
@@ -40,7 +41,7 @@ function* githubLoginSaga() {
   broadcastChannel.onmessage = receivedMessage => {
     store.dispatch(actions.setGitHubOctokitObject(receivedMessage.data));
     store.dispatch(actions.setGitHubAccessToken(receivedMessage.data));
-    showSuccessMessage('Logged in to GitHub', 1000);
+    showSuccessMessage('Logged in to GitHub', BRIEF_NOTIFICATION_TIMEOUT_MS);
   };
 
   if (!Constants.githubClientId) {
@@ -56,7 +57,7 @@ function* githubLoginSaga() {
 
 function* githubLogoutSaga() {
   yield put(actions.removeGitHubOctokitObjectAndAccessToken());
-  yield call(showSuccessMessage, `Logged out from GitHub`, 1000);
+  yield call(showSuccessMessage, `Logged out from GitHub`, BRIEF_NOTIFICATION_TIMEOUT_MS);
 }
 
 function* githubOpenFileSaga(): any {

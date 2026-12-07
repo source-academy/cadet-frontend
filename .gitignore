@@ -5,7 +5,6 @@
 
 # testing
 /coverage
-.coverage-fix.tmp
 
 # production
 /build
@@ -37,6 +36,7 @@ terraform*
 
 npm-debug.log*
 .eslintcache
+.cache/eslint.json
 yarn-error.log
 
 # emacs backup files

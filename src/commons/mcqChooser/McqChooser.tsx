@@ -1,7 +1,7 @@
 import { Button, Card, Intent } from '@blueprintjs/core';
 
 import type { IMCQQuestion } from '../assessment/AssessmentTypes';
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 export type McqChooserProps = {

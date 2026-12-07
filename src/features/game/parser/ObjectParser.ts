@@ -4,7 +4,7 @@ import { GameItemType } from '../location/GameMapTypes';
 import type { ObjectProperty } from '../objects/GameObjectTypes';
 import StringUtils from '../utils/StringUtils';
 import ActionParser from './ActionParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 
 /**
  * This class parses object CSV's into Object Properties
@@ -73,7 +73,7 @@ export default class ObjectParser {
       objectDetails,
       ',',
     );
-    Parser.validator.registerId(objectId);
+    ParserContext.validator.registerId(objectId);
 
     const objectProperty: ObjectProperty = {
       assetKey: this.objectAssetKey(shortPath),
@@ -88,7 +88,7 @@ export default class ObjectParser {
       leadTo: '',
     };
 
-    Parser.checkpoint.map.addMapAsset(this.objectAssetKey(shortPath), {
+    ParserContext.checkpoint.map.addMapAsset(this.objectAssetKey(shortPath), {
       type: AssetType[type as keyof typeof AssetType] || AssetType.Image,
       key: objectId,
       path: this.objectPath(shortPath),
@@ -102,9 +102,9 @@ export default class ObjectParser {
       },
     });
 
-    Parser.checkpoint.map.setItemInMap(GameItemType.objects, objectId, objectProperty);
+    ParserContext.checkpoint.map.setItemInMap(GameItemType.objects, objectId, objectProperty);
     if (addToLoc) {
-      Parser.checkpoint.map.addItemToLocation(locationId, GameItemType.objects, objectId);
+      ParserContext.checkpoint.map.addItemToLocation(locationId, GameItemType.objects, objectId);
     }
 
     return objectProperty;

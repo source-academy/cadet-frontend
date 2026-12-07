@@ -12,7 +12,8 @@ import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 import SessionActions from '../application/actions/SessionActions';
 import type {
@@ -32,24 +33,23 @@ import ControlBarPreviousButton from '../controlBar/ControlBarPreviousButton';
 import ControlBarQuestionViewButton from '../controlBar/ControlBarQuestionViewButton';
 import ControlBarResetButton from '../controlBar/ControlBarResetButton';
 import ControlBarRunButton from '../controlBar/ControlBarRunButton';
-import ControlButtonSaveButton from '../controlBar/ControlBarSaveButton';
+import ControlBarSaveButton from '../controlBar/ControlBarSaveButton';
 import ControlBarToggleEditModeButton from '../controlBar/ControlBarToggleEditModeButton';
-import ControlButton from '../ControlButton';
 import { AutograderTab } from '../editingWorkspaceSideContent/EditingWorkspaceSideContentAutograderTab';
 import DeploymentTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentDeploymentTab';
 import GradingTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentGradingTab';
 import ManageQuestionTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentManageQuestionTab';
 import MCQQuestionTemplateTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentMcqQuestionTemplateTab';
 import ProgrammingQuestionTemplateTab from '../editingWorkspaceSideContent/EditingWorkspaceSideContentProgrammingQuestionTemplateTab';
-import { TextAreaContent } from '../editingWorkspaceSideContent/EditingWorkspaceSideContentTextAreaContent';
-import { convertEditorTabStateToProps } from '../editor/EditorContainer';
-import Markdown from '../Markdown';
+import TextAreaContent from '../editingWorkspaceSideContent/EditingWorkspaceSideContentTextAreaContent';
+import { convertEditorTabStateToProps } from '../editor/editorTabs';
 import type { SideContentProps } from '../sideContent/SideContent';
 import { changeSideContentHeight, resetSideContent } from '../sideContent/SideContentActions';
 import { useSideContent } from '../sideContent/SideContentHelper';
 import type { SideContentTab } from '../sideContent/SideContentTypes';
 import { SideContentType } from '../sideContent/SideContentTypes';
-import { useAppSelector } from '../utils/Hooks';
+import ControlButton from '../ui/ControlButton';
+import Markdown from '../ui/Markdown';
 import Workspace, { type WorkspaceProps } from '../workspace/Workspace';
 import WorkspaceActions from '../workspace/WorkspaceActions';
 import type { WorkspaceLocation, WorkspaceState } from '../workspace/WorkspaceTypes';
@@ -71,11 +71,13 @@ export type EditingWorkspaceProps = {
 const workspaceLocation = 'assessment' satisfies WorkspaceLocation;
 
 function EditingWorkspace(props: EditingWorkspaceProps) {
-  const [assessment, setAssessment] = useState(retrieveLocalAssessment());
+  const [assessment, setAssessment] = useState(retrieveLocalAssessment);
   const [editingMode, setEditingMode] = useState('question');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showResetTemplateOverlay, setShowResetTemplateOverlay] = useState(false);
-  const [originalMaxXp, setOriginalMaxXp] = useState(0);
+  const [originalMaxXp, setOriginalMaxXp] = useState(
+    () => assessment?.questions.reduce((total, question) => total + question.maxXp, 0) ?? 0,
+  );
   const navigate = useNavigate();
 
   const {
@@ -90,25 +92,6 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
   } = useAppSelector(store => store.workspaces[workspaceLocation]);
 
   const { selectedTab } = useSideContent(workspaceLocation);
-
-  /**
-   * After mounting (either an older copy of the assessment
-   * or a loading screen), try to fetch a newer assessment,
-   * and show the briefing.
-   */
-  useEffect(() => {
-    if (assessment) {
-      resetWorkspaceValues();
-      setOriginalMaxXp(getMaxXp());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  /**
-   * Once there is an update (due to the assessment being fetched), check
-   * if a workspace reset is needed.
-   */
-  useEffect(() => checkWorkspaceReset());
 
   const dispatch = useAppDispatch();
   const {
@@ -177,16 +160,6 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     [handleEditorValueChange],
   );
 
-  if (assessment === null || assessment!.questions.length === 0) {
-    return (
-      <NonIdealState
-        className={classNames('WorkspaceParent', Classes.DARK)}
-        description="Getting mission ready..."
-        icon={<Spinner size={SpinnerSize.LARGE} />}
-      />
-    );
-  }
-
   /* If questionId is out of bounds, set it within range. */
   const formatedQuestionId = () => {
     let questionId = props.questionId;
@@ -197,6 +170,111 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     }
     return questionId;
   };
+
+  // Clear out any module tabs left over from the previous question.
+  const clearSideContent = () => dispatch(resetSideContent(workspaceLocation));
+
+  const resetWorkspaceValues = () => {
+    const question: Question = assessment!.questions[formatedQuestionId()];
+    let editorValue: string;
+    let programPrependValue = '';
+    let programPostpendValue = '';
+    if (question.type === QuestionTypes.programming) {
+      if (question.editorValue) {
+        editorValue = question.editorValue;
+      } else {
+        editorValue = (question as IProgrammingQuestion).solutionTemplate as string;
+      }
+      programPrependValue = (question as IProgrammingQuestion).prepend;
+      programPostpendValue = (question as IProgrammingQuestion).postpend;
+    } else {
+      editorValue = '//If you see this, this is a bug. Please report bug.';
+    }
+
+    handleResetWorkspace({
+      // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
+      editorTabs: [
+        {
+          value: editorValue,
+          highlightedLines: [],
+          breakpoints: [],
+        },
+      ],
+      programPrependValue,
+      programPostpendValue,
+    });
+    // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
+    handleEditorValueChange(0, editorValue);
+  };
+
+  const getMaxXp = () => {
+    let xp = 0;
+    const questions = assessment!.questions;
+    for (const question of questions) {
+      xp += question.maxXp;
+    }
+    return xp as number;
+  };
+
+  /**
+   * Checks if there is a need to reset the workspace, then executes
+   * a dispatch (in the props) if needed.
+   */
+  function checkWorkspaceReset() {
+    /* Don't reset workspace if assessment not fetched yet. */
+    if (!assessment || assessment.questions.length === 0) {
+      return;
+    }
+
+    /* Reset assessment if it has changed.*/
+    const assessmentId = -1;
+    const questionId = formatedQuestionId();
+
+    if (storedAssessmentId !== assessmentId || storedQuestionId !== questionId) {
+      resetWorkspaceValues();
+      handleUpdateCurrentAssessmentId(assessmentId, questionId);
+      handleUpdateHasUnsavedChanges(false);
+      clearSideContent();
+    }
+  }
+
+  if (
+    assessment &&
+    assessment.questions.length > 0 &&
+    hasUnsavedChanges &&
+    (storedAssessmentId !== -1 || storedQuestionId !== formatedQuestionId())
+  ) {
+    setAssessment(retrieveLocalAssessment());
+    setHasUnsavedChanges(false);
+  }
+
+  /**
+   * After mounting (either an older copy of the assessment
+   * or a loading screen), try to fetch a newer assessment,
+   * and show the briefing.
+   */
+  useEffect(() => {
+    if (assessment) {
+      resetWorkspaceValues();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /**
+   * Once there is an update (due to the assessment being fetched), check
+   * if a workspace reset is needed.
+   */
+  useEffect(() => checkWorkspaceReset());
+
+  if (assessment === null || assessment!.questions.length === 0) {
+    return (
+      <NonIdealState
+        className={classNames('WorkspaceParent', Classes.DARK)}
+        description="Getting mission ready..."
+        icon={<Spinner size={SpinnerSize.LARGE} />}
+      />
+    );
+  }
 
   /**
    * Resets to last save.
@@ -239,68 +317,6 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     </Dialog>
   );
 
-  /**
-   * Checks if there is a need to reset the workspace, then executes
-   * a dispatch (in the props) if needed.
-   */
-  function checkWorkspaceReset() {
-    /* Don't reset workspace if assessment not fetched yet. */
-    if (assessment === undefined) {
-      return;
-    }
-
-    /* Reset assessment if it has changed.*/
-    const assessmentId = -1;
-    const questionId = formatedQuestionId();
-
-    if (storedAssessmentId !== assessmentId || storedQuestionId !== questionId) {
-      resetWorkspaceValues();
-      handleUpdateCurrentAssessmentId(assessmentId, questionId);
-      handleUpdateHasUnsavedChanges(false);
-      if (hasUnsavedChanges) {
-        setAssessment(retrieveLocalAssessment());
-        setHasUnsavedChanges(false);
-      }
-      clearSideContent();
-    }
-  }
-
-  // Clear out any module tabs left over from the previous question.
-  const clearSideContent = () => dispatch(resetSideContent(workspaceLocation));
-
-  const resetWorkspaceValues = () => {
-    const question: Question = assessment!.questions[formatedQuestionId()];
-    let editorValue: string;
-    let programPrependValue = '';
-    let programPostpendValue = '';
-    if (question.type === QuestionTypes.programming) {
-      if (question.editorValue) {
-        editorValue = question.editorValue;
-      } else {
-        editorValue = (question as IProgrammingQuestion).solutionTemplate as string;
-      }
-      programPrependValue = (question as IProgrammingQuestion).prepend;
-      programPostpendValue = (question as IProgrammingQuestion).postpend;
-    } else {
-      editorValue = '//If you see this, this is a bug. Please report bug.';
-    }
-
-    handleResetWorkspace({
-      // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
-      editorTabs: [
-        {
-          value: editorValue,
-          highlightedLines: [],
-          breakpoints: [],
-        },
-      ],
-      programPrependValue,
-      programPostpendValue,
-    });
-    // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
-    handleEditorValueChange(0, editorValue);
-  };
-
   const handleTestcaseEval = (testcase: Testcase) => {
     const editorTestcases = [testcase];
     handleUpdateWorkspace({ editorTestcases });
@@ -326,10 +342,16 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
 
   const handleSave = () => {
     // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
-    assessment!.questions[formatedQuestionId()].editorValue = editorTabs[0].value;
-    setAssessment(assessment);
+    const questionId = formatedQuestionId();
+    const updatedAssessment = {
+      ...assessment!,
+      questions: assessment!.questions.map((question, index) =>
+        index === questionId ? { ...question, editorValue: editorTabs[0].value } : question,
+      ),
+    };
+    setAssessment(updatedAssessment);
     setHasUnsavedChanges(false);
-    storeLocalAssessment(assessment);
+    storeLocalAssessment(updatedAssessment);
     handleSaveXp();
   };
 
@@ -337,23 +359,11 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     const curXp = getMaxXp();
     const changeXp = curXp - originalMaxXp;
     if (changeXp !== 0) {
-      const overview = props.assessmentOverview;
-      if (changeXp !== 0) {
-        overview.maxXp = curXp;
-      }
+      const overview = { ...props.assessmentOverview, maxXp: curXp };
       setOriginalMaxXp(curXp);
       props.updateAssessmentOverview(overview);
       storeLocalAssessmentOverview(overview);
     }
-  };
-
-  const getMaxXp = () => {
-    let xp = 0;
-    const questions = assessment!.questions;
-    for (const question of questions) {
-      xp += question.maxXp;
-    }
-    return xp as number;
   };
   const updateEditAssessmentState = (assessmentVal: Assessment) => {
     setAssessment(assessmentVal);
@@ -589,7 +599,7 @@ function EditingWorkspace(props: EditingWorkspaceProps) {
     );
 
     const saveButton = (
-      <ControlButtonSaveButton
+      <ControlBarSaveButton
         hasUnsavedChanges={hasUnsavedChanges}
         onClickSave={handleSave}
         key="save"

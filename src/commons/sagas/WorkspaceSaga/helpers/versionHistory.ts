@@ -11,6 +11,9 @@ import WorkspaceActions from '../../../workspace/WorkspaceActions';
 import type { WorkspaceLocation } from '../../../workspace/WorkspaceTypes';
 import { getVersionCode, getVersionHistory, updateVersionName } from '../../RequestsSaga';
 
+const WORKSPACE_REQUEST_TIMEOUT_MS = 30_000;
+const AUTOSAVE_DEBOUNCE_MS = 3_000;
+
 /**
  * Checks whether autosave is enabled for the current assessment workspace.
  * Defaults to false if the config cannot be found.
@@ -236,7 +239,7 @@ export function* restoreVersionSaga(
         action.type === WorkspaceActions.receiveVersionHistory.type &&
         action.payload.workspaceLocation === workspaceLocation,
     ),
-    timeout: delay(30000),
+    timeout: delay(WORKSPACE_REQUEST_TIMEOUT_MS),
   });
 
   // Name the restored version as "(name)-restored"
@@ -314,7 +317,7 @@ function* performAutoSave(workspaceLocation: WorkspaceLocation): SagaIterator {
           action.payload.workspaceLocation === workspaceLocation &&
           action.payload.isAutoSaving === false,
       ),
-      timeout: delay(30000),
+      timeout: delay(WORKSPACE_REQUEST_TIMEOUT_MS),
     });
   }
 
@@ -366,7 +369,7 @@ function* performAutoSave(workspaceLocation: WorkspaceLocation): SagaIterator {
           action.payload.workspaceLocation === workspaceLocation &&
           (action.payload.saveStatus === 'saved' || action.payload.saveStatus === 'saveFailed'),
       ),
-      timeout: delay(30000),
+      timeout: delay(WORKSPACE_REQUEST_TIMEOUT_MS),
     });
 
     if (!saveAction || saveAction.payload.saveStatus === 'saveFailed') {
@@ -385,7 +388,7 @@ function* performAutoSave(workspaceLocation: WorkspaceLocation): SagaIterator {
  */
 export function* watchAutoSave() {
   yield debounce(
-    3000,
+    AUTOSAVE_DEBOUNCE_MS,
     WorkspaceActions.updateEditorValue.type,
     function* (action: ReturnType<typeof WorkspaceActions.updateEditorValue>) {
       const { workspaceLocation } = action.payload;

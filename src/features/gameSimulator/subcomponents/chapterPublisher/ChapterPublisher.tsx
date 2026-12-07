@@ -1,6 +1,6 @@
 import { Classes } from '@blueprintjs/core';
-import { memo, useState } from 'react';
-import { useRequest } from 'src/commons/utils/Hooks';
+import { useState } from 'react';
+import { useRequest } from 'src/commons/hooks/useRequest';
 import { defaultChapter } from 'src/features/gameSimulator/GameSimulatorConstants';
 import { fetchChapters, fetchTextAssets } from 'src/features/gameSimulator/GameSimulatorService';
 import type { ChapterDetail } from 'src/features/gameSimulator/GameSimulatorTypes';
@@ -47,4 +47,4 @@ function ChapterPublisher() {
   );
 }
 
-export default memo(ChapterPublisher, () => true);
+export default ChapterPublisher;

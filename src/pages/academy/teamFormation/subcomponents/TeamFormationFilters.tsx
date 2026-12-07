@@ -1,6 +1,6 @@
 import type { ColumnFilter, ColumnFiltersState } from '@tanstack/react-table';
-import GradingFlex from 'src/commons/grading/GradingFlex';
 
+import Flex from '../../../../commons/ui/Flex';
 import { FilterBadge } from './TeamFormationBadges';
 
 type TeamFormationFiltersProps = {
@@ -10,11 +10,11 @@ type TeamFormationFiltersProps = {
 
 function TeamFormationFilters({ filters, onFilterRemove }: TeamFormationFiltersProps) {
   return (
-    <GradingFlex justifyContent="flex-start" style={{ columnGap: '0.25rem' }}>
+    <Flex justifyContent="flex-start" style={{ columnGap: '0.25rem' }}>
       {filters.map(filter => (
         <FilterBadge filter={filter} onRemove={onFilterRemove} key={filter.id} />
       ))}
-    </GradingFlex>
+    </Flex>
   );
 }
 

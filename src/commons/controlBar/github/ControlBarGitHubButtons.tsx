@@ -1,10 +1,10 @@
 import { ButtonGroup, Classes, Intent, Popover, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { Octokit } from '@octokit/rest';
-import { useResponsive } from 'src/commons/utils/Hooks';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import type { GitHubSaveInfo } from '../../../features/github/GitHubTypes';
-import ControlButton from '../../ControlButton';
+import ControlButton from '../../ui/ControlButton';
 
 type Props = {
   isFolderModeEnabled: boolean;

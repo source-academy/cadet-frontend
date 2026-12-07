@@ -1,20 +1,20 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
-import ControlButtonSaveButton from './ControlBarSaveButton';
+import ControlBarSaveButton from './ControlBarSaveButton';
 
 test('renders save button', () => {
-  render(<ControlButtonSaveButton key="save" onClickSave={vi.fn()} />);
+  render(<ControlBarSaveButton key="save" onClickSave={vi.fn()} />);
   expect(screen.getByText('Save')).toBeDefined();
 });
 
 test('renders save button with unsaved changes', () => {
-  render(<ControlButtonSaveButton key="save" hasUnsavedChanges onClickSave={vi.fn()} />);
+  render(<ControlBarSaveButton key="save" hasUnsavedChanges onClickSave={vi.fn()} />);
   expect(screen.getByText('Save')).toBeDefined();
 });
 
 test('renders disabled save button', () => {
-  render(<ControlButtonSaveButton key="save" isDisabled onClickSave={vi.fn()} />);
+  render(<ControlBarSaveButton key="save" isDisabled onClickSave={vi.fn()} />);
   const button = screen.getByRole('button');
   expect(button).toBeDefined();
 });

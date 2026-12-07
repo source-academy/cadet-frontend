@@ -1,12 +1,14 @@
 import { IconNames } from '@blueprintjs/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { Role } from 'src/commons/application/ApplicationTypes';
-import { useAppDispatch, useAppSelector, useResponsive, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
+import { useSession } from 'src/commons/hooks/useSession';
 
 import AchievementFilter from '../../../commons/achievement/AchievementFilter';
 import AchievementManualEditor from '../../../commons/achievement/AchievementManualEditor';
 import AchievementOverview from '../../../commons/achievement/AchievementOverview';
-import AchievementTask from '../../../commons/achievement/AchievementTask';
 import AchievementView from '../../../commons/achievement/AchievementView';
 import AchievementInferencer from '../../../commons/achievement/utils/AchievementInferencer';
 import insertFakeAchievements from '../../../commons/achievement/utils/InsertFakeAchievements';
@@ -15,27 +17,7 @@ import AchievementActions from '../../../features/achievement/AchievementActions
 import { AchievementContext } from '../../../features/achievement/AchievementConstants';
 import type { AchievementUser, GoalProgress } from '../../../features/achievement/AchievementTypes';
 import { FilterStatus } from '../../../features/achievement/AchievementTypes';
-
-/**
- * Generates <AchievementTask /> components
- *
- * @param taskUuids an array of achievementUuid
- * @param filterStatus the dashboard filter status
- * @param focusState the focused achievement state
- */
-export const generateAchievementTasks = (
-  taskUuids: string[],
-  filterStatus: FilterStatus,
-  focusState: [string, any],
-) =>
-  taskUuids.map(taskUuid => (
-    <AchievementTask
-      key={taskUuid}
-      uuid={taskUuid}
-      filterStatus={filterStatus}
-      focusState={focusState}
-    />
-  ));
+import { generateAchievementTasks } from './generateAchievementTasks';
 
 function AchievementDashboard() {
   // default nothing selected
@@ -51,12 +33,22 @@ function AchievementDashboard() {
     assessmentConfigurations: assessmentConfigs,
   } = useSession();
 
-  const { assessmentOverviews: achievementAssessmentOverviews, users } = useAppSelector(
-    state => state.achievement,
+  const achievementAssessmentOverviews = useAppSelector(
+    state => state.achievement.assessmentOverviews,
   );
-  const inferencer = useAppSelector(
-    state => new AchievementInferencer(state.achievement.achievements, state.achievement.goals),
-  );
+  const users = useAppSelector(state => state.achievement.users);
+  const achievements = useAppSelector(state => state.achievement.achievements);
+  const goals = useAppSelector(state => state.achievement.goals);
+  const userAssessmentOverviews = selectedUser
+    ? achievementAssessmentOverviews
+    : assessmentOverviews;
+  const inferencer = useMemo(() => {
+    const value = new AchievementInferencer(achievements, goals);
+    if (userAssessmentOverviews && assessmentConfigs) {
+      insertFakeAchievements(userAssessmentOverviews, assessmentConfigs, value);
+    }
+    return value;
+  }, [achievements, goals, userAssessmentOverviews, assessmentConfigs]);
 
   const dispatch = useAppDispatch();
   const {
@@ -108,16 +100,6 @@ function AchievementDashboard() {
     selectedUser,
   ]);
 
-  const userAssessmentOverviews = selectedUser
-    ? achievementAssessmentOverviews
-    : assessmentOverviews;
-
-  // Inserts assessment achievements for each assessment retrieved
-  // Note that assessmentConfigs is updated when the page loads (see Application.tsx)
-  if (userAssessmentOverviews && assessmentConfigs) {
-    insertFakeAchievements(userAssessmentOverviews, assessmentConfigs, inferencer);
-  }
-
   const filterState = useState<FilterStatus>(FilterStatus.ALL);
   const [filterStatus] = filterState;
 
@@ -127,14 +109,16 @@ function AchievementDashboard() {
    */
   const focusState = useState('');
   const [focusUuid, setFocusUuid] = focusState;
+  const [previousUser, setPreviousUser] = useState(selectedUser);
 
   const hiddenState = useState(false);
   const [seeHidden] = hiddenState;
 
   // Resets AchievementView when the selected user changes
-  useEffect(() => {
+  if (previousUser !== selectedUser) {
+    setPreviousUser(selectedUser);
     setFocusUuid('');
-  }, [selectedUser, setFocusUuid]);
+  }
 
   return (
     <AchievementContext.Provider value={inferencer}>

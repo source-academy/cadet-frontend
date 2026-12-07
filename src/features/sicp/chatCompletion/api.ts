@@ -1,6 +1,6 @@
 import type { Tokens } from 'src/commons/application/types/SessionTypes';
+import type { InitChatResponse, SendMessageResponse } from 'src/commons/chatbot/types';
 import { request } from 'src/commons/utils/RequestHelper';
-import type { InitChatResponse, SendMessageResponse } from 'src/components/ui/chatbot/types';
 
 export async function initChat(tokens: Tokens): Promise<InitChatResponse> {
   const response = await request('chats', 'POST', {

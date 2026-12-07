@@ -1,6 +1,6 @@
 import { IconNames } from '@blueprintjs/icons';
 
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 
 type Props = {
   handleReplOutputClear: () => void;

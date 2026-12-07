@@ -35,9 +35,7 @@ function EditablePrerequisiteUuids({ changePrerequisiteUuids, uuid, prerequisite
   const availablePrereqs = new Set(without(availableUuids, ...selectedUuids));
 
   const selectPrereq = (selectUuid: string) => {
-    selectedPrereqs.add(selectUuid);
-    availablePrereqs.delete(selectUuid);
-    changePrerequisiteUuids([...selectedPrereqs]);
+    changePrerequisiteUuids([...new Set([...selectedUuids, selectUuid])]);
   };
 
   const removePrereq = (removeUuid?: string) => {
@@ -45,9 +43,7 @@ function EditablePrerequisiteUuids({ changePrerequisiteUuids, uuid, prerequisite
       return;
     }
 
-    selectedPrereqs.delete(removeUuid);
-    availablePrereqs.add(removeUuid);
-    changePrerequisiteUuids([...selectedPrereqs]);
+    changePrerequisiteUuids(selectedUuids.filter(uuid => uuid !== removeUuid));
   };
 
   return (

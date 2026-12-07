@@ -3,14 +3,16 @@ import type {
   GetResponseDataTypeFromEndpointMethod,
   GetResponseTypeFromEndpointMethod,
 } from '@octokit/types';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
+import { store } from '../../commons/application/store';
 import { actions } from '../../commons/utils/ActionsHelper';
 import { showSimpleConfirmDialog } from '../../commons/utils/DialogHelper';
 import {
   showSuccessMessage,
   showWarningMessage,
 } from '../../commons/utils/notifications/NotificationsHelper';
-import { store } from '../../pages/createStore';
 
 /**
  * Exchanges the Access Code with the back-end to receive an Auth-Token
@@ -132,7 +134,7 @@ export async function checkIfFileCanBeSavedAndGetSaveType(
     // 404 status means that the file could not be found.
     // In this case, the dialog should still continue as the user should be given
     // the option of creating a new file on their remote repository.
-    if (err.status !== 404) {
+    if (err.status !== HTTP_STATUS.NOT_FOUND) {
       showWarningMessage('Connection denied or file does not exist.', 2000);
       console.error(err);
       return { canBeSaved: false, saveType: saveType };
@@ -203,7 +205,7 @@ export async function openFileInEditor(
     }
     store.dispatch(actions.updateEditorValue('playground', activeEditorTabIndex, newEditorValue));
     store.dispatch(actions.playgroundUpdateGitHubSaveInfo(repoName, filePath, new Date()));
-    showSuccessMessage('Successfully loaded file!', 1000);
+    showSuccessMessage('Successfully loaded file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   }
 }
 
@@ -257,10 +259,13 @@ export async function performOverwritingSave(
       author: { name: githubName, email: githubEmail },
     });
     store.dispatch(actions.playgroundUpdateGitHubSaveInfo(repoName, filePath, new Date()));
-    showSuccessMessage('Successfully saved file!', 1000);
+    showSuccessMessage('Successfully saved file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   } catch (err) {
     console.error(err);
-    showWarningMessage('Something went wrong when trying to save the file.', 1000);
+    showWarningMessage(
+      'Something went wrong when trying to save the file.',
+      BRIEF_NOTIFICATION_TIMEOUT_MS,
+    );
   }
 }
 
@@ -296,60 +301,12 @@ export async function performCreatingSave(
       author: { name: githubName, email: githubEmail },
     });
     store.dispatch(actions.playgroundUpdateGitHubSaveInfo(repoName, filePath, new Date()));
-    showSuccessMessage('Successfully created file!', 1000);
+    showSuccessMessage('Successfully created file!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   } catch (err) {
     console.error(err);
-    showWarningMessage('Something went wrong when trying to save the file.', 1000);
-  }
-}
-
-export async function performFolderDeletion(
-  octokit: Octokit,
-  repoOwner: string,
-  repoName: string,
-  filePath: string,
-  githubName: string | null,
-  githubEmail: string | null,
-  commitMessage: string,
-) {
-  if (octokit === undefined) {
-    return;
-  }
-
-  githubEmail = githubEmail || 'No public email provided';
-  githubName = githubName || 'Source Academy User';
-  commitMessage = commitMessage || 'Changes made from Source Academy';
-
-  try {
-    const results = await octokit.repos.getContent({
-      owner: repoOwner,
-      repo: repoName,
-      path: filePath,
-    });
-
-    const files = results.data;
-
-    // This function must apply deletion to an entire folder
-    if (!Array.isArray(files)) {
-      showWarningMessage('Something went wrong when trying to delete the folder.', 1000);
-      return;
-    }
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-
-      await octokit.repos.deleteFile({
-        owner: repoOwner,
-        repo: repoName,
-        path: file.path,
-        message: commitMessage,
-        sha: file.sha,
-      });
-    }
-
-    showSuccessMessage('Successfully deleted folder!', 1000);
-  } catch (err) {
-    console.error(err);
-    showWarningMessage('Something went wrong when trying to delete the folder.', 1000);
+    showWarningMessage(
+      'Something went wrong when trying to save the file.',
+      BRIEF_NOTIFICATION_TIMEOUT_MS,
+    );
   }
 }

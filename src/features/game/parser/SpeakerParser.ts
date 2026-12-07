@@ -2,7 +2,7 @@ import { AssetType } from '../assets/AssetsTypes';
 import type { SpeakerDetail } from '../character/GameCharacterTypes';
 import StringUtils from '../utils/StringUtils';
 import CharacterParser from './CharacterParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 
 /**
@@ -50,7 +50,7 @@ export default class SpeakerParser {
     if (charId === 'you' || charId === 'narrator') {
       return;
     }
-    const character = Parser.checkpoint.map.getCharacterMap().get(charId);
+    const character = ParserContext.checkpoint.map.getCharacterMap().get(charId);
 
     if (!character) {
       throw new Error(`Character "${charId}" not in map`);
@@ -63,10 +63,13 @@ export default class SpeakerParser {
       CharacterParser.characterAssetKey(charId, expression || charExpression),
     );
 
-    Parser.checkpoint.map.addMapAsset(CharacterParser.characterAssetKey(charId, charExpression), {
-      path: CharacterParser.characterAssetPath(charId, charExpression),
-      type: AssetType.Image,
-      key: charId,
-    });
+    ParserContext.checkpoint.map.addMapAsset(
+      CharacterParser.characterAssetKey(charId, charExpression),
+      {
+        path: CharacterParser.characterAssetPath(charId, charExpression),
+        type: AssetType.Image,
+        key: charId,
+      },
+    );
   }
 }

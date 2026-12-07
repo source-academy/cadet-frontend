@@ -42,7 +42,7 @@ export type GameSaveState = {
  * @prop {string[]} collectibles - the ItemIds of all collectibles that students have completed
  * @prop {number} largestCompletedChapter - the largest chapter number which the students have played (used black tinting chapters in chapter select)
  */
-export type UserSaveState = {
+type UserSaveState = {
   settings: SettingsJson;
   recentlyPlayedCheckpoint: [number, number];
   collectibles: string[];

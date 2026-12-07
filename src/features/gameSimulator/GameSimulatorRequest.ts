@@ -10,33 +10,30 @@ const sendRequest =
     headerConfig: object = {},
     requestDetails: object = {},
   ) => {
-    try {
-      const accessToken = SourceAcademyGame.getInstance().getAccountInfo().accessToken || '';
+    const accessToken = SourceAcademyGame.getInstance().getAccountInfo().accessToken || '';
 
-      const headers = createHeaders(accessToken);
-      Object.entries(headerConfig).forEach(([key, value]: string[]) => {
-        headers.append(key, value);
-      });
+    const headers = createHeaders(accessToken);
+    Object.entries(headerConfig).forEach(([key, value]: string[]) => {
+      headers.append(key, value);
+    });
 
-      const config = {
-        method,
-        headers,
-        ...requestDetails,
-      };
+    const config = {
+      method,
+      headers,
+      ...requestDetails,
+    };
 
-      return fetch(
-        Constants.backendUrl + `/v2/courses/${courseId()}/${route}/` + requestPath,
-        config,
-      );
-    } finally {
-    }
+    return fetch(
+      Constants.backendUrl + `/v2/courses/${courseId()}/${route}/` + requestPath,
+      config,
+    );
   };
 
 export const sendAssetRequest = sendRequest(`admin/assets`);
 export const sendStoryRequest = sendRequest(`stories`);
 export const sendAdminStoryRequest = sendRequest(`admin/stories`);
 
-export function createHeaders(accessToken: string): Headers {
+function createHeaders(accessToken: string): Headers {
   const headers = new Headers();
   headers.append('Accept', 'application/json');
   headers.append('Authorization', `Bearer ${accessToken}`);

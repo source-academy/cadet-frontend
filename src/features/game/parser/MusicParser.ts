@@ -1,7 +1,7 @@
 import type { LocationId } from '../location/GameMapTypes';
 import { GameSoundType } from '../sound/GameSoundTypes';
 import StringUtils from '../utils/StringUtils';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 
 /**
  * This class contains the parser for the BGM and SFX paragraphs
@@ -21,9 +21,9 @@ export default class MusicParser {
   public static parse(locationId: LocationId, soundList: string[], soundType: GameSoundType) {
     soundList.forEach((musicDetails, musicIndex) => {
       const [id, assetPath, volume] = StringUtils.splitByChar(musicDetails, ',');
-      Parser.validator.registerId(id);
+      ParserContext.validator.registerId(id);
 
-      Parser.checkpoint.map.addSoundAsset({
+      ParserContext.checkpoint.map.addSoundAsset({
         key: id,
         path: assetPath,
         config: {
@@ -34,7 +34,7 @@ export default class MusicParser {
       });
 
       if (soundType === GameSoundType.BGM && musicIndex === 0) {
-        Parser.checkpoint.map.setBGMusicAt(locationId, id);
+        ParserContext.checkpoint.map.setBGMusicAt(locationId, id);
       }
     });
   }

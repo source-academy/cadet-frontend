@@ -7,13 +7,13 @@ import { act } from 'react';
 import { Provider } from 'react-redux';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import type { OverallState } from 'src/commons/application/ApplicationTypes';
+import { createStore } from 'src/commons/application/store';
 import { Links } from 'src/commons/utils/Constants';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import { EditorBinding, WorkspaceSettingsContext } from 'src/commons/WorkspaceSettingsContext';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
 import PluginDirectoryActions from 'src/features/directory/PluginDirectoryActions';
 import { initSession } from 'src/features/eventLogging';
-import { createStore } from 'src/pages/createStore';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import Playground from './Playground';

@@ -171,6 +171,19 @@ There are a few additional environment variables that are used when building and
 1. `REACT_APP_CADET_LOGGER`: Log server URL. To test with cadet-logger on localhost, set it to `http://localhost:8001/assessment-logger`.
 1. `REACT_APP_CADET_LOGGER_INTERVAL`: The interval (in ms) that the frontend should upload logs.
 
+## Source layout
+
+- `src/routes/`: route configuration, lazy route modules, and shared route layouts. Use kebab-case for route filenames and folders, retaining layout/group markers such as `_layout` and `_chatbot`. URL paths and parameter names are mapped explicitly in the router configuration.
+- `src/pages/`: existing screen implementations and their supporting components.
+- `src/bootstrap/`: startup integrations, including browser filesystem initialization.
+- `src/commons/application/`: the application store, persisted state, and application/session contracts.
+- `src/commons/ui/`: reusable UI elements such as controls, forms, dialogs, sidebars, and notification badges, with their local hooks, styles, tests, and snapshots. Production modules here depend only on other UI modules and external libraries. Supply application data, labels, identifiers, renderers, and callbacks through props; keep Redux, routing policy, and domain types outside this folder.
+- `src/commons/notifications/`: the session-connected notification badge adapter, notification types, and assessment/submission filters. It supplies messages and acknowledgement callbacks to the UI badge.
+- `src/commons/navigation/`: router integrations, including the unsaved-changes navigation prompt.
+- `src/commons/hooks/`: focused hook modules. Import hooks from their individual files so generic hooks stay separate from session, Redux, and viewport dependencies.
+- Other `src/commons/` folders: application-specific modules such as grading, editors, and workspaces, plus application state, domain types, sagas, shared hooks, and infrastructure utilities.
+- `src/features/`: feature-specific models, services, and components.
+
 ## Codebase maintenance
 
 This project uses [Knip](https://knip.dev/) to detect dead code — unused files, unused exports, unused (dev)dependencies, and dependencies that are imported but not declared in `package.json` ("unlisted aka phantom dependencies"). Knip's configuration lives in `knip.json` at the repo root.
@@ -210,7 +223,7 @@ When Knip reports something:
 
 The repo's `knip.json` has three pieces:
 
-- `entry` — the static entry points Knip starts analysis from. We list `src/index.tsx` (the React root), `src/service-worker.ts` (the PWA worker, referenced as `swSrc` in `rsbuild.config.ts`), and `src/sw/precache.ts` (imported by the service worker). Saga roots are reached transitively through `src/pages/createStore.ts`, which `index.tsx` imports.
+- `entry` — the static entry points Knip starts analysis from. We list `src/index.tsx` (the React root), `src/service-worker.ts` (the PWA worker, referenced as `swSrc` in `rsbuild.config.ts`), and `src/sw/precache.ts` (imported by the service worker). Saga roots are reached transitively through `src/commons/application/store.ts`, which `index.tsx` imports.
 - `ignore` — files that Knip should not try to analyse, e.g. test files,  test mocks under `src/commons/mocks/`, etc.
 - `ignoreDependencies` — packages that are reported by Knip as unused but that we have manually verified are genuinely used (transitive-only consumers, build-pipeline injections, CSS-only `@import` paths, alias references in `vitest.config.ts`, etc.). Add a new entry whenever Knip produces a false positive; remove an entry whenever the referenced package is finally deleted.
 

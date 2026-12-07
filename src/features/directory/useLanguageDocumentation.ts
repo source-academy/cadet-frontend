@@ -1,4 +1,4 @@
-import { useAppSelector } from '../../commons/utils/Hooks';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 
 type LanguageDocumentationLinks = {
   languageName: string;

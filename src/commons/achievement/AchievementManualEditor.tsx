@@ -8,7 +8,7 @@ import type {
   GoalProgress,
 } from 'src/features/achievement/AchievementTypes';
 
-import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';
+import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 const goalRenderer: ItemRenderer<AchievementGoal> = (goal, { handleClick }) => (
   <MenuItem key={goal.uuid} onClick={handleClick} text={goal.text} />
@@ -24,10 +24,6 @@ const userPredicate: ItemPredicate<AchievementUser> = (query, item) =>
     (acc: boolean, x) => (x ? acc || x.toLowerCase().includes(query.toLowerCase()) : acc),
     false,
   );
-
-export function updateGoalProcessed() {
-  showSuccessMessage('Goal updated');
-}
 
 type Props = {
   hiddenState: [boolean, any];

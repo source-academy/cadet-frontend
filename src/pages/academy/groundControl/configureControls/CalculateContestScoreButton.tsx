@@ -1,7 +1,7 @@
 import { IconNames } from '@blueprintjs/icons';
-import ControlButton from 'src/commons/ControlButton';
+import { useTokens } from 'src/commons/hooks/useTokens';
 import { calculateContestScore } from 'src/commons/sagas/RequestsSaga';
-import { useTokens } from 'src/commons/utils/Hooks';
+import ControlButton from 'src/commons/ui/ControlButton';
 
 type Props = {
   assessmentId: number;
