@@ -144,7 +144,7 @@ export const backendParamsToProgressStatus = (
   }
 };
 
-export const progressStatusToBackendParams = (progress: ProgressStatus) => {
+const progressStatusToBackendParams = (progress: ProgressStatus) => {
   switch (progress) {
     case ProgressStatuses.autograded:
       return {

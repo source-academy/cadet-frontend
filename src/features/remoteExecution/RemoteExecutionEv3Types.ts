@@ -56,7 +56,7 @@ enum Ev3ColorSensorColorValues {
   BROWN,
 }
 
-export const ev3ColorSensorColorValueToLabelMap = Object.freeze({
+const ev3ColorSensorColorValueToLabelMap = Object.freeze({
   [Ev3ColorSensorColorValues.NONE]: 'None',
   [Ev3ColorSensorColorValues.BLACK]: 'Black',
   [Ev3ColorSensorColorValues.BLUE]: 'Blue',
@@ -141,7 +141,7 @@ export const ev3SensorModeToValueTransformerMap: {
 
 type DateNumber = number;
 
-export type WithLastUpdated<T extends object> = T & { lastUpdated: DateNumber };
+type WithLastUpdated<T extends object> = T & { lastUpdated: DateNumber };
 
 export type Ev3DevicePeripherals = Partial<{
   portA: WithLastUpdated<Ev3MotorData>;

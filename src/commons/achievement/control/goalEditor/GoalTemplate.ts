@@ -1,9 +1,4 @@
-import type {
-  AchievementGoal,
-  GoalDefinition,
-  GoalMeta,
-  GoalProgress,
-} from 'src/features/achievement/AchievementTypes';
+import type { GoalDefinition, GoalMeta } from 'src/features/achievement/AchievementTypes';
 import { EventType, GoalType } from 'src/features/achievement/AchievementTypes';
 
 export const metaTemplate = (type: GoalType): GoalMeta => {
@@ -43,16 +38,4 @@ export const goalDefinitionTemplate: GoalDefinition = {
   text: 'Goal Text Here',
   achievementUuids: [],
   meta: metaTemplate(GoalType.MANUAL),
-};
-
-const goalProgressTemplate: GoalProgress = {
-  uuid: '',
-  count: 0,
-  targetCount: 1,
-  completed: false,
-};
-
-export const goalTemplate: AchievementGoal = {
-  ...goalDefinitionTemplate,
-  ...goalProgressTemplate,
 };

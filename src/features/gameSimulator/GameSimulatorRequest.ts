@@ -33,7 +33,7 @@ export const sendAssetRequest = sendRequest(`admin/assets`);
 export const sendStoryRequest = sendRequest(`stories`);
 export const sendAdminStoryRequest = sendRequest(`admin/stories`);
 
-export function createHeaders(accessToken: string): Headers {
+function createHeaders(accessToken: string): Headers {
   const headers = new Headers();
   headers.append('Accept', 'application/json');
   headers.append('Authorization', `Bearer ${accessToken}`);

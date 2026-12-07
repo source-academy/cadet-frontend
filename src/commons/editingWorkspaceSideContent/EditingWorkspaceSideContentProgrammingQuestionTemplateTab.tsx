@@ -23,9 +23,9 @@ type Props = {
 
 const questionEditorPaths = ['prepend', 'postpend', 'solutionTemplate', 'answer'] as const;
 
-export type QuestionEditorId = (typeof questionEditorPaths)[number];
+type QuestionEditorId = (typeof questionEditorPaths)[number];
 
-export type QuestionEditor = {
+type QuestionEditor = {
   label: string;
   icon: IconName;
   id: QuestionEditorId;

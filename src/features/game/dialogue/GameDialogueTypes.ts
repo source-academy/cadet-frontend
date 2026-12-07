@@ -10,7 +10,7 @@ export type PartName = string;
 /**
  * Choice option that is shown on a prompt button
  */
-export type Choice = string;
+type Choice = string;
 
 /**
  * A line in the dialogue which can be augmented with actions, gotos and prompts.

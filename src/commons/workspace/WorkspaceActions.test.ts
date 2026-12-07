@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { createDefaultWorkspace } from '../application/ApplicationTypes';
 import type { HighlightedLines } from '../editor/EditorTypes';
 import WorkspaceActions from './WorkspaceActions';
-import type { EditorTabState, WorkspaceLocation } from './WorkspaceTypes';
+import type { WorkspaceLocation } from './WorkspaceTypes';
 
 const assessmentWorkspace: WorkspaceLocation = 'assessment';
 const gradingWorkspace: WorkspaceLocation = 'grading';
@@ -137,18 +137,6 @@ test('updateActiveEditorTabIndex generates correct action object', () => {
   });
 });
 
-test('updateActiveEditorTab generates correct action object', () => {
-  const newEditorTab: Partial<EditorTabState> = { value: 'Hello World' };
-  const action = WorkspaceActions.updateActiveEditorTab(assessmentWorkspace, newEditorTab);
-  expect(action).toEqual({
-    type: WorkspaceActions.updateActiveEditorTab.type,
-    payload: {
-      workspaceLocation: assessmentWorkspace,
-      activeEditorTabOptions: newEditorTab,
-    },
-  });
-});
-
 test('updateEditorValue generates correct action object', () => {
   const editorTabIndex = 3;
   const newEditorValue = 'new_editor_value';
@@ -206,8 +194,6 @@ test('setEditorHighlightedLines generates correct action object', () => {
   });
 });
 
-// TODO: Test setEditorHighlightedLinesControl
-
 test('moveCursor generates correct action object', () => {
   const editorTabIndex = 3;
   const newCursorPosition = { row: 0, column: 0 };
@@ -236,24 +222,6 @@ test('addEditorTab generates correct action object', () => {
       workspaceLocation: playgroundWorkspace,
       filePath,
       editorValue,
-    },
-  });
-});
-
-test('shiftEditorTab generates correct action object', () => {
-  const previousEditorTabIndex = 3;
-  const newEditorTabIndex = 1;
-  const action = WorkspaceActions.shiftEditorTab(
-    playgroundWorkspace,
-    previousEditorTabIndex,
-    newEditorTabIndex,
-  );
-  expect(action).toEqual({
-    type: WorkspaceActions.shiftEditorTab.type,
-    payload: {
-      workspaceLocation: playgroundWorkspace,
-      previousEditorTabIndex,
-      newEditorTabIndex,
     },
   });
 });

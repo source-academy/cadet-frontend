@@ -32,7 +32,6 @@ import type {
 } from '../../features/eventLogging/EventLoggingTypes';
 import { KeyboardCommand } from '../../features/eventLogging/EventLoggingTypes';
 import SessionActions from '../application/actions/SessionActions';
-import { defaultWorkspaceManager } from '../application/ApplicationTypes';
 import type {
   AssessmentConfiguration,
   AutogradingResult,
@@ -146,7 +145,6 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
   const {
     handleTeamOverviewFetch,
     handleTestcaseEval,
-    handleChangeExecTime,
     handleUpdateCurrentAssessmentId,
     handleResetWorkspace,
     handleRunAllTestcases,
@@ -171,8 +169,6 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
         dispatch(SessionActions.fetchTeamFormationOverview(assessmentId)),
       handleTestcaseEval: (id: number) =>
         dispatch(WorkspaceActions.evalTestcase(workspaceLocation, id)),
-      handleChangeExecTime: (execTimeMs: number) =>
-        dispatch(WorkspaceActions.changeExecTime(execTimeMs, workspaceLocation)),
       handleUpdateCurrentAssessmentId: (assessmentId: number, questionId: number) =>
         dispatch(WorkspaceActions.updateCurrentAssessmentId(assessmentId, questionId)),
       handleResetWorkspace: (options: Partial<WorkspaceState>) =>
@@ -345,9 +341,6 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
       editorTestcases: options.editorTestcases ?? [],
     });
     handleResetWorkspace(resetWorkspaceOptions);
-    handleChangeExecTime(
-      question.library.execTimeMs ?? defaultWorkspaceManager.assessment.execTime,
-    );
     // Clear out any module tabs (e.g. Runes, Curves) left over from the
     // previous question, so they don't linger until the next run.
     dispatch(resetSideContent(workspaceLocation));

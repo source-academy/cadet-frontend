@@ -6,7 +6,7 @@ import type { ContestEntry } from '../../assessment/AssessmentTypes';
 import { SideContentType } from '../SideContentTypes';
 import SideContentLeaderboardCard from './SideContentLeaderboardCard';
 
-export type SideContentContestLeaderboardProps = {
+type Props = {
   handleContestEntryClick: (submissionId: number, answer: string) => void;
   orderedContestEntries: ContestEntry[];
   leaderboardType: SideContentType;
@@ -20,7 +20,7 @@ export type SideContentContestLeaderboardProps = {
  * @param props {orderedContestEntries: an ordered list by desc score of leaderboard entries to display,
  *  handleContestEntryClick: displays contest entry answer in assessment workspace editor}
  */
-function SideContentContestLeaderboard(props: SideContentContestLeaderboardProps) {
+function SideContentContestLeaderboard(props: Props) {
   const { orderedContestEntries, handleContestEntryClick, leaderboardType } = props;
   const [showLeaderboard, setShowLeaderboard] = useState(true);
 

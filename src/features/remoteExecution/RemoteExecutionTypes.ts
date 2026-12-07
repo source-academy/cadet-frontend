@@ -17,7 +17,7 @@ export interface WebSocketEndpointInformation {
   thingName: string;
 }
 
-export type DeviceConnection =
+type DeviceConnection =
   | { status: 'CONNECTING'; client?: SlingClient; endpoint?: WebSocketEndpointInformation }
   | { status: 'CONNECTED'; client: SlingClient; endpoint: WebSocketEndpointInformation }
   | { status: 'FAILED'; error?: string; client?: SlingClient };

@@ -146,8 +146,7 @@ export const defaultPlayground: PlaygroundState = {
 export const defaultEditorValue = '// Type your program in here!';
 
 /**
- * Create a default IWorkspaceState for 'resetting' a workspace.
- * Takes in parameters to set the js-slang library and chapter.
+ * Create a default WorkspaceState for 'resetting' a workspace.
  *
  * @param workspaceLocation the location of the workspace, used for context
  */
@@ -169,9 +168,7 @@ export const createDefaultWorkspace = (workspaceLocation: WorkspaceLocation): Wo
   programPostpendValue: '',
   editorSessionId: '',
   sessionDetails: null,
-  isEditorReadonly: false,
   editorTestcases: [],
-  execTime: 1000,
   output: [],
   replHistory: {
     browseIndex: null,
@@ -181,11 +178,9 @@ export const createDefaultWorkspace = (workspaceLocation: WorkspaceLocation): Wo
   replValue: '',
   hasTokenCounter: false,
   tokenCount: 0,
-  customNotification: '',
   sharedbConnected: false,
   isRunning: false,
   isWaitingForInput: false,
-  enableDebugging: true,
   updateUserRoleCallback: () => {},
   versionHistory: {
     versions: [],

@@ -34,7 +34,8 @@ startApplicationSagas();
 
 const rootContainer = document.getElementById('root') as HTMLElement;
 const root = createRoot(rootContainer);
-(window as any).__REDUX_STORE__ = store; // need this for slang's display
+// Exposed on `window` for code outside this bundle and for debugging; nothing in this repository reads it.
+(window as any).__REDUX_STORE__ = store;
 console.log(
   `%cSource Academy ${Constants.sourceAcademyEnvironment}-${Constants.sourceAcademyVersion}; ` +
     `Please visit ${Links.githubIssues} to report bugs or issues.`,

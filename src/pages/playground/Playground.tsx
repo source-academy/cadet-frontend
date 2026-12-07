@@ -584,8 +584,6 @@ function Playground(props: PlaygroundProps) {
   // Python §1 ⇌ §2). Not stepper-specific: any tab tied to the previous language — a plugin-provided
   // one, or one only some languages offer, like the Stepper — may not exist or apply to the new one,
   // so unconditionally falling back avoids stranding the user on a tab that no longer makes sense.
-  // (The legacy Source/full-JS/Java/C chapter-and-variant picker already does this: its `chapterSelect`
-  // saga dispatches `resetSideContent` whenever the chapter or variant actually changes.)
   const previousSelectedLanguageIdRef = useRef(selectedLanguageId);
   useEffect(() => {
     // The directory auto-selects the first language on startup (see `LanguageDirectorySaga`); that

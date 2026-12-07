@@ -13,7 +13,6 @@ import {
 import { showSimpleErrorDialog } from 'src/commons/utils/DialogHelper';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 
-import { defaultWorkspaceManager } from '../../../../commons/application/ApplicationTypes';
 import type {
   AutogradingResult,
   IMCQQuestion,
@@ -122,7 +121,6 @@ function GradingWorkspace(props: Props) {
     handleReplOutputClear,
     handleReplValueChange,
     handleResetWorkspace,
-    handleChangeExecTime,
     handleSideContentHeightChange,
     handleTestcaseEval,
     handleRunAllTestcases,
@@ -161,8 +159,6 @@ function GradingWorkspace(props: Props) {
         dispatch(WorkspaceActions.updateReplValue(newValue, workspaceLocation)),
       handleResetWorkspace: (options: Partial<WorkspaceState>) =>
         dispatch(WorkspaceActions.resetWorkspace(workspaceLocation, options)),
-      handleChangeExecTime: (execTimeMs: number) =>
-        dispatch(WorkspaceActions.changeExecTime(execTimeMs, workspaceLocation)),
       handleSideContentHeightChange: (heightChange: number) =>
         dispatch(changeSideContentHeight(heightChange, workspaceLocation)),
       handleTestcaseEval: (testcaseId: number) =>
@@ -291,7 +287,6 @@ function GradingWorkspace(props: Props) {
       programPostpendValue,
       editorTestcases,
     });
-    handleChangeExecTime(question.library.execTimeMs ?? defaultWorkspaceManager.grading.execTime);
     // Clear out any module tabs left over from the previously viewed submission.
     dispatch(resetSideContent(workspaceLocation));
     handleUpdateHasUnsavedChanges(false);
