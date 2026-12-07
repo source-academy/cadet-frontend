@@ -11,6 +11,7 @@ import {
 } from '@blueprintjs/core';
 import classNames from 'classnames';
 import { useState } from 'react';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
@@ -61,7 +62,7 @@ function RepositoryDialog(props: RepositoryDialogProps) {
 
   function handleSubmit() {
     if (repoName === '') {
-      showWarningMessage('No repository selected!', 1000);
+      showWarningMessage('No repository selected!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     } else {
       props.onSubmit(repoName);
     }

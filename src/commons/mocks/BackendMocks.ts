@@ -17,10 +17,7 @@ import {
   ProgressStatuses,
   type Question,
 } from '../assessment/AssessmentTypes';
-import type {
-  Notification,
-  NotificationFilterFunction,
-} from '../notificationBadge/NotificationBadgeTypes';
+import type { Notification, NotificationFilterFunction } from '../notifications/NotificationTypes';
 import { routerNavigate } from '../sagas/BackendSaga';
 import { actions } from '../utils/ActionsHelper';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';

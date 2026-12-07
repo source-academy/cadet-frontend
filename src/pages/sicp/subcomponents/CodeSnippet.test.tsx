@@ -5,11 +5,8 @@ import { describe, expect, test, vi } from 'vitest';
 
 import CodeSnippet from './CodeSnippet';
 
-// setupTests.ts imports flagConductorEnable, which pulls in src/commons/utils/Hooks
-// before this file's imports run. Hooks.ts captures `useAppDispatch = useDispatch`
-// as a one-time alias at module-load, so mocking 'react-redux' here is too late to
-// affect it — mock the alias's own module instead.
-vi.mock('src/commons/utils/Hooks', async importActual => ({
+// Mock the typed dispatch hook at its own module boundary.
+vi.mock('src/commons/hooks/useAppDispatch', async importActual => ({
   ...(await importActual()),
   useAppDispatch: () => vi.fn(),
 }));

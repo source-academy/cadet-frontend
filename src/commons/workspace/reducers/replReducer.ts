@@ -3,7 +3,7 @@ import type { ActionReducerMapBuilder } from '@reduxjs/toolkit';
 import type { CodeOutput, InterpreterOutput } from '../../application/ApplicationTypes';
 import Constants from '../../utils/Constants';
 import WorkspaceActions from '../WorkspaceActions';
-import { getWorkspaceLocation } from '../WorkspaceReducer';
+import { getWorkspaceLocation } from '../workspaceLocation';
 import type { WorkspaceManagerState } from '../WorkspaceTypes';
 
 export const handleReplActions = (builder: ActionReducerMapBuilder<WorkspaceManagerState>) => {

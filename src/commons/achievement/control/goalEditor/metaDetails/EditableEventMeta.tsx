@@ -30,8 +30,10 @@ function EditableEventMeta({ changeMeta, eventMeta }: Props) {
     if (eventName === EventType.NONE) {
       changeMeta({ ...eventMeta, eventNames: eventNames.filter((_, idx) => idx !== index) });
     } else {
-      eventNames[index] = eventName;
-      changeMeta({ ...eventMeta, eventNames: eventNames });
+      changeMeta({
+        ...eventMeta,
+        eventNames: eventNames.map((name, idx) => (idx === index ? eventName : name)),
+      });
     }
   };
 
@@ -70,8 +72,7 @@ function EditableEventMeta({ changeMeta, eventMeta }: Props) {
   };
 
   const addEvent = () => {
-    eventNames[eventNames.length] = EventType.RUN_CODE;
-    changeMeta({ ...eventMeta, eventNames: eventNames });
+    changeMeta({ ...eventMeta, eventNames: [...eventNames, EventType.RUN_CODE] });
   };
 
   return (

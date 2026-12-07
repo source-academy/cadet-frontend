@@ -4,14 +4,16 @@ import { AchievementContext } from 'src/features/achievement/AchievementConstant
 import AchievementAdder from './achievementEditor/AchievementAdder';
 import EditableCard from './achievementEditor/EditableCard';
 
-let editableCards: React.ReactElement[] = [];
-
-type Props = {
-  requestPublish: () => void;
-};
-
-function AchievementEditor({ requestPublish }: Props) {
+function AchievementEditor() {
   const inferencer = useContext(AchievementContext);
+  const [addedUuids, setAddedUuids] = useState<string[]>([]);
+  const [removedUuids, setRemovedUuids] = useState<string[]>([]);
+  const cards = [
+    ...addedUuids,
+    ...inferencer
+      .listSortedAchievementUuids()
+      .filter(uuid => !addedUuids.includes(uuid) && !removedUuids.includes(uuid)),
+  ];
 
   /**
    * newUuid helps us to ensure that only ONE achievement is added at any point of time.
@@ -29,11 +31,8 @@ function AchievementEditor({ requestPublish }: Props) {
   const releaseUuid = () => setNewUuid('');
 
   const removeCard = (uuid: string) => {
-    let idx = 0;
-    while (editableCards[idx].key !== uuid && idx < editableCards.length) {
-      idx++;
-    }
-    editableCards.splice(idx, 1);
+    setAddedUuids(uuids => uuids.filter(item => item !== uuid));
+    setRemovedUuids(uuids => [...uuids, uuid]);
   };
 
   const generateEditableCard = (achievementUuid: string, isNewAchievement: boolean) => (
@@ -43,22 +42,13 @@ function AchievementEditor({ requestPublish }: Props) {
       isNewAchievement={isNewAchievement}
       releaseUuid={releaseUuid}
       removeCard={removeCard}
-      requestPublish={requestPublish}
     />
   );
 
-  // load preexisting achievements from the inferencer
-  if (editableCards.length === 0) {
-    editableCards = inferencer
-      .listSortedAchievementUuids()
-      .map(uuid => generateEditableCard(uuid, false));
-  }
-
   const addNewAchievement = (uuid: string) => {
     setNewUuid(uuid);
-    // keep the new achievement on top by swapping it with the first achievement
-    editableCards[editableCards.length] = editableCards[0];
-    editableCards[0] = generateEditableCard(uuid, true);
+    setAddedUuids(uuids => [uuid, ...uuids]);
+    setRemovedUuids(uuids => uuids.filter(item => item !== uuid));
   };
 
   return (
@@ -66,7 +56,9 @@ function AchievementEditor({ requestPublish }: Props) {
       <div className="command">
         <AchievementAdder allowNewUuid={allowNewUuid} setNewUuid={addNewAchievement} />
       </div>
-      <ul className="achievement-container">{editableCards}</ul>
+      <ul className="achievement-container">
+        {cards.map(uuid => generateEditableCard(uuid, addedUuids.includes(uuid)))}
+      </ul>
     </div>
   );
 }

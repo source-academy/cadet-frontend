@@ -1,7 +1,7 @@
 import { Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 
 type Props = {
   handleReplEval: () => void;

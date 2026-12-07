@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
 import { renderTreeJson } from 'src/commons/utils/TestUtils';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
+
+beforeEach(() => vi.clearAllMocks());
 
 import SideContentContestVotingContainer from './content/SideContentContestVotingContainer';
 
@@ -56,7 +58,7 @@ test('Entries are only saved when all entries are assigned a tier', async () => 
   await act(() => render(element));
 
   const contestCards = screen.getAllByTestId('voting-item');
-  const mockSContainer = screen.getAllByTestId('voting-item-container')[0];
+  const mockSContainer = screen.getAllByTestId('tier')[0].querySelector('.item-container')!;
   expect(contestCards).toHaveLength(3);
 
   // simulate incomplete assignment of tiers
@@ -75,4 +77,48 @@ test('Entries are only saved when all entries are assigned a tier', async () => 
   fireEvent.drop(mockSContainer);
   fireEvent.dragEnd(contestCards[2]);
   expect(mockedHandleSave).toHaveBeenCalledTimes(1);
+});
+
+test('saved tiers and subsequent entry removals are rendered through React', () => {
+  const entries = [
+    { ...mockContestEntries[0], score: 8 },
+    { ...mockContestEntries[1], score: 10 },
+    { ...mockContestEntries[2], score: 0 },
+  ];
+  const { container, rerender } = render(
+    <SideContentContestVotingContainer {...mockProps} contestEntries={entries} />,
+  );
+  const aTier = container.querySelector('#tier-a .item-container')!;
+  const sTier = container.querySelector('#tier-s .item-container')!;
+  expect(aTier.querySelector('#item-1')).not.toBeNull();
+  expect(sTier.querySelector('#item-2')).not.toBeNull();
+  fireEvent.dragStart(container.querySelector('#item-3')!, {
+    dataTransfer: { effectAllowed: 'none' },
+  });
+  fireEvent.drop(aTier);
+  expect(aTier.querySelector('#item-3')).not.toBeNull();
+  expect(container.querySelector('#items #item-3')).toBeNull();
+  expect(mockedHandleSave).toHaveBeenLastCalledWith([
+    entries[0],
+    entries[1],
+    { ...entries[2], score: 7 },
+  ]);
+  expect(() =>
+    rerender(<SideContentContestVotingContainer {...mockProps} contestEntries={[entries[1]]} />),
+  ).not.toThrow();
+  expect(container.querySelector('#item-1')).toBeNull();
+  expect(container.querySelector('#item-3')).toBeNull();
+  expect(sTier.querySelector('#item-2')).not.toBeNull();
+});
+
+test('read-only voting and external drops do not change scores', () => {
+  const { container } = render(
+    <SideContentContestVotingContainer {...mockProps} canSave={false} />,
+  );
+  fireEvent.dragStart(container.querySelector('#item-1')!, {
+    dataTransfer: { effectAllowed: 'none' },
+  });
+  fireEvent.drop(container.querySelector('#tier-s .item-container')!);
+  expect(container.querySelector('#items #item-1')).not.toBeNull();
+  expect(mockedHandleSave).not.toHaveBeenCalled();
 });

@@ -79,13 +79,6 @@ export default tseslint.config(
       'simple-import-sort': simpleImportSort,
     },
     rules: {
-      'react-hooks/globals': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/immutability': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/purity': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/set-state-in-effect': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/static-components': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/refs': 'warn', // TODO: Fix and delete (default is error)
-      'react-hooks/use-memo': 'warn', // TODO: Fix and delete (default is error)
       'no-empty': 'warn',
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-duplicate-enum-values': 'off',

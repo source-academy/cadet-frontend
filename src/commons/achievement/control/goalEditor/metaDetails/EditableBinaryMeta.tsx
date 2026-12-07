@@ -57,15 +57,15 @@ function EditableBinaryMeta({ binaryMeta, changeMeta }: Props) {
   }
 
   // Joins the conditions array, and changes the goalMeta
-  const changeCondition = () => {
+  const changeCondition = (nextConditions: string[], nextJoiners: string[]) => {
     // find the first joiner, join the left and right
     // repeat until no more joiners left
-    let condition = JSON.parse(conditions[0]);
-    for (let i = 1; i < conditions.length; i++) {
-      if (joiners[i - 1] === 'AND') {
-        condition = AND(condition, JSON.parse(conditions[i]));
+    let condition = JSON.parse(nextConditions[0]);
+    for (let i = 1; i < nextConditions.length; i++) {
+      if (nextJoiners[i - 1] === 'AND') {
+        condition = AND(condition, JSON.parse(nextConditions[i]));
       } else {
-        condition = OR(condition, JSON.parse(conditions[i]));
+        condition = OR(condition, JSON.parse(nextConditions[i]));
       }
     }
     changeMeta({ ...binaryMeta, condition: condition });
@@ -76,30 +76,27 @@ function EditableBinaryMeta({ binaryMeta, changeMeta }: Props) {
 
   // Adds the and/or, adds the condition to be edited
   const addCondition = () => {
-    joiners.push('AND');
-    conditions.push('{"event":"", "restriction":""}');
-    changeCondition();
+    changeCondition([...conditions, '{"event":"", "restriction":""}'], [...joiners, 'AND']);
   };
 
   const changeConditionArray = (cond: string, idx: number) => {
-    conditions[idx] = cond;
-    changeCondition();
+    changeCondition(
+      conditions.map((value, index) => (index === idx ? cond : value)),
+      joiners,
+    );
   };
 
   const changeJoinerArray = (joiner: Joiner, idx: number) => {
-    joiners[idx] = joiner;
-    changeCondition();
+    changeCondition(
+      conditions,
+      joiners.map((value, index) => (index === idx ? joiner : value)),
+    );
   };
 
   const deleteCondition = (idx: number) => {
-    for (let i = idx; i < conditions.length - 1; i++) {
-      // bring everything forward
-      conditions[i] = conditions[i + 1];
-      joiners[i] = joiners[i + 1];
-    }
-    conditions.length = conditions.length - 1;
-    joiners.length = joiners.length - 1;
-    changeCondition();
+    const nextConditions = conditions.filter((_, index) => index !== idx);
+    const nextJoiners = joiners.filter((_, index) => index !== Math.min(idx, joiners.length - 1));
+    changeCondition(nextConditions, nextJoiners);
   };
 
   // Generates the components for editing conditions
@@ -123,7 +120,7 @@ function EditableBinaryMeta({ binaryMeta, changeMeta }: Props) {
                 // should only be deleteable if not the only condition
                 conditions.length > 1 && (
                   <Tooltip content="Delete Condition">
-                    <Button intent="danger" icon="trash" onClick={() => deleteCondition(idx)} />
+                    <Button intent="danger" icon="trash" onClick={() => deleteCondition(idx / 2)} />
                   </Tooltip>
                 )
               }

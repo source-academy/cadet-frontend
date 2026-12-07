@@ -1,12 +1,12 @@
 import { Button, Icon, Tooltip } from '@blueprintjs/core';
 import type { CustomHeaderProps } from 'ag-grid-react';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type { ColumnFieldsKeys, SortStateProperties } from 'src/features/grading/GradingTypes';
 import { SortStates } from 'src/features/grading/GradingTypes';
 
+import { freshSortState, getNextSortState } from '../../../../features/grading/gradingSortState';
 import { useGradingTableParams } from '../useGradingTableParams';
-import { freshSortState, getNextSortState } from './GradingSubmissionsTable';
 
 const SORT_TOOLTIP = {
   [SortStates.ASC]: 'Ascending',

@@ -2,7 +2,7 @@ import { Icon } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import type { ProgressStatus } from 'src/commons/assessment/AssessmentTypes';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
-import { Badge } from 'src/components/ui/badge';
+import { Badge } from 'src/commons/ui/badge';
 
 import { getBadgeColorFromLabel } from './gradingBadgeColors';
 

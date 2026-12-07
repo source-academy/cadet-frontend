@@ -4,7 +4,7 @@ import { IconNames } from '@blueprintjs/icons';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { AssessmentOverview } from '../../../../commons/assessment/AssessmentTypes';
-import ControlButton from '../../../../commons/ControlButton';
+import ControlButton from '../../../../commons/ui/ControlButton';
 
 type MassPublishFn = (id: number) => void;
 

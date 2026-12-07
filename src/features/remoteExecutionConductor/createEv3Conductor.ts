@@ -1,8 +1,8 @@
 import type { IConduit } from '@sourceacademy/conductor/conduit';
 import { Conduit } from '@sourceacademy/conductor/conduit';
 import type { SlingClient } from '@sourceacademy/sling-client';
+import { store } from 'src/commons/application/store';
 import { actions } from 'src/commons/utils/ActionsHelper';
-import { store } from 'src/pages/createStore';
 
 import { errorFromException } from '../../commons/errors/InterpreterError';
 import { Ev3WebPlugin } from './Ev3WebPlugin';

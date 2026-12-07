@@ -30,19 +30,15 @@ function EditableGoalUuids({ changeGoalUuids, goalUuids }: Props) {
   const availableGoals = new Set(without(allGoalUuids, ...goalUuids));
 
   const selectGoal = (selectUuid: string) => {
-    selectedGoals.add(selectUuid);
-    availableGoals.delete(selectUuid);
-    changeGoalUuids([...selectedGoals]);
+    changeGoalUuids([...new Set([...selectedUuids, selectUuid])]);
   };
 
   const removeGoal = (removeUuid?: string) => {
-    if (removeGoal === undefined) {
+    if (removeUuid === undefined) {
       return;
     }
 
-    selectedGoals.delete(removeUuid!);
-    availableGoals.add(removeUuid!);
-    changeGoalUuids([...selectedGoals]);
+    changeGoalUuids(selectedUuids.filter(uuid => uuid !== removeUuid));
   };
 
   return (

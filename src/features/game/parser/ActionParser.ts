@@ -1,3 +1,5 @@
+import { MILLISECONDS_PER_SECOND } from 'src/commons/utils/timeConstants';
+
 import type { GameAction } from '../action/GameActionTypes';
 import { GameActionType } from '../action/GameActionTypes';
 import type { ItemId } from '../commons/CommonTypes';
@@ -5,7 +7,7 @@ import { GameItemType } from '../location/GameMapTypes';
 import type { ObjectProperty } from '../objects/GameObjectTypes';
 import StringUtils from '../utils/StringUtils';
 import ConditionParser from './ConditionParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 import { GameEntityType } from './ParserValidator';
 
@@ -44,7 +46,11 @@ export default class ActionParser {
       );
     }
 
-    Parser.checkpoint.map.setItemInMap(GameItemType.actions, gameAction.interactionId, gameAction);
+    ParserContext.checkpoint.map.setItemInMap(
+      GameItemType.actions,
+      gameAction.interactionId,
+      gameAction,
+    );
 
     return gameAction.interactionId;
   }
@@ -79,38 +85,46 @@ export default class ActionParser {
 
       case GameActionType.CompleteObjective:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.objectives, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(
+          GameEntityType.objectives,
+          actionParams[0],
+          actionType,
+        );
         break;
 
       case GameActionType.CompleteTask:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.tasks, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(GameEntityType.tasks, actionParams[0], actionType);
         break;
 
       case GameActionType.ShowTask:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.tasks, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(GameEntityType.tasks, actionParams[0], actionType);
         break;
 
       case GameActionType.PreviewLocation:
       case GameActionType.ChangeBackground:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.locations, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(
+          GameEntityType.locations,
+          actionParams[0],
+          actionType,
+        );
         break;
       case GameActionType.StartAnimation:
         actionParamObj.id = actionParams[0];
         actionParamObj.startFrame = +actionParams[1];
         actionParamObj.frameRate = +actionParams[2];
         actionParamObj.assetCategory = actionParams[3];
-        Parser.validator.assertAnimType(actionParams[0], actionType);
+        ParserContext.validator.assertAnimType(actionParams[0], actionType);
         break;
       case GameActionType.StopAnimation:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertAnimType(actionParams[0], actionType);
+        ParserContext.validator.assertAnimType(actionParams[0], actionType);
         break;
       case GameActionType.ShowDialogue:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertItemType(GameItemType.dialogues, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(GameItemType.dialogues, actionParams[0], actionType);
         break;
 
       case GameActionType.AddItem:
@@ -119,25 +133,33 @@ export default class ActionParser {
         actionParamObj.gameItemType = gameItemType;
 
         actionParamObj.locationId = actionParams[1];
-        Parser.validator.assertEntityType(GameEntityType.locations, actionParams[1], actionType);
+        ParserContext.validator.assertEntityType(
+          GameEntityType.locations,
+          actionParams[1],
+          actionType,
+        );
 
         actionParamObj.id = actionParams[2];
-        Parser.validator.assertItemType(gameItemType, actionParams[2], actionType);
+        ParserContext.validator.assertItemType(gameItemType, actionParams[2], actionType);
         break;
       }
       case GameActionType.AddLocationMode:
       case GameActionType.RemoveLocationMode:
-        Parser.validator.assertEntityType(GameEntityType.locations, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(
+          GameEntityType.locations,
+          actionParams[0],
+          actionType,
+        );
         actionParamObj.locationId = actionParams[0];
         actionParamObj.mode = ParserConverter.stringToGameMode(actionParams[1]);
         break;
 
       case GameActionType.AddPopup:
-        Parser.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
         actionParamObj.id = actionParams[0];
         actionParamObj.position = ParserConverter.stringToPosition(actionParams[1]);
         if (actionParams[2]) {
-          actionParamObj.duration = parseInt(actionParams[2]) * 1000;
+          actionParamObj.duration = parseInt(actionParams[2]) * MILLISECONDS_PER_SECOND;
         }
         if (actionParams[3]) {
           actionParamObj.size = ParserConverter.stringToSize(actionParams[3]);
@@ -145,25 +167,25 @@ export default class ActionParser {
         break;
 
       case GameActionType.MakeObjectBlink:
-        Parser.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
         actionParamObj.id = actionParams[0];
         actionParamObj.turnOn = ParserConverter.stringToBoolean(actionParams[1]);
         break;
 
       case GameActionType.MakeObjectGlow:
-        Parser.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(GameItemType.objects, actionParams[0], actionType);
         actionParamObj.id = actionParams[0];
         actionParamObj.turnOn = ParserConverter.stringToBoolean(actionParams[1]);
         break;
 
       case GameActionType.PlayBGM:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.bgms, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(GameEntityType.bgms, actionParams[0], actionType);
         break;
 
       case GameActionType.PlaySFX:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertEntityType(GameEntityType.sfxs, actionParams[0], actionType);
+        ParserContext.validator.assertEntityType(GameEntityType.sfxs, actionParams[0], actionType);
         break;
 
       case GameActionType.ShowObjectLayer:
@@ -171,14 +193,26 @@ export default class ActionParser {
         break;
 
       case GameActionType.UpdateCharacter:
-        Parser.validator.assertItemType(GameItemType.characters, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(
+          GameItemType.characters,
+          actionParams[0],
+          actionType,
+        );
         actionParamObj.id = actionParams[0];
         actionParamObj.expression = actionParams[1];
         break;
 
       case GameActionType.MoveCharacter:
-        Parser.validator.assertItemType(GameItemType.characters, actionParams[0], actionType);
-        Parser.validator.assertEntityType(GameEntityType.locations, actionParams[1], actionType);
+        ParserContext.validator.assertItemType(
+          GameItemType.characters,
+          actionParams[0],
+          actionType,
+        );
+        ParserContext.validator.assertEntityType(
+          GameEntityType.locations,
+          actionParams[1],
+          actionType,
+        );
         actionParamObj.id = actionParams[0];
         actionParamObj.locationId = actionParams[1];
         actionParamObj.position = ParserConverter.stringToPosition(actionParams[2]);
@@ -189,12 +223,12 @@ export default class ActionParser {
         break;
 
       case GameActionType.Delay:
-        actionParamObj.duration = parseInt(actionParams[0]) * 1000;
+        actionParamObj.duration = parseInt(actionParams[0]) * MILLISECONDS_PER_SECOND;
         break;
 
       case GameActionType.ShowQuiz:
         actionParamObj.id = actionParams[0];
-        Parser.validator.assertItemType(GameItemType.quizzes, actionParams[0], actionType);
+        ParserContext.validator.assertItemType(GameItemType.quizzes, actionParams[0], actionType);
         break;
 
       case GameActionType.ChangeLocationTo:
@@ -205,7 +239,7 @@ export default class ActionParser {
         break;
     }
 
-    const actionId = Parser.generateActionId();
+    const actionId = ParserContext.generateActionId();
     return {
       actionType: gameActionType,
       actionParams: actionParamObj,

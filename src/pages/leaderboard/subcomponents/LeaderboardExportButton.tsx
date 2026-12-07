@@ -1,12 +1,12 @@
 import 'src/styles/Leaderboard.scss';
 
 import { Role } from 'src/commons/application/ApplicationTypes';
+import { useSession } from 'src/commons/hooks/useSession';
 import {
   getAllOverallLeaderboardXP,
   getContestPopularVoteLeaderboard,
   getContestScoreLeaderboard,
 } from 'src/commons/sagas/RequestsSaga';
-import { useSession } from 'src/commons/utils/Hooks';
 import type {
   ContestLeaderboardRow,
   LeaderboardRow,

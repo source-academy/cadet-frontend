@@ -24,7 +24,7 @@ test('test combineSagaHandlers', () => {
     [WorkspaceActions.updateEditorValue.type]: {
       takeLatest: mockTakeLatestHandler,
     },
-    [WorkspaceActions.changeExecTime.type]: {
+    [WorkspaceActions.clearReplOutput.type]: {
       takeLeading: mockTakeLeadingHandler,
     },
   });
@@ -37,7 +37,7 @@ test('test combineSagaHandlers', () => {
     .next()
     .takeLatest(WorkspaceActions.updateEditorValue.type, mockTakeLatestHandler)
     .next()
-    .takeLeading(WorkspaceActions.changeExecTime.type, mockTakeLeadingHandler)
+    .takeLeading(WorkspaceActions.clearReplOutput.type, mockTakeLeadingHandler)
     .next()
     .isDone();
 });

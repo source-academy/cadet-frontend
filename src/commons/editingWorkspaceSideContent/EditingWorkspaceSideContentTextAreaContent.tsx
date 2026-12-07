@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Textarea from 'react-textarea-autosize';
 
 import type { Assessment } from '../assessment/AssessmentTypes';
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { assignToPath, getValueFromPath } from './EditingWorkspaceSideContentHelper';
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
   useRawValue?: boolean;
 };
 
-export function TextAreaContent(props: Props) {
+function TextAreaContent(props: Props) {
   const isNumberVal = props.isNumber || false;
 
   const [isEditing, setIsEditing] = useState(false);

@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import logo from 'src/assets/SA.jpg';
 import type { Tokens } from 'src/commons/application/types/SessionTypes';
-import ChatBox from 'src/components/ui/chatbot/ChatBox';
-import FloatingChatbot from 'src/components/ui/chatbot/FloatingChatbot';
+import ChatBox from 'src/commons/chatbot/ChatBox';
+import FloatingChatbot from 'src/commons/chatbot/FloatingChatbot';
 import { continueChat, initChat } from 'src/features/sicp/chatCompletion/api';
 import type { SicpSection } from 'src/features/sicp/chatCompletion/chatCompletion';
 

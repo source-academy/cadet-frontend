@@ -2,12 +2,13 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router';
+import MainSaga from 'src/commons/sagas/MainSaga';
 import { describe, expect, it, vi } from 'vitest';
 
-import { mockInitialStore } from '../../../commons/mocks/StoreMocks';
-import { renderTreeJson } from '../../../commons/utils/TestUtils';
 import LanguageDirectoryActions from '../../../features/directory/LanguageDirectoryActions';
-import { createStore } from '../../../pages/createStore';
+import { createStore } from '../../application/store';
+import { mockInitialStore } from '../../mocks/StoreMocks';
+import { renderTreeJson } from '../../utils/TestUtils';
 import NavigationBarLangSelectButton from './NavigationBarLangSelectButton';
 
 // Mock inspector
@@ -17,7 +18,7 @@ import NavigationBarLangSelectButton from './NavigationBarLangSelectButton';
 describe('NavigationBarLangSelectButton', () => {
   it('should render correctly', async () => {
     const app = (
-      <Provider store={createStore()}>
+      <Provider store={createStore(MainSaga)}>
         <MemoryRouter>
           <NavigationBarLangSelectButton />
         </MemoryRouter>

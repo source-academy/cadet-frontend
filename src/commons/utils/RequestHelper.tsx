@@ -1,14 +1,14 @@
 import { Button } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
+import { store } from 'src/commons/application/store';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
 import { assessmentFullPathRegex } from 'src/features/academy/AcademyTypes';
-import { store } from 'src/pages/createStore';
 
 import type { Tokens } from '../application/types/SessionTypes';
-import { postRefresh } from '../sagas/RequestsSaga';
+import { refreshTokens } from '../auth/refreshTokens';
 import { actions } from './ActionsHelper';
 import Constants from './Constants';
 import { dismiss, showWarningMessage } from './notifications/NotificationsHelper';
-import type { MockResponse } from './RequestHelper.test';
 
 /**
  * @property accessToken - backend access token
@@ -60,19 +60,19 @@ export const request = async (
   try {
     const url = rawUrl ? rawUrl : `${Constants.backendUrl}/v2/${path}`;
     const resp = await fetch(url, fetchOptions);
-    if (resp.ok || resp.status === 409) {
+    if (resp.ok || resp.status === HTTP_STATUS.CONFLICT) {
       return resp;
     }
 
     // Non-unauthorized errors (these don't need to trigger refresh token flow)
-    if (resp.status !== 401) {
+    if (resp.status !== HTTP_STATUS.UNAUTHORIZED) {
       showWarningMessage(opts.errorMessage ? opts.errorMessage : getResponseErrorMessage(resp));
       return null;
     }
 
     // Unauthorized errors (trigger refresh token flow)
     if (!opts.refreshToken) {
-      // If no refreshToken passed in, we are in `postRefresh` itself AND the refresh token flow failed
+      // If no refreshToken passed in, we are in the token exchange itself AND the refresh token flow failed
       // (i.e. invalid refresh token sent)
       return null;
     }
@@ -81,7 +81,7 @@ export const request = async (
     // If refresh token flow or retried API call 401s again, determine whether to force logout.
     try {
       if (!refreshingTokensPromise) {
-        refreshingTokensPromise = postRefresh(opts.refreshToken);
+        refreshingTokensPromise = refreshTokens(opts.refreshToken, request);
       }
 
       // Blocks other API calls that failed due to expired access token, while performing a single refresh token flow
@@ -99,7 +99,7 @@ export const request = async (
         return retriedResp;
       }
 
-      if (retriedResp.status === 401) {
+      if (retriedResp.status === HTTP_STATUS.UNAUTHORIZED) {
         // Something went wrong with the refreshed access token (this should never happen)
         throw Error('Invalid refreshed access token');
       }
@@ -184,5 +184,5 @@ export const promptReloginMessage = (
   </div>
 );
 export const networkErrorMessage = 'Error while communicating with backend; check your network?';
-export const getResponseErrorMessage = (resp: Response | MockResponse) =>
+export const getResponseErrorMessage = (resp: Pick<Response, 'status' | 'statusText'>) =>
   `Error while communicating with backend: ${resp.status} ${resp.statusText}`;

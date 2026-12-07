@@ -5,9 +5,11 @@ import { Link } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import type { ProgressStatus } from 'src/commons/assessment/AssessmentTypes';
 import { ProgressStatuses } from 'src/commons/assessment/AssessmentTypes';
-import GradingFlex from 'src/commons/grading/GradingFlex';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import { showSimpleConfirmDialog } from 'src/commons/utils/DialogHelper';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
+
+import Flex from '../../../../commons/ui/Flex';
 
 type Props = {
   submissionId: number;
@@ -79,7 +81,7 @@ function GradingActions({ submissionId, style, progress, filterMode }: Props) {
   const isPublished = progress === ProgressStatuses.published;
 
   return (
-    <GradingFlex justifyContent="flex-start" className="gap-x-1.25 [&>a]:flex" style={style}>
+    <Flex justifyContent="flex-start" className="gap-x-1.25 [&>a]:flex" style={style}>
       {filterMode && (
         <Tooltip position={Position.TOP} content="Grade">
           <Link
@@ -144,7 +146,7 @@ function GradingActions({ submissionId, style, progress, filterMode }: Props) {
           </Button>
         </Tooltip>
       )}
-    </GradingFlex>
+    </Flex>
   );
 }
 

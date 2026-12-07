@@ -1,7 +1,7 @@
 import { Button, Card, Classes, Collapse, Elevation, Icon, Pre, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { ContestEntry } from '../../assessment/AssessmentTypes';
 
@@ -13,7 +13,8 @@ type Props = {
   contestEntries: ContestEntry[];
 };
 
-// Tier mapping to scores, arranged in descending order of scores.
+const UNRANKED_SCORE = 0;
+// Tier scores are also the persisted representation of each entry's placement.
 const TIERS = [
   { name: 'S', color: 'rgb(255, 127, 127)', score: 10 },
   { name: 'A', color: 'rgb(255, 223, 127)', score: 7 },
@@ -21,6 +22,11 @@ const TIERS = [
   { name: 'C', color: 'rgb(191, 255, 127)', score: 2 },
   { name: 'D', color: 'rgb(127, 191, 255)', score: 1 },
 ];
+
+function entryTier(score: ContestEntry['score']) {
+  // Preserve legacy scores that fall between today's tier boundaries.
+  return TIERS.find(tier => score != null && score >= tier.score);
+}
 
 function SideContentContestVoting({
   contestEntries,
@@ -30,178 +36,91 @@ function SideContentContestVoting({
   handleVotingSubmissionChange,
 }: Props) {
   const [showContestEntries, setShowContestEntries] = useState(true);
-  const [currentDraggedItem, setCurrentDraggedItem] = useState<HTMLElement | null>(null);
+  const [draggedEntryId, setDraggedEntryId] = useState<number | null>(null);
   const [hoveredTier, setHoveredTier] = useState<string | null>(null);
+  const sortedContestEntries = useMemo(
+    () => [...contestEntries].sort((a, b) => a.submission_id - b.submission_id),
+    [contestEntries],
+  );
 
-  const sortedContestEntries = useMemo(() => {
-    return [...contestEntries].sort((a, b) => a.submission_id - b.submission_id);
-  }, [contestEntries]);
+  function endDrag() {
+    setDraggedEntryId(null);
+    setHoveredTier(null);
+  }
 
-  const handleDragStart: React.DragEventHandler = e => {
-    setCurrentDraggedItem(e.currentTarget as HTMLElement);
-    e.dataTransfer.effectAllowed = 'move';
-  };
+  function handleDrop(event: React.DragEvent, score: number) {
+    event.preventDefault();
+    if (
+      canSave &&
+      draggedEntryId !== null &&
+      contestEntries.some(entry => entry.submission_id === draggedEntryId)
+    ) {
+      handleVotingSubmissionChange(draggedEntryId, score);
+    }
+    endDrag();
+  }
 
-  const handleDragEnd = useCallback(
-    (contestEntry: ContestEntry): React.DragEventHandler =>
-      e => {
-        const tierElement = (e.currentTarget as HTMLElement).closest('.tier');
-        if (tierElement) {
-          const tierName = tierElement.id.split('-')[1];
-          const tier = TIERS.find(t => t.name.toLowerCase() === tierName);
-          handleVotingSubmissionChange(contestEntry.submission_id, tier?.score || 0);
+  function dropZoneProps(id: string, score: number) {
+    return {
+      onDragOver: (event: React.DragEvent) => {
+        if (!canSave) {
+          return;
         }
-        setHoveredTier(null);
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
       },
-    [handleVotingSubmissionChange],
-  );
-
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  }, []);
-
-  const handleDragEnter = useCallback((e: React.DragEvent): void => {
-    // Added setTimeout here to give handleDragLeave time to execute if a dragenter event is about to be fired
-    setTimeout(() => {
-      const tierElement = (e.target as HTMLElement).closest('.tier');
-      if (tierElement) {
-        setHoveredTier(tierElement.id);
-      }
-    }, 0);
-  }, []);
-
-  const handleDragLeave = useCallback(
-    (e: React.DragEvent): void => {
-      const tierElement = (e.target as HTMLElement).closest('.tier');
-      if (tierElement && tierElement.id === hoveredTier) {
-        setHoveredTier(null);
-      }
-    },
-    [hoveredTier],
-  );
-
-  const handleDrop = useCallback(
-    (e: React.DragEvent): void => {
-      e.preventDefault();
-      const container = (e.target as HTMLElement).closest('.item-container');
-      if (container) {
-        container.appendChild(currentDraggedItem as Node);
-      }
-    },
-    [currentDraggedItem],
-  );
-
-  const contestEntryRefs = useRef<Record<number, HTMLDivElement | null>>({});
-  const tierContainerRefs = useRef<Record<number, HTMLDivElement | null>>({});
-
-  const tierBoard = useMemo(() => {
-    return TIERS.map((tier, index) => (
-      <div
-        className={classNames('tier', {
-          'hovered-tier': hoveredTier === `tier-${tier.name.toLowerCase()}`,
-        })}
-        key={`tier-${tier.name.toLowerCase()}`}
-        id={`tier-${tier.name.toLowerCase()}`}
-        data-testid="tier"
-      >
-        <h2 style={{ backgroundColor: tier.color }}>{tier.name}</h2>
-        <div
-          className="item-container"
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDragEnter={handleDragEnter}
-          onDrop={handleDrop}
-          ref={item => {
-            tierContainerRefs.current[index] = item;
-          }}
-        />
-      </div>
-    ));
-  }, [hoveredTier, handleDragOver, handleDragLeave, handleDragEnter, handleDrop]);
-
-  const contestEntryCards = useMemo(
-    () => (
-      <div className="tier-list">
-        {tierBoard}
-        {sortedContestEntries.length > 0 ? (
-          <div className="tier" id="bank" data-testid="tier">
-            <div
-              className="item-container"
-              id="items"
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDragEnter={handleDragEnter}
-              onDrop={handleDrop}
-              data-testid="voting-item-container"
-            >
-              {sortedContestEntries.map((contestEntry: ContestEntry, index) => (
-                <div
-                  className={classNames('item', { wrong: !isValid })}
-                  draggable={canSave}
-                  key={`item-${index + 1}`}
-                  id={`item-${index + 1}`}
-                  onDragStart={handleDragStart}
-                  onDragEnd={handleDragEnd(contestEntry)}
-                  ref={item => {
-                    contestEntryRefs.current[index] = item;
-                  }}
-                  data-testid="voting-item"
-                >
-                  <Card
-                    className={Classes.INTERACTIVE}
-                    elevation={Elevation.ONE}
-                    onClick={() =>
-                      handleContestEntryClick(
-                        contestEntry.submission_id,
-                        contestEntry.answer.code ?? '',
-                      )
-                    }
-                  >
-                    <Pre className="contestentry-entryid">{index + 1}</Pre>
-                  </Card>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="noResults">There are no eligible entries for voting found.</div>
-        )}
-      </div>
-    ),
-    [
-      tierBoard,
-      sortedContestEntries,
-      handleDragOver,
-      handleDragLeave,
-      handleDragEnter,
-      handleDrop,
-      isValid,
-      canSave,
-      handleDragEnd,
-      handleContestEntryClick,
-    ],
-  );
-
-  // Upon initial render, loads contest entries in the correct tier using saved score
-  useEffect(() => {
-    sortedContestEntries.forEach((entry, index) => {
-      if (entry.score !== null) {
-        const savedTierIndex = TIERS.findIndex(tier =>
-          // We are using <= instead of === for backwards
-          // compatibiilty with legacy voting submisions.
-          entry.score ? tier.score <= entry.score : false,
-        );
-        if (savedTierIndex !== -1) {
-          const tierContainer = tierContainerRefs.current[savedTierIndex];
-          const entryItem = contestEntryRefs.current[index];
-          if (tierContainer && entryItem) {
-            tierContainer.appendChild(entryItem);
-          }
+      onDragEnter: () => {
+        if (canSave) {
+          setHoveredTier(id);
         }
-      }
-    });
-  }, [sortedContestEntries]);
+      },
+      onDragLeave: (event: React.DragEvent) => {
+        if (
+          !(event.relatedTarget instanceof Node) ||
+          !event.currentTarget.contains(event.relatedTarget)
+        ) {
+          setHoveredTier(null);
+        }
+      },
+      onDrop: (event: React.DragEvent) => handleDrop(event, score),
+    };
+  }
+
+  function renderEntries(tierName?: string) {
+    return sortedContestEntries.flatMap((entry, index) =>
+      entryTier(entry.score)?.name === tierName
+        ? [
+            <div
+              className={classNames('item', { wrong: !isValid })}
+              draggable={canSave}
+              key={entry.submission_id}
+              id={`item-${entry.submission_id}`}
+              onDragStart={event => {
+                if (!canSave) {
+                  event.preventDefault();
+                  return;
+                }
+                setDraggedEntryId(entry.submission_id);
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData?.('text/plain', String(entry.submission_id));
+              }}
+              onDragEnd={endDrag}
+              data-testid="voting-item"
+            >
+              <Card
+                className={Classes.INTERACTIVE}
+                elevation={Elevation.ONE}
+                onClick={() =>
+                  handleContestEntryClick(entry.submission_id, entry.answer.code ?? '')
+                }
+              >
+                <Pre className="contestentry-entryid">{index + 1}</Pre>
+              </Card>
+            </div>,
+          ]
+        : [],
+    );
+  }
 
   return (
     <div className="ContestEntryVoting">
@@ -221,7 +140,38 @@ function SideContentContestVoting({
         </Tooltip>
       </Button>
       <Collapse isOpen={showContestEntries} keepChildrenMounted>
-        {contestEntryCards}
+        <div className="tier-list">
+          {TIERS.map(tier => {
+            const id = `tier-${tier.name.toLowerCase()}`;
+            return (
+              <div
+                className={classNames('tier', { 'hovered-tier': hoveredTier === id })}
+                key={id}
+                id={id}
+                data-testid="tier"
+              >
+                <h2 style={{ backgroundColor: tier.color }}>{tier.name}</h2>
+                <div className="item-container" {...dropZoneProps(id, tier.score)}>
+                  {renderEntries(tier.name)}
+                </div>
+              </div>
+            );
+          })}
+          {sortedContestEntries.length > 0 ? (
+            <div className="tier" id="bank" data-testid="tier">
+              <div
+                className="item-container"
+                id="items"
+                {...dropZoneProps('bank', UNRANKED_SCORE)}
+                data-testid="voting-item-container"
+              >
+                {renderEntries()}
+              </div>
+            </div>
+          ) : (
+            <div className="noResults">There are no eligible entries for voting found.</div>
+          )}
+        </div>
       </Collapse>
     </div>
   );

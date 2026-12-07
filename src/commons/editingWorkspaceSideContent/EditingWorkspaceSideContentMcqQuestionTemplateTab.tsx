@@ -2,7 +2,7 @@ import { Card } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 
 import type { Assessment, IMCQQuestion } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import { limitNumberRange } from './EditingWorkspaceSideContentHelper';
 import TextAreaContent from './EditingWorkspaceSideContentTextAreaContent';
 
@@ -22,18 +22,24 @@ function MCQQuestionTemplateTab(props: Props) {
         hint: null,
       },
     ]);
-    question.choices = choices;
-    assessment!.questions[questionId] = question;
-    props.updateAssessment(assessment);
+    props.updateAssessment({
+      ...assessment,
+      questions: assessment.questions.map((item, index) =>
+        index === questionId ? { ...question, choices } : item,
+      ),
+    });
   };
 
   const delOption = () => {
     const { assessment, questionId } = props;
     const question = assessment!.questions[questionId] as IMCQQuestion;
     const choices = question.choices.slice(0, question.choices.length - 1);
-    question.choices = choices;
-    assessment!.questions[questionId] = question;
-    props.updateAssessment(assessment);
+    props.updateAssessment({
+      ...assessment,
+      questions: assessment.questions.map((item, index) =>
+        index === questionId ? { ...question, choices } : item,
+      ),
+    });
   };
 
   const textareaContent = (

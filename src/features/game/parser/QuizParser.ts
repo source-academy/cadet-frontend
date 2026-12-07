@@ -2,7 +2,7 @@ import { GameItemType } from '../location/GameMapTypes';
 import type { Option, Question, Quiz } from '../quiz/GameQuizType';
 import StringUtils from '../utils/StringUtils';
 import DialogueParser from './DialogueParser';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import SpeakerParser from './SpeakerParser';
 
 /**
@@ -35,11 +35,11 @@ export default class QuizParser {
    * @param quizBody the body of the dialogue containing its questions and options
    */
   private static parseQuiz(quizId: string, quizBody: string[]) {
-    Parser.validator.registerId(quizId);
+    ParserContext.validator.registerId(quizId);
     const rawQuestions: Map<string, string[]> = StringUtils.mapByHeader(quizBody, isInteger);
     const questions: Question[] = this.parseQuizQuestions(rawQuestions);
     const quiz: Quiz = { questions: questions };
-    Parser.checkpoint.map.setItemInMap(GameItemType.quizzes, quizId, quiz);
+    ParserContext.checkpoint.map.setItemInMap(GameItemType.quizzes, quizId, quiz);
   }
 
   /**

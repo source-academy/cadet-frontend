@@ -1,8 +1,8 @@
 import type { TreeNodeInfo } from '@blueprintjs/core';
 import { Icon, Tab, Tabs, Tooltip, Tree } from '@blueprintjs/core';
 import { cloneDeep } from 'lodash-es';
-import { useEffect, useState } from 'react';
-import { useRequest } from 'src/commons/utils/Hooks';
+import { useMemo, useState } from 'react';
+import { useRequest } from 'src/commons/hooks/useRequest';
 import {
   deleteS3File,
   fetchAssetPaths,
@@ -23,9 +23,7 @@ function AssetViewer() {
   const { value: assetPaths } = useRequest<string[]>(fetchAssetPaths, []);
 
   const [currentAsset, setCurrentAsset] = useState('');
-  const [assetTree, setAssetTree] = useState<TreeNodeInfo[]>([]);
-
-  useEffect(() => {
+  const generatedTree = useMemo(() => {
     const deleteIcon = (filePath: string): React.ReactElement => {
       const deleteFile = async () => {
         const confirm = window.confirm(`Are you sure you want to delete ${filePath}?`);
@@ -41,8 +39,10 @@ function AssetViewer() {
         </Tooltip>
       );
     };
-    setAssetTree(convertAssetPathsToTree(assetPaths, deleteIcon, s3AssetFolders));
+    return convertAssetPathsToTree(assetPaths, deleteIcon, s3AssetFolders);
   }, [assetPaths]);
+  const [editedTree, setEditedTree] = useState<{ paths: string[]; tree: TreeNodeInfo[] }>();
+  const assetTree = editedTree?.paths === assetPaths ? editedTree.tree : generatedTree;
 
   const handleNodeClick = (nodeData: TreeNodeInfo, path: integer[]) => {
     const selectedPath = nodeData.id.toString();
@@ -55,7 +55,7 @@ function AssetViewer() {
     Tree.nodeFromPath(path, newTree).isSelected =
       originallySelected === null ? true : !originallySelected;
     Tree.nodeFromPath(path, newTree).isExpanded = !Tree.nodeFromPath(path, newTree).isExpanded;
-    setAssetTree(newTree);
+    setEditedTree({ paths: assetPaths, tree: newTree });
   };
 
   return (

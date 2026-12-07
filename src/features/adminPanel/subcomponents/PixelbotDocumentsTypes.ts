@@ -50,3 +50,14 @@ export const pixelbotDocumentStatus = (releaseDate: string | null) =>
   !releaseDate || releaseDate <= new Date().toISOString().slice(0, 10) ? 'Live' : 'Scheduled';
 
 export const formatReleaseDate = (releaseDate: string | null) => releaseDate ?? '—';
+
+/** The editable part of a document, shared by the add-documents modal and this popup. */
+export type DocumentDraft = {
+  title: string;
+  description: string;
+  releaseDate: string | null;
+  categoryId: number | null;
+};
+
+export const isDraftComplete = (draft: DocumentDraft) =>
+  draft.categoryId !== null && !!draft.releaseDate;

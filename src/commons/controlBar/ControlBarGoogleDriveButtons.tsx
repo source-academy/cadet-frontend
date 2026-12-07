@@ -1,12 +1,12 @@
 import { ButtonGroup, Classes, Intent, Popover, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import type {
   PersistenceFile,
   PersistenceState,
 } from '../../features/persistence/PersistenceTypes';
-import ControlButton from '../ControlButton';
-import { useResponsive } from '../utils/Hooks';
+import ControlButton from '../ui/ControlButton';
 
 const stateToIntent: { [state in PersistenceState]: Intent } = {
   INACTIVE: Intent.NONE,

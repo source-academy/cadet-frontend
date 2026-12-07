@@ -1,4 +1,4 @@
-import { AuthProviderType } from './AuthHelper';
+import { AuthProviderType } from '../auth/authTypes';
 
 function isTrue(value?: string, defaultTo?: boolean): boolean {
   return typeof value === 'undefined' && typeof defaultTo !== 'undefined'

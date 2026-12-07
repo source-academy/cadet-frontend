@@ -8,7 +8,7 @@ import { useState } from 'react';
 import AceEditor from 'react-ace';
 
 import type { Assessment } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import type { WorkspaceState } from '../workspace/WorkspaceTypes';
 import { assignToPath, getValueFromPath } from './EditingWorkspaceSideContentHelper';
 
@@ -23,9 +23,9 @@ type Props = {
 
 const questionEditorPaths = ['prepend', 'postpend', 'solutionTemplate', 'answer'] as const;
 
-export type QuestionEditorId = (typeof questionEditorPaths)[number];
+type QuestionEditorId = (typeof questionEditorPaths)[number];
 
-export type QuestionEditor = {
+type QuestionEditor = {
   label: string;
   icon: IconName;
   id: QuestionEditorId;

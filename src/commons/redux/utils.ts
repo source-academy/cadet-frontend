@@ -1,5 +1,4 @@
 import {
-  type ActionCreatorWithOptionalPayload,
   type ActionCreatorWithoutPayload,
   type ActionCreatorWithPreparedPayload,
   createAction,
@@ -7,7 +6,7 @@ import {
 import type { SagaIterator } from 'redux-saga';
 import { type StrictEffect, takeEvery, takeLatest, takeLeading } from 'redux-saga/effects';
 
-import { safeTakeEvery, wrapSaga } from '../sagas/SafeEffects';
+import { wrapSaga } from '../sagas/SafeEffects';
 import type { SourceActionType } from '../utils/ActionsHelper';
 import { type ActionTypeToCreator, objectEntries } from '../utils/TypeHelper';
 
@@ -76,12 +75,4 @@ export function combineSagaHandlers(handlers: SagaHandlers) {
       }
     }
   };
-}
-
-export function saferTakeEvery<
-  Action extends
-    | ActionCreatorWithOptionalPayload<any>
-    | ActionCreatorWithPreparedPayload<any[], any>,
->(actionPattern: Action, fn: (action: ReturnType<Action>) => Generator<StrictEffect<any>>) {
-  return safeTakeEvery(actionPattern.type, fn);
 }

@@ -1,6 +1,6 @@
 import { Divider, HTMLTable, Text } from '@blueprintjs/core';
 
-import Markdown from '../Markdown';
+import Markdown from '../ui/Markdown';
 import { getPrettyDate } from '../utils/DateHelper';
 
 type Props = {

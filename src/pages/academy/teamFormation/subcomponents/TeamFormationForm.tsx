@@ -1,12 +1,13 @@
 import { Button } from '@blueprintjs/core';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import type { ActionMeta, MultiValue } from 'react-select';
 import Select from 'react-select';
 import SessionActions from 'src/commons/application/actions/SessionActions';
 import type { User } from 'src/commons/application/types/SessionTypes';
 import type { AssessmentOverview } from 'src/commons/assessment/AssessmentTypes';
-import { useAppDispatch, useSession } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useSession } from 'src/commons/hooks/useSession';
 import {
   FormContainer,
   FormField,
@@ -14,8 +15,7 @@ import {
   FormFooter,
   InputContainer,
   RemoveButton,
-  StudentFormField,
-} from 'src/components/ui/form';
+} from 'src/commons/ui/form';
 import type { TeamFormationOverview } from 'src/features/teamFormation/TeamFormationTypes';
 
 export type OptionType = {
@@ -33,9 +33,12 @@ function TeamFormationForm() {
   const [teams, setTeams] = useState<OptionType[][]>([[]]);
   const navigate = useNavigate();
 
-  let maxNoOfStudents: number | undefined = selectedAssessment ? selectedAssessment.maxTeamSize : 0;
+  const maxNoOfStudents = selectedAssessment?.maxTeamSize ?? 0;
 
-  useEffect(() => {
+  const inputs = [assessmentOverviews, students, teamFormationOverviews, teamId] as const;
+  const [previousInputs, setPreviousInputs] = useState<typeof inputs>();
+  if (!previousInputs || inputs.some((value, index) => value !== previousInputs[index])) {
+    setPreviousInputs(inputs);
     if (teamId) {
       const existingTeam: TeamFormationOverview | undefined = teamFormationOverviews?.find(
         team => team.teamId.toString() === teamId,
@@ -61,7 +64,7 @@ function TeamFormationForm() {
         setTeams(existingTeams);
       }
     }
-  }, [assessmentOverviews, students, teamFormationOverviews, teamId]);
+  }
 
   const handleTeamChange = (
     index: number,
@@ -89,7 +92,6 @@ function TeamFormationForm() {
 
   const handleAssessmentChange = (assessment: AssessmentOverview | undefined) => {
     setSelectedAssessment(assessment);
-    maxNoOfStudents = assessment?.maxTeamSize;
   };
 
   const submitForm = () => {
@@ -151,7 +153,12 @@ function TeamFormationForm() {
       </FormFieldRow>
 
       {teams.map((t, index) => (
-        <StudentFormField label="Students" htmlFor={`team-${index}`} key={index}>
+        <FormField
+          layoutClassName="mb-6 w-200"
+          label="Students"
+          htmlFor={`team-${index}`}
+          key={index}
+        >
           <InputContainer>
             <Select
               id={`team-${index}`}
@@ -171,7 +178,7 @@ function TeamFormationForm() {
               <RemoveButton onClick={() => removeTeam(index)}>Remove Team</RemoveButton>
             )}
           </InputContainer>
-        </StudentFormField>
+        </FormField>
       ))}
       {!teamId ? (
         <Button onClick={addAnotherTeam} intent="primary">

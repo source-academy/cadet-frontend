@@ -1,5 +1,4 @@
-import { Blockquote, Code, H1, H2, H4, Icon, OL, Pre, UL } from '@blueprintjs/core';
-import { IconNames } from '@blueprintjs/icons';
+import { Blockquote, Code, H1, H2, H4, OL, Pre, UL } from '@blueprintjs/core';
 import { Fragment } from 'react';
 import { Link } from 'react-router';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -9,6 +8,7 @@ import SicpExercise from 'src/pages/sicp/subcomponents/SicpExercise';
 import SicpLatex from 'src/pages/sicp/subcomponents/SicpLatex';
 
 import CodeSnippet from '../../../pages/sicp/subcomponents/CodeSnippet';
+import AnchorLink from './AnchorLink';
 
 // Custom error class for errors when parsing JSON files.
 export class ParseJsonError extends Error {}
@@ -45,31 +45,15 @@ export type JsonType = {
 type RefType = React.RefObject<Record<string, HTMLElement | null>>;
 /** The name that the syntax highlighter knows the code by; none shows it plain. */
 type SnippetLanguage = string | undefined;
-type AnchorLinkType = {
-  children: React.ReactNode;
-  id: string | undefined;
-  refs: RefType;
-  top: number;
-};
-
-function AnchorLink({ refs, id, children, top }: AnchorLinkType) {
-  return (
-    <div className="sicp-anchor-link-container">
-      {id && (
-        <Link
-          className="sicp-anchor-link"
-          style={{ top: top }}
-          ref={ref => {
-            refs.current[id] = ref;
-          }}
-          to={id}
-        >
-          <Icon icon={IconNames.LINK} />
-        </Link>
-      )}
-      {children}
-    </div>
-  );
+function createAnchorRef(
+  refs: RefType,
+  id: string | undefined,
+): React.RefCallback<HTMLAnchorElement> {
+  return element => {
+    if (id) {
+      refs.current[id] = element;
+    }
+  };
 }
 
 const handleFootnote = (obj: JsonType, refs: RefType, language: SnippetLanguage) => {
@@ -170,7 +154,7 @@ const handleSnippet = (obj: JsonType, language: SnippetLanguage) => {
 };
 
 const handleFigure = (obj: JsonType, refs: RefType, language: SnippetLanguage) => (
-  <AnchorLink id={obj.id} refs={refs} top={36}>
+  <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={36}>
     <div className="sicp-figure">
       {obj.src && handleImage(obj, refs)}
       {obj.snippet && processingFunctions['SNIPPET'](obj.snippet, refs, language)}
@@ -199,7 +183,7 @@ const handleTD = (obj: JsonType, refs: RefType, index: number, language: Snippet
 
 const handleExercise = (obj: JsonType, refs: RefType, language: SnippetLanguage) => {
   return (
-    <AnchorLink id={obj.id} refs={refs} top={5}>
+    <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={5}>
       <SicpExercise
         title={obj.title!}
         body={parseArr(obj.child!, refs, language)}
@@ -211,7 +195,7 @@ const handleExercise = (obj: JsonType, refs: RefType, language: SnippetLanguage)
 
 const handleTitle = (obj: JsonType, refs: RefType) => {
   return (
-    <AnchorLink id={obj.id} refs={refs} top={6}>
+    <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={6}>
       <H1>{obj.body}</H1>
     </AnchorLink>
   );
@@ -279,13 +263,13 @@ export const processingFunctions: Record<
   SNIPPET: (obj, _refs, language) => handleSnippet(obj, language),
 
   SUBHEADING: (obj, refs, language) => (
-    <AnchorLink id={obj.id} refs={refs} top={2}>
+    <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={2}>
       <H2>{parseArr(obj.child!, refs, language)}</H2>
     </AnchorLink>
   ),
 
   SUBSUBHEADING: (obj, refs, language) => (
-    <AnchorLink id={obj.id} refs={refs} top={16}>
+    <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={16}>
       <H4>
         <br />
         {parseArr(obj.child!, refs, language)}
@@ -300,7 +284,7 @@ export const processingFunctions: Record<
   ),
 
   TEXT: (obj, refs, language) => (
-    <AnchorLink id={obj.id} refs={refs} top={-3}>
+    <AnchorLink id={obj.id} onAnchor={createAnchorRef(refs, obj.id)} top={-3}>
       <p className="sicp-text">{parseArr(obj.child!, refs, language)}</p>
     </AnchorLink>
   ),

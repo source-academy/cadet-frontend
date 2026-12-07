@@ -5,7 +5,7 @@ import { useParams } from 'react-router';
 import CopyToClipboard from 'src/commons/utils/CopyToClipboard';
 
 import { createNewSession, getDocInfoFromSessionId } from '../collabEditing/CollabEditingHelper';
-import ControlButton from '../ControlButton';
+import ControlButton from '../ui/ControlButton';
 import { showSuccessMessage, showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 type Props = {

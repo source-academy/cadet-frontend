@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { act } from 'react';
 import { Provider } from 'react-redux';
+import { createStore } from 'src/commons/application/store';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
-import { createStore } from 'src/pages/createStore';
 import { queries } from 'src/queryKeys';
 import { describe, expect, test, vi } from 'vitest';
 

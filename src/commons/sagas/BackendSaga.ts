@@ -1,6 +1,8 @@
 import type { ILanguageDefinition } from '@sourceacademy/language-directory/dist/types';
 import type { SagaIterator } from 'redux-saga';
 import { all, call, fork, put, select, take } from 'redux-saga/effects';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
+import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
 import AcademyActions from 'src/features/academy/AcademyActions';
 import type { UsernameRoleGroup } from 'src/features/adminPanel/subcomponents/AddUserPanel';
 import DashboardActions from 'src/features/dashboard/DashboardActions';
@@ -36,10 +38,7 @@ import {
   ProgressStatuses,
   type Question,
 } from '../assessment/AssessmentTypes';
-import type {
-  Notification,
-  NotificationFilterFunction,
-} from '../notificationBadge/NotificationBadgeTypes';
+import type { Notification, NotificationFilterFunction } from '../notifications/NotificationTypes';
 import { combineSagaHandlers } from '../redux/utils';
 import { actions } from '../utils/ActionsHelper';
 import { computeFrontendRedirectUri, getClientId, getDefaultProvider } from '../utils/AuthHelper';
@@ -465,8 +464,8 @@ const newBackendSagaOne = combineSagaHandlers({
     if (teamFormationOverviews) {
       yield put(actions.updateTeamFormationOverviews(teamFormationOverviews));
     }
-    yield call(showSuccessMessage, 'Team created successfully', 1000);
-    if (resp && resp.status === 409) {
+    yield call(showSuccessMessage, 'Team created successfully', BRIEF_NOTIFICATION_TIMEOUT_MS);
+    if (resp && resp.status === HTTP_STATUS.CONFLICT) {
       return yield call(showWarningMessage, resp.statusText);
     }
   },
@@ -489,7 +488,7 @@ const newBackendSagaOne = combineSagaHandlers({
       tokens,
     );
 
-    yield call(showSuccessMessage, 'Team created successfully', 1000);
+    yield call(showSuccessMessage, 'Team created successfully', BRIEF_NOTIFICATION_TIMEOUT_MS);
     if (teamFormationOverviews) {
       yield put(actions.updateTeamFormationOverviews(teamFormationOverviews));
     }
@@ -506,7 +505,7 @@ const newBackendSagaOne = combineSagaHandlers({
       tokens,
     );
 
-    yield call(showSuccessMessage, 'Team updated successfully', 1000);
+    yield call(showSuccessMessage, 'Team updated successfully', BRIEF_NOTIFICATION_TIMEOUT_MS);
     if (teamFormationOverviews) {
       yield put(actions.updateTeamFormationOverviews(teamFormationOverviews));
     }
@@ -524,7 +523,7 @@ const newBackendSagaOne = combineSagaHandlers({
       tokens,
     );
 
-    yield call(showSuccessMessage, 'Team deleted successfully', 1000);
+    yield call(showSuccessMessage, 'Team deleted successfully', BRIEF_NOTIFICATION_TIMEOUT_MS);
     if (teamFormationOverviews) {
       yield put(actions.updateTeamFormationOverviews(teamFormationOverviews));
     }
@@ -564,7 +563,7 @@ const newBackendSagaOne = combineSagaHandlers({
       (state: OverallState) => state.session.gradingOverviews?.count,
     );
 
-    yield call(showSuccessMessage, 'Unsubmit successful', 1000);
+    yield call(showSuccessMessage, 'Unsubmit successful', BRIEF_NOTIFICATION_TIMEOUT_MS);
     yield put(actions.updateGradingOverviews({ count: totalPossibleEntries, data: newOverviews }));
   },
   [SessionActions.publishGrading.type]: function* (action) {
@@ -590,7 +589,7 @@ const newBackendSagaOne = combineSagaHandlers({
       (state: OverallState) => state.session.gradingOverviews?.count,
     );
 
-    yield call(showSuccessMessage, 'Publish grading successful', 1000);
+    yield call(showSuccessMessage, 'Publish grading successful', BRIEF_NOTIFICATION_TIMEOUT_MS);
     yield put(actions.updateGradingOverviews({ count: totalPossibleEntries, data: newOverviews }));
   },
   [SessionActions.unpublishGrading.type]: function* (action) {
@@ -616,7 +615,7 @@ const newBackendSagaOne = combineSagaHandlers({
       (state: OverallState) => state.session.gradingOverviews?.count,
     );
 
-    yield call(showSuccessMessage, 'Unpublish grading successful', 1000);
+    yield call(showSuccessMessage, 'Unpublish grading successful', BRIEF_NOTIFICATION_TIMEOUT_MS);
     yield put(actions.updateGradingOverviews({ count: totalPossibleEntries, data: newOverviews }));
   },
   [SessionActions.submitGrading.type]: sendGrade,
@@ -647,7 +646,7 @@ function* sendGrade(
     return yield handleResponseError(resp);
   }
 
-  yield call(showSuccessMessage, 'Submitted!', 1000);
+  yield call(showSuccessMessage, 'Submitted!', BRIEF_NOTIFICATION_TIMEOUT_MS);
 
   // Now, update the grade for the question in the Grading in the store
   const grading: GradingQuery = yield select(
@@ -760,7 +759,7 @@ const newBackendSagaTwo = combineSagaHandlers({
     }
 
     yield put(actions.setCourseConfiguration({ sourceChapter }));
-    yield call(showSuccessMessage, 'Updated successfully!', 1000);
+    yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   },
   [SessionActions.updateLatestViewedCourse.type]: function* (action) {
     const tokens: Tokens = yield selectTokens();
@@ -802,7 +801,7 @@ const newBackendSagaTwo = combineSagaHandlers({
     }
 
     yield put(actions.setCourseConfiguration(courseConfig));
-    yield call(showSuccessMessage, 'Updated successfully!', 1000);
+    yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   },
   [SessionActions.fetchAssessmentConfigs.type]: function* () {
     const tokens: Tokens = yield selectTokens();
@@ -832,7 +831,7 @@ const newBackendSagaTwo = combineSagaHandlers({
     if (updatedAssessmentConfigs) {
       yield put(actions.setAssessmentConfigurations(updatedAssessmentConfigs));
     }
-    yield call(showSuccessMessage, 'Updated successfully!', 1000);
+    yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
   },
   [SessionActions.deleteAssessmentConfig.type]: function* (action) {
     const tokens: Tokens = yield selectTokens();
@@ -994,7 +993,7 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Updated successfully!', 1000);
+      yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     },
   );
 
@@ -1011,7 +1010,11 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Team size updated successfully!', 1000);
+      yield call(
+        showSuccessMessage,
+        'Team size updated successfully!',
+        BRIEF_NOTIFICATION_TIMEOUT_MS,
+      );
     },
   );
 
@@ -1027,7 +1030,7 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Deleted successfully!', 1000);
+      yield call(showSuccessMessage, 'Deleted successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     },
   );
 
@@ -1050,9 +1053,9 @@ function* oldBackendSagaThree(): SagaIterator {
       yield put(actions.fetchAssessmentOverviews());
 
       if (togglePublishTo) {
-        yield call(showSuccessMessage, 'Published successfully!', 1000);
+        yield call(showSuccessMessage, 'Published successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
       } else {
-        yield call(showSuccessMessage, 'Unpublished successfully!', 1000);
+        yield call(showSuccessMessage, 'Unpublished successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
       }
     },
   );
@@ -1103,7 +1106,7 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Updated successfully!', 1000);
+      yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     },
   );
 
@@ -1125,7 +1128,7 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Updated successfully!', 1000);
+      yield call(showSuccessMessage, 'Updated successfully!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     },
   );
 
@@ -1141,7 +1144,11 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Published all graded submissons successfully!', 1000);
+      yield call(
+        showSuccessMessage,
+        'Published all graded submissons successfully!',
+        BRIEF_NOTIFICATION_TIMEOUT_MS,
+      );
     },
   );
 
@@ -1157,7 +1164,11 @@ function* oldBackendSagaThree(): SagaIterator {
       }
 
       yield put(actions.fetchAssessmentOverviews());
-      yield call(showSuccessMessage, 'Unpublished all submissons successfully!', 1000);
+      yield call(
+        showSuccessMessage,
+        'Unpublished all submissons successfully!',
+        BRIEF_NOTIFICATION_TIMEOUT_MS,
+      );
     },
   );
 }
@@ -1167,7 +1178,7 @@ function* handleReautogradeResponse(resp: Response | null): any {
     return yield call(showSuccessMessage, 'Autograde job queued successfully.');
   }
 
-  if (resp && resp.status === 400) {
+  if (resp && resp.status === HTTP_STATUS.BAD_REQUEST) {
     return yield call(showWarningMessage, 'Cannot reautograde non-submitted submission.');
   }
 

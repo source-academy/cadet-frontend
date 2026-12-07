@@ -1,6 +1,6 @@
 import type { TaskDetail } from '../task/GameTaskTypes';
 import StringUtils from '../utils/StringUtils';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 
 /**
  * This class parses the "tasks" paragraphs,
@@ -36,6 +36,6 @@ export default class TasksParser {
       };
       tasks.push(newTask);
     });
-    Parser.checkpoint.tasks.addTasks(tasks);
+    ParserContext.checkpoint.tasks.addTasks(tasks);
   }
 }

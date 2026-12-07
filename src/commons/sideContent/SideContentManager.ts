@@ -1,7 +1,7 @@
 import type { ITabService, Tab } from '@sourceacademy/common-tabs';
 import { useCallback, useSyncExternalStore } from 'react';
 
-import { store } from '../../pages/createStore';
+import { store } from '../application/store';
 import { visitSideContent } from './SideContentActions';
 import { type SideContentLocation, type SideContentTab, SideContentType } from './SideContentTypes';
 

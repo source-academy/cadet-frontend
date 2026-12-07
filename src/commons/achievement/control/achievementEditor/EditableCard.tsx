@@ -2,6 +2,7 @@ import { EditableText, NumericInput, Tooltip } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
 import { cloneDeep } from 'lodash-es';
 import { useContext, useMemo, useReducer, useState } from 'react';
+import { useAchievementDraftActions } from 'src/features/achievement/AchievementDraftContext';
 
 import { AchievementContext } from '../../../../features/achievement/AchievementConstants';
 import type {
@@ -129,11 +130,11 @@ type Props = {
   isNewAchievement: boolean;
   releaseUuid: () => void;
   removeCard: (uuid: string) => void;
-  requestPublish: () => void;
 };
 
-function EditableCard({ uuid, isNewAchievement, releaseUuid, removeCard, requestPublish }: Props) {
+function EditableCard({ uuid, isNewAchievement, releaseUuid, removeCard }: Props) {
   const inferencer = useContext(AchievementContext);
+  const draft = useAchievementDraftActions();
   const achievement = inferencer.getAchievement(uuid);
   const achievementClone = useMemo(() => cloneDeep(achievement), [achievement]);
 
@@ -144,12 +145,11 @@ function EditableCard({ uuid, isNewAchievement, releaseUuid, removeCard, request
 
   const saveChanges = () => {
     dispatch({ type: ActionType.SAVE_CHANGES });
-    inferencer.modifyAchievement(editableAchievement);
+    draft.modifyAchievement(editableAchievement);
     if (isNew) {
       releaseUuid();
       setIsNew(false);
     }
-    requestPublish();
   };
 
   const discardChanges = () =>
@@ -157,13 +157,12 @@ function EditableCard({ uuid, isNewAchievement, releaseUuid, removeCard, request
 
   const deleteAchievement = () => {
     dispatch({ type: ActionType.DELETE_ACHIEVEMENT });
-    inferencer.removeAchievement(uuid);
+    draft.removeAchievement(uuid);
     if (isNew) {
       releaseUuid();
       setIsNew(false);
     }
     removeCard(uuid);
-    requestPublish();
   };
 
   const changeCardBackground = (cardBackground: string) =>

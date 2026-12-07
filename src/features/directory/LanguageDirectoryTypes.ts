@@ -21,7 +21,7 @@ export type LanguageDirectoryState = {
  * `defaultFileExtension` (e.g. "py" for Python) for the given language,
  * falling back to "js" — matching every language predating this field.
  */
-export function getDefaultFileExtension(lang: ILanguageDefinition | undefined): string {
+function getDefaultFileExtension(lang: ILanguageDefinition | undefined): string {
   return lang?.defaultFileExtension ?? 'js';
 }
 

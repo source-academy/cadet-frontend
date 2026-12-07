@@ -1,4 +1,5 @@
 import { sortBy } from 'lodash-es';
+import { HTTP_STATUS } from 'src/commons/utils/httpStatus';
 
 import { sendAdminStoryRequest, sendAssetRequest, sendStoryRequest } from './GameSimulatorRequest';
 import type { ChapterDetail } from './GameSimulatorTypes';
@@ -17,7 +18,7 @@ export const s3AssetFolders = [
   'stories',
 ];
 
-export function obtainTextAssets(assetPaths: string[]) {
+function obtainTextAssets(assetPaths: string[]) {
   return assetPaths
     .filter(assetPath => assetPath.startsWith('stories') && assetPath.endsWith('txt'))
     .map(
@@ -52,7 +53,7 @@ async function fetchFolder(folderName: string) {
   const response = await sendAssetRequest(folderName, 'GET', {
     'Content-Type': 'application/json',
   });
-  return response.status === 200 ? response.json() : [];
+  return response.status === HTTP_STATUS.OK ? response.json() : [];
 }
 
 /**
@@ -91,7 +92,7 @@ export async function uploadAssetsToS3(fileList: FileList, folderName: string) {
  * @param folderName - file path to delete
  * @returns {Promise<string>} - Request response
  */
-export async function uploadAssetToS3(file: File, folderName: string) {
+async function uploadAssetToS3(file: File, folderName: string) {
   const formData = new FormData();
   formData.set('upload', file);
 
@@ -113,7 +114,7 @@ export async function uploadAssetToS3(file: File, folderName: string) {
  */
 export async function fetchChapters(): Promise<ChapterDetail[]> {
   const response = await sendStoryRequest('', 'GET');
-  const chapterDetails = response.status === 200 ? await response.json() : [];
+  const chapterDetails = response.status === HTTP_STATUS.OK ? await response.json() : [];
   return sortBy(chapterDetails, (chapterDetail: ChapterDetail) => new Date(chapterDetail.openAt));
 }
 
@@ -133,7 +134,9 @@ export async function updateChapterRequest(id: string, body: object) {
       body: JSON.stringify(body),
     },
   );
-  return response.status === 200 ? 'Chapter successfully created/updated' : response.text();
+  return response.status === HTTP_STATUS.OK
+    ? 'Chapter successfully created/updated'
+    : response.text();
 }
 
 /**
@@ -143,5 +146,7 @@ export async function updateChapterRequest(id: string, body: object) {
  */
 export async function deleteChapterRequest(id: string) {
   const response = await sendAdminStoryRequest(id, 'DELETE');
-  return response.status === 204 ? 'Chapter successfully deleted' : response.text();
+  return response.status === HTTP_STATUS.NO_CONTENT
+    ? 'Chapter successfully deleted'
+    : response.text();
 }

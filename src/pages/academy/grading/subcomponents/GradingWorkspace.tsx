@@ -4,15 +4,15 @@ import classNames from 'classnames';
 import { useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router';
 import SessionActions from 'src/commons/application/actions/SessionActions';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
 import {
   changeSideContentHeight,
   resetSideContent,
 } from 'src/commons/sideContent/SideContentActions';
 import { showSimpleErrorDialog } from 'src/commons/utils/DialogHelper';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 
-import { defaultWorkspaceManager } from '../../../../commons/application/ApplicationTypes';
 import type {
   AutogradingResult,
   IMCQQuestion,
@@ -29,8 +29,7 @@ import ControlBarQuestionViewButton from '../../../../commons/controlBar/Control
 import ControlBarRunButton from '../../../../commons/controlBar/ControlBarRunButton';
 import ControlBarVersionHistoryButton from '../../../../commons/controlBar/ControlBarVersionHistoryButton';
 import VersionHistoryPanel from '../../../../commons/controlBar/VersionHistoryPanel';
-import { convertEditorTabStateToProps } from '../../../../commons/editor/EditorContainer';
-import Markdown from '../../../../commons/Markdown';
+import { convertEditorTabStateToProps } from '../../../../commons/editor/editorTabs';
 import SideContentAutograder from '../../../../commons/sideContent/content/SideContentAutograder';
 import type { SideContentProps } from '../../../../commons/sideContent/SideContent';
 import { useSideContent } from '../../../../commons/sideContent/SideContentHelper';
@@ -39,6 +38,7 @@ import {
   type SideContentTabId,
   SideContentType,
 } from '../../../../commons/sideContent/SideContentTypes';
+import Markdown from '../../../../commons/ui/Markdown';
 import Workspace, { type WorkspaceProps } from '../../../../commons/workspace/Workspace';
 import type {
   CodeVersion,
@@ -121,7 +121,6 @@ function GradingWorkspace(props: Props) {
     handleReplOutputClear,
     handleReplValueChange,
     handleResetWorkspace,
-    handleChangeExecTime,
     handleSideContentHeightChange,
     handleTestcaseEval,
     handleRunAllTestcases,
@@ -160,8 +159,6 @@ function GradingWorkspace(props: Props) {
         dispatch(WorkspaceActions.updateReplValue(newValue, workspaceLocation)),
       handleResetWorkspace: (options: Partial<WorkspaceState>) =>
         dispatch(WorkspaceActions.resetWorkspace(workspaceLocation, options)),
-      handleChangeExecTime: (execTimeMs: number) =>
-        dispatch(WorkspaceActions.changeExecTime(execTimeMs, workspaceLocation)),
       handleSideContentHeightChange: (heightChange: number) =>
         dispatch(changeSideContentHeight(heightChange, workspaceLocation)),
       handleTestcaseEval: (testcaseId: number) =>
@@ -233,32 +230,6 @@ function GradingWorkspace(props: Props) {
   }, []);
 
   /**
-   * Once there is an update (due to the grading being fetched), check
-   * if a workspace reset is needed.
-   */
-  useEffect(() => {
-    /* Don't reset workspace if grading not fetched yet. */
-    if (grading === undefined) {
-      return;
-    }
-    const questionId = props.questionId;
-
-    /**
-     * Check if questionId is out of bounds, if it is, redirect to the
-     * grading overview page
-     *
-     * This occurs if the grading is submitted on the last question,
-     * as the function to move to the next question does not check
-     * if that question exists
-     */
-    if (grading.answers[questionId] === undefined) {
-      navigate(`/courses/${courseId}/grading`);
-    } else {
-      checkWorkspaceReset(props);
-    }
-  });
-
-  /**
    * Checks if there is a need to reset the workspace, then executes
    * a dispatch (in the props) if needed.
    *
@@ -316,7 +287,6 @@ function GradingWorkspace(props: Props) {
       programPostpendValue,
       editorTestcases,
     });
-    handleChangeExecTime(question.library.execTimeMs ?? defaultWorkspaceManager.grading.execTime);
     // Clear out any module tabs left over from the previously viewed submission.
     dispatch(resetSideContent(workspaceLocation));
     handleUpdateHasUnsavedChanges(false);
@@ -325,6 +295,32 @@ function GradingWorkspace(props: Props) {
       handleEditorValueChange(0, editorValue);
     }
   };
+
+  /**
+   * Once there is an update (due to the grading being fetched), check
+   * if a workspace reset is needed.
+   */
+  useEffect(() => {
+    /* Don't reset workspace if grading not fetched yet. */
+    if (grading === undefined) {
+      return;
+    }
+    const questionId = props.questionId;
+
+    /**
+     * Check if questionId is out of bounds, if it is, redirect to the
+     * grading overview page
+     *
+     * This occurs if the grading is submitted on the last question,
+     * as the function to move to the next question does not check
+     * if that question exists
+     */
+    if (grading.answers[questionId] === undefined) {
+      navigate(`/courses/${courseId}/grading`);
+    } else {
+      checkWorkspaceReset(props);
+    }
+  });
 
   /** Pre-condition: Grading has been loaded */
   const sideContentProps: (p: Props, q: number) => SideContentProps = (

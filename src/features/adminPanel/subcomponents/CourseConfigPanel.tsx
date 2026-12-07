@@ -15,15 +15,11 @@ import {
 import { IconNames } from '@blueprintjs/icons';
 import classNames from 'classnames';
 import { useCallback, useState } from 'react';
-import { useResponsive } from 'src/commons/utils/Hooks';
+import { useResponsive } from 'src/commons/hooks/useResponsive';
 
 import type { UpdateCourseConfiguration } from '../../../commons/application/types/SessionTypes';
-import Markdown from '../../../commons/Markdown';
-
-export enum CourseHelpTextEditorTab {
-  WRITE = 'WRITE',
-  PREVIEW = 'PREVIEW',
-}
+import Markdown from '../../../commons/ui/Markdown';
+import { CourseHelpTextEditorTab } from './CourseConfigTypes';
 
 type Props = {
   courseConfiguration: UpdateCourseConfiguration;

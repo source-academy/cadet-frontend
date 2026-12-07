@@ -1,8 +1,9 @@
 import { Position } from '@blueprintjs/core';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import SimpleDropdown from 'src/commons/SimpleDropdown';
-import { useAppDispatch, useAppSelector } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
+import { useAppSelector } from 'src/commons/hooks/useAppSelector';
+import SimpleDropdown from 'src/commons/ui/SimpleDropdown';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
 import { isTextbookPath } from 'src/features/textbook/textbooks';
 

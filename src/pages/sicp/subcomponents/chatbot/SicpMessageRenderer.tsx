@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
-import type { RenderMessageContext } from 'src/components/ui/chatbot/ChatBox';
-import type { ChatMessage } from 'src/components/ui/chatbot/types';
+import type { RenderMessageContext } from 'src/commons/chatbot/ChatBox';
+import type { ChatMessage } from 'src/commons/chatbot/types';
 
 import ChatbotCodeSnippet from './ChatbotCodeSnippet';
 

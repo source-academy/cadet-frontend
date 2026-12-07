@@ -13,18 +13,15 @@ import {
 import classNames from 'classnames';
 import { useState } from 'react';
 import { QrReader } from 'react-qr-reader';
-import { useAppDispatch } from 'src/commons/utils/Hooks';
+import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import { editDevice, registerDevice } from '../../commons/sagas/RequestsSaga';
 import { actions } from '../../commons/utils/ActionsHelper';
-import {
-  checkFieldValidity,
-  collectFieldValues,
-  useField,
-  validateNotEmpty,
-} from '../../commons/utils/FormHelper';
+import { validateNotEmpty } from '../../commons/utils/FormHelper';
 import type { Device } from './RemoteExecutionTypes';
 import { deviceTypes } from './RemoteExecutionTypes';
+
+const QR_SCANNER_RESTART_DELAY_MS = 1;
 
 type Props = {
   isOpen: boolean;
@@ -42,9 +39,11 @@ const enum FACING_MODE {
 
 function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSecret }: Props) {
   const dispatch = useAppDispatch();
-  const nameField = useField<HTMLInputElement>(validateNotEmpty);
-  const typeField = useField<HTMLSelectElement>();
-  const secretField = useField<HTMLInputElement>(validateNotEmpty);
+  const [name, setName] = useState(deviceToEdit?.title ?? '');
+  const [type, setType] = useState(deviceToEdit?.type ?? deviceTypes[0].id);
+  const [secret, setSecret] = useState(deviceToEdit?.secret ?? defaultSecret ?? '');
+  const [nameIsValid, setNameIsValid] = useState(true);
+  const [secretIsValid, setSecretIsValid] = useState(true);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
@@ -52,11 +51,14 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
   const [cameraFacingMode, setCameraFacingMode] = useState(FACING_MODE.ENVIRONMENT);
 
   const onSubmit = async () => {
-    const fields = collectFieldValues(nameField, typeField, secretField);
-    if (!fields) {
+    const validName = validateNotEmpty(name);
+    const validSecret = validateNotEmpty(secret);
+    setNameIsValid(validName);
+    setSecretIsValid(validSecret);
+    if (!validName || !validSecret) {
       return;
     }
-    const [title, type, secret] = fields;
+    const title = name;
 
     try {
       setErrorMessage(undefined);
@@ -96,8 +98,11 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
       isCloseButtonShown={!isSubmitting}
       onOpening={() => {
         setErrorMessage(undefined);
-        nameField.setIsValid(true);
-        secretField.setIsValid(true);
+        setName(deviceToEdit?.title ?? '');
+        setType(deviceToEdit?.type ?? deviceTypes[0].id);
+        setSecret(deviceToEdit?.secret ?? defaultSecret ?? '');
+        setNameIsValid(true);
+        setSecretIsValid(true);
       }}
     >
       <DialogBody>
@@ -111,13 +116,15 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
             className={classNames(
               Classes.INPUT,
               Classes.FILL,
-              nameField.isValid || Classes.INTENT_DANGER,
+              nameIsValid || Classes.INTENT_DANGER,
             )}
             type="text"
-            ref={nameField.ref}
-            onChange={nameField.onChange}
+            value={name}
+            onChange={event => {
+              setName(event.target.value);
+              setNameIsValid(validateNotEmpty(event.target.value));
+            }}
             disabled={isSubmitting}
-            {...(deviceToEdit ? { defaultValue: deviceToEdit.title } : undefined)}
           />
         </FormGroup>
 
@@ -125,9 +132,9 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
           <HTMLSelect
             id="sa-remote-execution-type"
             className={classNames(Classes.FILL)}
-            ref={element => void (typeField.ref.current = element)}
+            value={type}
+            onChange={event => setType(event.target.value)}
             disabled={isSubmitting || !!deviceToEdit}
-            {...(deviceToEdit ? { value: deviceToEdit.type } : undefined)}
           >
             {deviceTypes.map(({ id, name }) => (
               <option value={id} key={id}>
@@ -140,14 +147,16 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
         <FormGroup label="Secret" labelFor="sa-remote-execution-secret">
           <InputGroup
             id="sa-remote-execution-secret"
-            className={classNames(Classes.FILL, secretField.isValid || Classes.INTENT_DANGER)}
+            className={classNames(Classes.FILL, secretIsValid || Classes.INTENT_DANGER)}
             type="text"
-            inputRef={secretField.ref}
-            onChange={secretField.onChange}
+            value={secret}
+            onChange={event => {
+              setSecret(event.target.value);
+              setSecretIsValid(validateNotEmpty(event.target.value));
+            }}
             disabled={isSubmitting}
             readOnly={!!deviceToEdit}
-            defaultValue={defaultSecret}
-            {...(deviceToEdit ? { value: deviceToEdit.secret } : { rightElement: scanButton })}
+            rightElement={deviceToEdit ? undefined : scanButton}
           />
         </FormGroup>
 
@@ -164,10 +173,8 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
               onResult={result => {
                 if (result) {
                   setShowScanner(false);
-                  const element = secretField.ref.current;
-                  if (element) {
-                    element.value = result.getText();
-                  }
+                  setSecret(result.getText());
+                  setSecretIsValid(validateNotEmpty(result.getText()));
                 }
               }}
               constraints={{
@@ -190,7 +197,7 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
                     ? FACING_MODE.ENVIRONMENT
                     : FACING_MODE.USER,
                 );
-                setTimeout(() => setShowScanner(true), 1);
+                setTimeout(() => setShowScanner(true), QR_SCANNER_RESTART_DELAY_MS);
               }}
             >
               Change Camera
@@ -209,7 +216,7 @@ function RemoteExecutionDeviceDialog({ isOpen, onClose, deviceToEdit, defaultSec
             <Button
               intent="primary"
               onClick={onSubmit}
-              disabled={isSubmitting || !checkFieldValidity(nameField, secretField)}
+              disabled={isSubmitting || !nameIsValid || !secretIsValid}
             >
               {deviceToEdit ? 'Edit' : 'Add'}
             </Button>

@@ -12,14 +12,15 @@ import { ErrorType, type InterpreterError } from '../errors/InterpreterError';
 // Mock createStore to prevent Immer auto-freeze from freezing defaultWorkspaceManager.
 // Importing RequestsSaga triggers store creation via createStore, and due to ES module
 // hoisting, rootReducer initializes (freezing shared state) before setAutoFreeze(false) runs.
-vi.mock('../../pages/createStore', () => ({
+vi.mock('../application/store', () => ({
   store: { getState: () => ({ session: {} }) },
   createStore: vi.fn(),
 }));
 
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
+
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
 import {} from '../../features/directory/testCaseLanguage';
-import { WORKSPACE_BASE_PATHS } from '../../pages/fileSystem/createInBrowserFileSystem';
 import InterpreterActions from '../application/actions/InterpreterActions';
 import SessionActions from '../application/actions/SessionActions';
 import {
@@ -44,18 +45,6 @@ import { evalCodeConductorSaga } from './WorkspaceSaga/helpers/evalCode';
 import { evalEditorSaga } from './WorkspaceSaga/helpers/evalEditor';
 import { runTestCase, runTestCaseConductor } from './WorkspaceSaga/helpers/runTestCase';
 import { watchSavingStatus } from './WorkspaceSaga/helpers/versionHistory';
-
-vi.mock('src/features/cseMachine/CseMachine', async importOriginal => {
-  const actual: any = await importOriginal();
-  return {
-    ...actual, // Keep all original exports (like the default export)
-    CseMachine: {
-      ...actual.CseMachine, // Keep any other CseMachine properties
-      init: vi.fn(),
-      clearCse: vi.fn(),
-    },
-  };
-});
 
 function generateDefaultState(
   workspaceLocation: WorkspaceLocation,
@@ -207,13 +196,11 @@ describe('EVAL_EDITOR under Conductor', () => {
     const workspaceLocation = 'playground';
     const programPrependValue = 'COUNTER = 0';
     const editorValue = 'print(COUNTER)';
-    const execTime = 1000;
 
     const newDefaultState = {
       ...generateDefaultState(workspaceLocation, {
         editorTabs: [{ value: editorValue, highlightedLines: [], breakpoints: [] }],
         programPrependValue,
-        execTime,
       }),
     };
 
@@ -237,13 +224,11 @@ describe('EVAL_EDITOR under Conductor', () => {
   test('does not alter the entrypoint when there is no prepend', () => {
     const workspaceLocation = 'playground';
     const editorValue = 'print(1)';
-    const execTime = 1000;
 
     const newDefaultState = {
       ...generateDefaultState(workspaceLocation, {
         editorTabs: [{ value: editorValue, highlightedLines: [], breakpoints: [] }],
         programPrependValue: '',
-        execTime,
       }),
     };
 
@@ -266,14 +251,12 @@ describe('EVAL_EDITOR under Conductor', () => {
   test("names the entrypoint using the selected language's defaultFileExtension", () => {
     const workspaceLocation = 'playground';
     const editorValue = 'print(1)';
-    const execTime = 1000;
 
     const newDefaultState = {
       ...withSelectedLanguage(
         generateDefaultState(workspaceLocation, {
           editorTabs: [{ value: editorValue, highlightedLines: [], breakpoints: [] }],
           programPrependValue: '',
-          execTime,
         }),
         { id: 'python2', name: 'Python §2', evaluators: [], defaultFileExtension: 'py' },
       ),

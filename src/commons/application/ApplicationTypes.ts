@@ -1,11 +1,12 @@
+import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
+
 import type { AchievementState } from '../../features/achievement/AchievementTypes';
 import type { DashboardState } from '../../features/dashboard/DashboardTypes';
 import type { LanguageDirectoryState } from '../../features/directory/LanguageDirectoryTypes';
 import type { PluginDirectoryState } from '../../features/directory/PluginDirectoryTypes';
+import { freshSortState } from '../../features/grading/gradingSortState';
 import type { LeaderboardState } from '../../features/leaderboard/LeaderboardTypes';
 import type { PlaygroundState } from '../../features/playground/PlaygroundTypes';
-import { freshSortState } from '../../pages/academy/grading/subcomponents/GradingSubmissionsTable';
-import { WORKSPACE_BASE_PATHS } from '../../pages/fileSystem/createInBrowserFileSystem';
 import { type InterpreterError } from '../errors/InterpreterError';
 import { defaultFeatureFlags, type FeatureFlagsState } from '../featureFlags';
 import type { FileSystemState } from '../fileSystem/FileSystemTypes';
@@ -138,14 +139,14 @@ export const defaultLeaderboard: LeaderboardState = {
 };
 
 export const defaultPlayground: PlaygroundState = {
+  shareLink: { status: 'idle' },
   githubSaveInfo: { repoName: '', filePath: '' },
 };
 
 export const defaultEditorValue = '// Type your program in here!';
 
 /**
- * Create a default IWorkspaceState for 'resetting' a workspace.
- * Takes in parameters to set the js-slang library and chapter.
+ * Create a default WorkspaceState for 'resetting' a workspace.
  *
  * @param workspaceLocation the location of the workspace, used for context
  */
@@ -167,9 +168,7 @@ export const createDefaultWorkspace = (workspaceLocation: WorkspaceLocation): Wo
   programPostpendValue: '',
   editorSessionId: '',
   sessionDetails: null,
-  isEditorReadonly: false,
   editorTestcases: [],
-  execTime: 1000,
   output: [],
   replHistory: {
     browseIndex: null,
@@ -179,11 +178,9 @@ export const createDefaultWorkspace = (workspaceLocation: WorkspaceLocation): Wo
   replValue: '',
   hasTokenCounter: false,
   tokenCount: 0,
-  customNotification: '',
   sharedbConnected: false,
   isRunning: false,
   isWaitingForInput: false,
-  enableDebugging: true,
   updateUserRoleCallback: () => {},
   versionHistory: {
     versions: [],

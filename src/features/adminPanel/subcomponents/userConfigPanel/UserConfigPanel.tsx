@@ -2,9 +2,9 @@ import { Button, H2 } from '@blueprintjs/core';
 import { type ColDef, type GridApi, type GridReadyEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useRef } from 'react';
-import { themeSource } from 'src/commons/agGrid/theme';
 import { Role } from 'src/commons/application/ApplicationTypes';
 import type { AdminPanelCourseRegistration } from 'src/commons/application/types/SessionTypes';
+import { themeSource } from 'src/commons/ui/agGrid/theme';
 
 import RolesCell from './RolesCell';
 import UserActionsCell from './UserActionsCell';

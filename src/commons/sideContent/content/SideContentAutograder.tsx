@@ -3,7 +3,7 @@ import { IconNames } from '@blueprintjs/icons';
 import { useCallback, useMemo, useState } from 'react';
 
 import type { AutogradingResult, Testcase } from '../../assessment/AssessmentTypes';
-import ControlButton from '../../ControlButton';
+import ControlButton from '../../ui/ControlButton';
 import type { WorkspaceLocation } from '../../workspace/WorkspaceTypes';
 import SideContentResultCard from './SideContentResultCard';
 import SideContentTestcaseCard from './SideContentTestcaseCard';

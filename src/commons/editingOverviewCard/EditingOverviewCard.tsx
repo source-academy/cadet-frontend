@@ -22,8 +22,8 @@ import Textarea from 'react-textarea-autosize';
 
 import defaultCoverImage from '../../assets/default_cover_image.jpg';
 import type { AssessmentOverview, AssessmentType } from '../assessment/AssessmentTypes';
-import ControlButton from '../ControlButton';
-import Markdown from '../Markdown';
+import ControlButton from '../ui/ControlButton';
+import Markdown from '../ui/Markdown';
 import Constants from '../utils/Constants';
 import { getPrettyDate } from '../utils/DateHelper';
 import { exportXml, storeLocalAssessmentOverview } from '../XMLParser/XMLParserHelper';

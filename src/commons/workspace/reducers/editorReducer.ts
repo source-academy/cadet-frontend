@@ -2,7 +2,7 @@ import type { ActionReducerMapBuilder } from '@reduxjs/toolkit';
 
 import { ensureLeadingSlash } from '../../fileSystem/utils';
 import WorkspaceActions from '../WorkspaceActions';
-import { getWorkspaceLocation } from '../WorkspaceReducer';
+import { getWorkspaceLocation } from '../workspaceLocation';
 import type { EditorTabState, WorkspaceManagerState } from '../WorkspaceTypes';
 
 export const handleEditorActions = (builder: ActionReducerMapBuilder<WorkspaceManagerState>) => {
@@ -24,23 +24,6 @@ export const handleEditorActions = (builder: ActionReducerMapBuilder<WorkspaceMa
       }
 
       state[workspaceLocation].activeEditorTabIndex = activeEditorTabIndex;
-    })
-    .addCase(WorkspaceActions.updateActiveEditorTab, (state, action) => {
-      const workspaceLocation = getWorkspaceLocation(action);
-      const { activeEditorTabOptions } = action.payload;
-      const activeEditorTabIndex = state[workspaceLocation].activeEditorTabIndex;
-      // Do not modify the workspace state if there is no active editor tab.
-      if (activeEditorTabIndex === null) {
-        return;
-      }
-
-      const updatedEditorTabs = [...state[workspaceLocation].editorTabs];
-      updatedEditorTabs[activeEditorTabIndex] = {
-        ...updatedEditorTabs[activeEditorTabIndex],
-        ...activeEditorTabOptions,
-      };
-
-      state[workspaceLocation].editorTabs = updatedEditorTabs;
     })
     .addCase(WorkspaceActions.updateEditorValue, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);
@@ -67,22 +50,8 @@ export const handleEditorActions = (builder: ActionReducerMapBuilder<WorkspaceMa
       state[workspaceLocation].editorTabs[editorTabIndex].breakpoints = newBreakpoints;
     })
     .addCase(WorkspaceActions.setEditorHighlightedLines, (state, action) => {
-      // TODO: This and the subsequent reducer achieves the same thing?
       const workspaceLocation = getWorkspaceLocation(action);
       const { editorTabIndex, newHighlightedLines } = action.payload;
-      if (editorTabIndex < 0) {
-        throw new Error('Editor tab index must be non-negative!');
-      }
-      if (editorTabIndex >= state[workspaceLocation].editorTabs.length) {
-        throw new Error('Editor tab index must have a corresponding editor tab!');
-      }
-
-      state[workspaceLocation].editorTabs[editorTabIndex].highlightedLines = newHighlightedLines;
-    })
-    .addCase(WorkspaceActions.setEditorHighlightedLinesControl, (state, action) => {
-      const workspaceLocation = getWorkspaceLocation(action);
-      const { editorTabIndex, newHighlightedLines } = action.payload;
-
       if (editorTabIndex < 0) {
         throw new Error('Editor tab index must be non-negative!');
       }
@@ -128,40 +97,6 @@ export const handleEditorActions = (builder: ActionReducerMapBuilder<WorkspaceMa
       // Set the newly added editor tab as the active tab.
       const newActiveEditorTabIndex = editorTabs.length - 1;
       state[workspaceLocation].activeEditorTabIndex = newActiveEditorTabIndex;
-    })
-    .addCase(WorkspaceActions.shiftEditorTab, (state, action) => {
-      const workspaceLocation = getWorkspaceLocation(action);
-      const { previousEditorTabIndex, newEditorTabIndex } = action.payload;
-      if (previousEditorTabIndex < 0) {
-        throw new Error('Previous editor tab index must be non-negative!');
-      }
-      if (previousEditorTabIndex >= state[workspaceLocation].editorTabs.length) {
-        throw new Error('Previous editor tab index must have a corresponding editor tab!');
-      }
-      if (newEditorTabIndex < 0) {
-        throw new Error('New editor tab index must be non-negative!');
-      }
-      if (newEditorTabIndex >= state[workspaceLocation].editorTabs.length) {
-        throw new Error('New editor tab index must have a corresponding editor tab!');
-      }
-
-      const newActiveEditorTabIndex =
-        state[workspaceLocation].activeEditorTabIndex === previousEditorTabIndex
-          ? newEditorTabIndex
-          : state[workspaceLocation].activeEditorTabIndex;
-      const editorTabs = state[workspaceLocation].editorTabs;
-      const shiftedEditorTab = editorTabs[previousEditorTabIndex];
-      const filteredEditorTabs = editorTabs.filter(
-        (editorTab: EditorTabState, index: number) => index !== previousEditorTabIndex,
-      );
-      const newEditorTabs = [
-        ...filteredEditorTabs.slice(0, newEditorTabIndex),
-        shiftedEditorTab,
-        ...filteredEditorTabs.slice(newEditorTabIndex),
-      ];
-
-      state[workspaceLocation].activeEditorTabIndex = newActiveEditorTabIndex;
-      state[workspaceLocation].editorTabs = newEditorTabs;
     })
     .addCase(WorkspaceActions.removeEditorTab, (state, action) => {
       const workspaceLocation = getWorkspaceLocation(action);

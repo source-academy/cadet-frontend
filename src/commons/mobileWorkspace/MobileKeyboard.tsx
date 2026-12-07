@@ -60,7 +60,7 @@ function MobileKeyboard(props: Props) {
     setTouchStartInfo({
       x: touch.clientX,
       y: touch.clientY,
-      time: Date.now(),
+      time: e.timeStamp,
     });
   };
 
@@ -69,7 +69,7 @@ function MobileKeyboard(props: Props) {
     const touch = e.changedTouches[0];
     const deltaX = touch.clientX - touchStartInfo.x;
     const deltaY = touch.clientY - touchStartInfo.y;
-    const deltaTime = Date.now() - touchStartInfo.time;
+    const deltaTime = e.timeStamp - touchStartInfo.time;
 
     // Define thresholds for what you consider a swipe vs a tap
     const swipeThreshold = 30; // pixels

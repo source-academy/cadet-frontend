@@ -4,7 +4,7 @@ import type { AssetKey, ItemId } from '../commons/CommonTypes';
 import type { LocationId } from '../location/GameMapTypes';
 import { GameItemType } from '../location/GameMapTypes';
 import StringUtils from '../utils/StringUtils';
-import Parser from './Parser';
+import ParserContext from './ParserContext';
 import ParserConverter from './ParserConverter';
 
 /**
@@ -62,7 +62,7 @@ export default class CharacterParser {
       characterDetails,
       ',',
     );
-    Parser.validator.registerId(id);
+    ParserContext.validator.registerId(id);
 
     const expressions = new Map<string, AssetKey>();
 
@@ -79,18 +79,18 @@ export default class CharacterParser {
     expressions.set(defaultExpression, this.characterAssetKey(id, defaultExpression));
 
     // Add asset keys to expression map
-    Parser.checkpoint.map.addMapAsset(this.characterAssetKey(id, defaultExpression), {
+    ParserContext.checkpoint.map.addMapAsset(this.characterAssetKey(id, defaultExpression), {
       type: AssetType.Image,
       path: this.characterAssetPath(id, defaultExpression),
       key: id,
     });
 
     // Add character to map
-    Parser.checkpoint.map.setItemInMap(GameItemType.characters, id, character);
+    ParserContext.checkpoint.map.setItemInMap(GameItemType.characters, id, character);
 
     // Add character to location
     if (addToLoc) {
-      Parser.checkpoint.map.addItemToLocation(locationId, GameItemType.characters, id);
+      ParserContext.checkpoint.map.addItemToLocation(locationId, GameItemType.characters, id);
     }
   }
 }
