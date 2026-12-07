@@ -121,10 +121,14 @@ type LineOffsetRef = { current: number };
  * (source-academy/frontend#3746). It is held until that output is in: when handleStatuses' count
  * says the chunk's messages have all arrived, or, if the chunk still has pending work (e.g.
  * set_timeout) and so no status yet, once no message has arrived for a few poll intervals.
+ * They are dropped once the session's run is interrupted or superseded: a new Run clears the REPL
+ * before the old session is torn down, and must not receive that session's output.
  */
 type HeldMessages = {
   queue: Array<{ result: unknown } | { error: unknown; lineOffset: number }>;
   showing: boolean;
+  generation: number;
+  interrupted: boolean;
 };
 
 /** Shows the held results and errors, in the order they arrived. */
@@ -135,6 +139,10 @@ function* showHeldMessages(held: HeldMessages, workspaceLocation: WorkspaceLocat
   held.showing = true;
   try {
     while (held.queue.length > 0) {
+      if (held.interrupted || runGenerations.get(workspaceLocation) !== held.generation) {
+        held.queue.length = 0;
+        return;
+      }
       const message = held.queue.shift()!;
       if ('error' in message) {
         yield* surfaceConductorError(message.error, workspaceLocation, false, message.lineOffset);
@@ -163,6 +171,21 @@ function* showHeldMessagesWhenQuiet(
     }
   }
   yield* showHeldMessages(held, workspaceLocation);
+}
+
+/** Drops the held messages once this workspace's run is interrupted (Stop, or a new Run, which
+ * interrupts before it clears the REPL). */
+function* dropHeldMessagesOnInterrupt(
+  held: HeldMessages,
+  workspaceLocation: WorkspaceLocation,
+): SagaIterator {
+  yield take(
+    (action: any) =>
+      action.type === actions.beginInterruptExecution.type &&
+      action.payload?.workspaceLocation === workspaceLocation,
+  );
+  held.interrupted = true;
+  held.queue.length = 0;
 }
 
 /** Reported by handleStatuses (via a session's chunkSettledChan) each time a chunk finishes:
@@ -762,7 +785,7 @@ export function* evalCodeConductorSaga(
     // about to be sent via startEvaluator, below) - see LineOffsetRef's own doc comment for why a
     // later REPL chunk reuses this same ref but resets it to 0 first.
     const lineOffsetRef: LineOffsetRef = { current: preludeLineOffset };
-    const held: HeldMessages = { queue: [], showing: false };
+    const held: HeldMessages = { queue: [], showing: false, generation, interrupted: false };
     const session: ReplSession = {
       hostPlugin,
       conduit,
@@ -778,6 +801,7 @@ export function* evalCodeConductorSaga(
     session.tasks.push(
       yield spawn(handleResults, hostPlugin, workspaceLocation, receivedCount, held),
     );
+    session.tasks.push(yield spawn(dropHeldMessagesOnInterrupt, held, workspaceLocation));
     session.tasks.push(
       yield spawn(handleErrors, hostPlugin, workspaceLocation, receivedCount, lineOffsetRef, held),
     );
