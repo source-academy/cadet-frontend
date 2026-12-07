@@ -35,7 +35,7 @@ export function promisifyDialog<P extends object, R>(
   }).finally(closeDialog);
 }
 
-export function showConfirmDialog<T>(
+function showConfirmDialog<T>(
   props: Omit<ConfirmDialogProps<T>, 'onResponse'> &
     Partial<Pick<ConfirmDialogProps<T>, 'onResponse'>>,
 ): Promise<T> {

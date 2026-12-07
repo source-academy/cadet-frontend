@@ -43,7 +43,7 @@ import useShareAce from './UseShareAce';
 
 import { getBreakpointLineNumbers } from './breakpoints';
 
-export type EditorKeyBindingHandlers = { [name in KeyFunction]?: () => void };
+type EditorKeyBindingHandlers = { [name in KeyFunction]?: () => void };
 export type EditorHook = (
   inProps: Readonly<EditorProps>,
   outProps: IAceEditorProps,

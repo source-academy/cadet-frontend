@@ -132,10 +132,7 @@ export const overwriteFilesInWorkspace = async (
  * @param fileSystem    The file system instance.
  * @param directoryPath The path of the directory to be removed.
  */
-export const rmFilesInDirRecursively = (
-  fileSystem: FSModule,
-  directoryPath: string,
-): Promise<void> => {
+const rmFilesInDirRecursively = (fileSystem: FSModule, directoryPath: string): Promise<void> => {
   return new Promise((resolve, reject) => {
     fileSystem.readdir(directoryPath, async (err, fileNames): Promise<void> => {
       if (err) {

@@ -5,19 +5,15 @@
  */
 
 export enum ErrorType {
-  IMPORT = 'Import',
   RUNTIME = 'Runtime',
-  SYNTAX = 'Syntax',
-  TYPE = 'Type',
 }
 
 export enum ErrorSeverity {
-  WARNING = 'Warning',
   ERROR = 'Error',
 }
 
 /** Lines are 1-based and columns 0-based; a line below 1 means that there is no location. */
-export type SourcePosition = { line: number; column: number };
+type SourcePosition = { line: number; column: number };
 
 export type SourceLocation = {
   source?: string | null;
@@ -33,7 +29,7 @@ export type InterpreterError = {
   elaborate(): string;
 };
 
-export const UNKNOWN_LOCATION: SourceLocation = {
+const UNKNOWN_LOCATION: SourceLocation = {
   start: { line: -1, column: -1 },
   end: { line: -1, column: -1 },
 };

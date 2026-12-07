@@ -49,7 +49,7 @@ type LocationModeParameters = { locationId: LocationId; mode: GameMode };
 type ObjectEffectParameters = IdParameters & { turnOn: boolean };
 type NoParameters = Record<string, never>;
 
-export type GameActionParameters = {
+type GameActionParameters = {
   [GameActionType.MoveCharacter]: IdParameters & { locationId: LocationId; position: GamePosition };
   [GameActionType.UpdateCharacter]: IdParameters & { expression: string };
   [GameActionType.ObtainCollectible]: IdParameters;

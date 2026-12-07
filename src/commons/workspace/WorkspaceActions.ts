@@ -5,7 +5,6 @@ import type { HighlightedLines, Position } from '../editor/EditorTypes';
 import { createActions } from '../redux/utils';
 import type {
   CodeVersionMetadata,
-  EditorTabState,
   SaveStatus,
   SubmissionsTableFilters,
   WorkspaceLocation,
@@ -19,10 +18,6 @@ const newActions = createActions('workspace', {
   }),
   browseReplHistoryDown: (workspaceLocation: WorkspaceLocation) => ({ workspaceLocation }),
   browseReplHistoryUp: (workspaceLocation: WorkspaceLocation) => ({ workspaceLocation }),
-  changeExecTime: (execTime: number, workspaceLocation: WorkspaceLocation) => ({
-    execTime,
-    workspaceLocation,
-  }),
   clearReplInput: (workspaceLocation: WorkspaceLocation) => ({ workspaceLocation }),
   clearReplOutput: (workspaceLocation: WorkspaceLocation) => ({ workspaceLocation }),
   clearReplOutputLast: (workspaceLocation: WorkspaceLocation) => ({ workspaceLocation }),
@@ -44,10 +39,6 @@ const newActions = createActions('workspace', {
     workspaceLocation: WorkspaceLocation,
     activeEditorTabIndex: number | null,
   ) => ({ workspaceLocation, activeEditorTabIndex }),
-  updateActiveEditorTab: (
-    workspaceLocation: WorkspaceLocation,
-    activeEditorTabOptions?: Partial<EditorTabState>,
-  ) => ({ workspaceLocation, activeEditorTabOptions }),
   updateEditorValue: (
     workspaceLocation: WorkspaceLocation,
     editorTabIndex: number,
@@ -63,11 +54,6 @@ const newActions = createActions('workspace', {
     editorTabIndex: number,
     newHighlightedLines: HighlightedLines[],
   ) => ({ workspaceLocation, editorTabIndex, newHighlightedLines }),
-  setEditorHighlightedLinesControl: (
-    workspaceLocation: WorkspaceLocation,
-    editorTabIndex: number,
-    newHighlightedLines: HighlightedLines[],
-  ) => ({ workspaceLocation, editorTabIndex, newHighlightedLines }),
   moveCursor: (
     workspaceLocation: WorkspaceLocation,
     editorTabIndex: number,
@@ -78,11 +64,6 @@ const newActions = createActions('workspace', {
     filePath,
     editorValue,
   }),
-  shiftEditorTab: (
-    workspaceLocation: WorkspaceLocation,
-    previousEditorTabIndex: number,
-    newEditorTabIndex: number,
-  ) => ({ workspaceLocation, previousEditorTabIndex, newEditorTabIndex }),
   removeEditorTab: (workspaceLocation: WorkspaceLocation, editorTabIndex: number) => ({
     workspaceLocation,
     editorTabIndex,
@@ -135,10 +116,6 @@ const newActions = createActions('workspace', {
     workspaceLocation: WorkspaceLocation,
     workspaceOptions?: Partial<WorkspaceState>,
   ) => ({ workspaceLocation, workspaceOptions }),
-  setIsEditorReadonly: (workspaceLocation: WorkspaceLocation, isEditorReadonly: boolean) => ({
-    workspaceLocation,
-    isEditorReadonly,
-  }),
   updateSubmissionsTableFilters: (filters: SubmissionsTableFilters) => ({ filters }),
   updateCurrentAssessmentId: (assessmentId: number, questionId: number) => ({
     assessmentId,
@@ -160,11 +137,6 @@ const newActions = createActions('workspace', {
     column: number,
     callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
   ) => ({ workspaceLocation, row, column, callback }),
-  addHtmlConsoleError: (
-    errorMsg: string,
-    workspaceLocation: WorkspaceLocation,
-    storyEnv?: string,
-  ) => ({ errorMsg, workspaceLocation, storyEnv }),
   showMcqPane: (workspaceLocation: WorkspaceLocation, options: string[]) => ({
     workspaceLocation,
     options,

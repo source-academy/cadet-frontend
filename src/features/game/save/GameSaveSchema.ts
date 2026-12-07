@@ -9,7 +9,7 @@ export const GameSettingsSchema = z.object({
   skipConfirm: z.boolean(),
 });
 
-export const GameSaveSchema = z
+const GameSaveSchema = z
   .object({
     lastCheckpointPlayed: z.number().int().nonnegative(),
     currentLocation: z.string().optional(),

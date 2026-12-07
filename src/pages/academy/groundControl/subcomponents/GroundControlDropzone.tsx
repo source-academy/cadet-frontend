@@ -9,12 +9,12 @@ import type { AssessmentConfiguration } from 'src/commons/assessment/AssessmentT
 import ControlButton from '../../../../commons/ui/ControlButton';
 import { showWarningMessage } from '../../../../commons/utils/notifications/NotificationsHelper';
 
-export type DropzoneProps = {
+type Props = {
   handleUploadAssessment: (file: File, forceUpdate: boolean, assessmentConfigId: number) => void;
   assessmentConfigurations?: AssessmentConfiguration[];
 };
 
-function MaterialDropzone(props: DropzoneProps) {
+function MaterialDropzone(props: Props) {
   const [file, setFile] = useState<File | undefined>(undefined);
   const [isWarningShown, setPromptShown] = useState(false);
   const [forceUpdate, setForceUpdate] = useState(false);

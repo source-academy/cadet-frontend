@@ -11,7 +11,7 @@ export enum Ev3MotorTypes {
   MEDIUM = 'lego-ev3-m-motor',
 }
 
-export type Ev3MotorData = {
+type Ev3MotorData = {
   type: Ev3MotorTypes;
   position: number;
   speed: number;
@@ -57,7 +57,7 @@ enum Ev3ColorSensorColorValues {
   BROWN,
 }
 
-export const ev3ColorSensorColorValueToLabelMap = Object.freeze({
+const ev3ColorSensorColorValueToLabelMap = Object.freeze({
   [Ev3ColorSensorColorValues.NONE]: 'None',
   [Ev3ColorSensorColorValues.BLACK]: 'Black',
   [Ev3ColorSensorColorValues.BLUE]: 'Blue',
@@ -134,7 +134,7 @@ type EV3SensorModeToValueTransformer = {
   [Ev3UltrasonicSensorModes.DISTANCE_CM]: (value: Ev3UltrasonicSensorData['value']) => string;
 };
 
-export const ev3SensorModeToValueTransformerMap: {
+const ev3SensorModeToValueTransformerMap: {
   [key in Ev3SensorData['mode']]: EV3SensorModeToValueTransformer[key];
 } = Object.freeze({
   [Ev3ColorSensorModes.AMBIENT_LIGHT]: value => `Ambient Light: ${value}`,
@@ -152,7 +152,7 @@ const IntegerReadingSchema = z
   .transform(Number)
   .pipe(z.number().int());
 
-export const Ev3SensorSchema = z.union([
+const Ev3SensorSchema = z.union([
   z.object({
     type: z.literal(Ev3SensorTypes.COLOR_SENSOR),
     mode: z.literal(Ev3ColorSensorModes.COLOR),
@@ -203,7 +203,7 @@ export function parseEv3SensorData(
   return result.success ? result.data : undefined;
 }
 
-export const Ev3MotorSchema = z.object({
+const Ev3MotorSchema = z.object({
   type: z.enum(Ev3MotorTypes),
   position: z.number().int(),
   speed: z.number().int(),
@@ -254,7 +254,7 @@ export function formatEv3SensorValue(sensor: Ev3SensorData): string {
 
 type DateNumber = number;
 
-export type WithLastUpdated<T extends object> = T & { lastUpdated: DateNumber };
+type WithLastUpdated<T extends object> = T & { lastUpdated: DateNumber };
 
 export type Ev3DevicePeripherals = Partial<{
   portA: WithLastUpdated<Ev3MotorData>;

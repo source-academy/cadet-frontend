@@ -2,7 +2,6 @@ import { Constants, screenCenter, screenSize } from '../commons/CommonConstants'
 import type { IBaseScene } from '../commons/CommonTypes';
 import { Layer } from '../layer/GameLayerTypes';
 import { sleep } from '../utils/GameUtils';
-import { HexColor } from '../utils/StyleUtils';
 
 /**
  * Generates a tween configuration for making objects fade out of scene.
@@ -80,22 +79,6 @@ export function blackScreen(scene: Phaser.Scene) {
     screenSize.x,
     screenSize.y,
     0,
-  );
-}
-
-/**
- * A white screen that can be used in fade effects
- *
- * @param scene - the scene to add this screen to
- */
-export function whiteScreen(scene: Phaser.Scene) {
-  return new Phaser.GameObjects.Rectangle(
-    scene,
-    screenCenter.x,
-    screenCenter.y,
-    screenSize.x,
-    screenSize.y,
-    HexColor.white,
   );
 }
 

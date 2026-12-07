@@ -1865,17 +1865,6 @@ const courseId: () => string = () => {
   }
 };
 
-export const courseIdWithoutPrefix: () => string = () => {
-  const id = store.getState().session.courseId;
-  if (id) {
-    return `${id}`;
-  } else {
-    // TODO: Rewrite this logic
-    showWarningMessage(`No course selected!`, BRIEF_NOTIFICATION_TIMEOUT_MS);
-    throw new Error(`No course selected`);
-  }
-};
-
 /**
  * GET /courses/:courseId/assessments/question/:questionId/version/history
  * Fetch version history for a workspace

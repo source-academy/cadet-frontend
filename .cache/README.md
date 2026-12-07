@@ -1,7 +1,7 @@
 # ESLint cache
 
-`yarn lint` uses `.cache/eslint.json` locally and in CI. This file is not ignored
-and can be committed. Run `yarn lint` after changing source files to refresh it.
+`yarn lint` uses `.cache/eslint.json` locally and in CI. This file is ignored by
+Git and is not committed.
 
 ESLint checks file contents and its configuration before reusing results, and
 invalidates entries when the Node or ESLint version changes. Cache entries also

@@ -41,12 +41,6 @@ export const getStandardDateTime = (dateString: string): string => {
   return prettyDate;
 };
 
-export const getStandardDate = (dateString: string): string => {
-  const date = dayjs(dateString);
-  const prettyDate = date.format('MMMM Do YYYY');
-  return prettyDate;
-};
-
 export const getPrettyDateAfterHours = (dateString: string, hours: number): string => {
   const date = dayjs(dateString).add(hours, 'hours');
   const absolutePrettyDate = date.format('Do MMMM, HH:mm');

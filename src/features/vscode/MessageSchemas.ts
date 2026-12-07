@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import type { MessageType } from './messages';
 
-export const VscodeTokensSchema = z.object({
+const VscodeTokensSchema = z.object({
   accessToken: z.string().min(1),
   refreshToken: z.string().min(1),
 });

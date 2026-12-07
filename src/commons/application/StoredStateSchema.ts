@@ -19,7 +19,7 @@ const AssessmentConfigurationSchema = z.object({
   isAutosaveEnabled: z.boolean(),
 });
 
-export const StoredSessionSchema = z
+const StoredSessionSchema = z
   .object({
     accessToken: z.string(),
     refreshToken: z.string(),
@@ -56,7 +56,7 @@ export const StoredSessionSchema = z
   })
   .partial();
 
-export const EditorTabSchema = z.object({
+const EditorTabSchema = z.object({
   filePath: z.string().optional(),
   value: z.string(),
   highlightedLines: z.array(z.tuple([z.number().int(), z.number().int()])),

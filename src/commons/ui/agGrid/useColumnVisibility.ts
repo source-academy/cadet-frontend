@@ -8,12 +8,12 @@ export type UseColumnVisibilityOptions = {
   initialHidden?: string[];
 };
 
-export type ColumnVisibilityHeaderProps = {
+type ColumnVisibilityHeaderProps = {
   /** Spread into `defaultColDef.headerComponentParams` to enable the generic header's eye-off icon. */
   onHide: (colId: string) => void;
 };
 
-export type ColumnVisibilityChipsProps = {
+type ColumnVisibilityChipsProps = {
   hiddenColumns: string[];
   getColumnLabel: (colId: string) => string;
   onShow: (colId: string) => void;

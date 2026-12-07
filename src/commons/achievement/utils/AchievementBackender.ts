@@ -1,7 +1,4 @@
-import {
-  AchievementGoalSchema,
-  AchievementItemSchema,
-} from 'src/features/achievement/AchievementSchemas';
+import { AchievementItemSchema } from 'src/features/achievement/AchievementSchemas';
 
 import type {
   AchievementItem,
@@ -16,8 +13,6 @@ export const backendifyGoalDefinition = (goal: GoalDefinition) => ({
   type: goal.meta.type,
   uuid: goal.uuid,
 });
-
-export const frontendifyAchievementGoal = (goal: unknown) => AchievementGoalSchema.parse(goal);
 
 export const frontendifyAchievementItem = (achievement: unknown) =>
   AchievementItemSchema.parse(achievement);

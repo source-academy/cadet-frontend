@@ -2,7 +2,7 @@ import classNames from 'classnames';
 import type { BadgeColor } from 'src/commons/ui/badge';
 import { DismissibleBadge } from 'src/commons/ui/badge';
 
-export type HiddenColumnsBarProps = {
+type Props = {
   hiddenColumns: string[];
   onShow: (colId: string) => void;
   getColumnLabel?: (colId: string) => string;
@@ -26,7 +26,7 @@ function HiddenColumnsBar({
   getBadgeColor,
   label,
   className,
-}: HiddenColumnsBarProps) {
+}: Props) {
   if (hiddenColumns.length === 0) {
     return null;
   }

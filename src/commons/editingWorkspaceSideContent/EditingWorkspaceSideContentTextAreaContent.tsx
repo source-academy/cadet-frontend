@@ -14,7 +14,7 @@ type Props = {
   useRawValue?: boolean;
 };
 
-export function TextAreaContent(props: Props) {
+function TextAreaContent(props: Props) {
   const isNumberVal = props.isNumber || false;
 
   const [isEditing, setIsEditing] = useState(false);

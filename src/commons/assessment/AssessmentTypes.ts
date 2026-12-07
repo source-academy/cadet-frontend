@@ -179,7 +179,7 @@ export type BaseQuestion = {
 export type Question = IProgrammingQuestion | IMCQQuestion | IContestVotingQuestion;
 
 /** What the backend stores of a question's external library: its name and symbols. */
-export type ExternalLibrary = {
+type ExternalLibrary = {
   name: string;
   symbols: string[];
 };
@@ -223,7 +223,7 @@ export type ContestEntry = {
   rank?: number;
 };
 
-export type ContestEntryCodeAnswer = {
+type ContestEntryCodeAnswer = {
   code: string;
 };
 
@@ -259,7 +259,7 @@ export const emptyLibrary = (): Library => {
   };
 };
 
-export const normalLibrary = (): Library => {
+const normalLibrary = (): Library => {
   return {
     chapter: 1,
     external: {

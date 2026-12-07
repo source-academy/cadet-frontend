@@ -20,7 +20,7 @@ import { combineSagaHandlers } from '../redux/utils';
 import WorkspaceActions from '../workspace/WorkspaceActions';
 import { preloadConductorEvaluatorSaga } from './helpers/conductorEvaluatorCache';
 
-export function* getLanguageDefinitionSaga() {
+function* getLanguageDefinitionSaga() {
   const directory: LanguageDirectoryState = yield select(
     (state: OverallState) => state.languageDirectory,
   );
@@ -52,7 +52,7 @@ export function* getEvaluatorDefinitionSaga() {
  * directory rather than a Source chapter — see `deriveLanguageFromChapter`. Admins set it through
  * Ground Control's "Default language" selector.
  */
-export function* getCourseDefaultSelectionSaga() {
+function* getCourseDefaultSelectionSaga() {
   const languages: ILanguageDefinition[] = yield select(
     (state: OverallState) => state.languageDirectory.languages,
   );

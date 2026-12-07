@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Dropdown correctly mounts Profile, DropdownCourses, and DropdownCreateCourses components when a user is logged in 1`] = `
+exports[`Dropdown correctly mounts Profile and DropdownCourses components when a user is logged in 1`] = `
 <DocumentFragment>
   <span
     class="bp6-popover-target"

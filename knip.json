@@ -10,11 +10,13 @@
     "src/commons/mocks/**",
     "public/**"
   ],
+  "ignoreIssues": {
+    "src/features/vscode/messages.ts": ["exports"]
+  },
   "ignoreDependencies": [
-    "coveralls",
+    "@rsdoctor/rspack-plugin",
     "flexboxgrid",
     "flexboxgrid-helpers",
-    "sass-embedded",
     "tailwindcss",
     "@types/gapi.client",
     "@types/gapi"

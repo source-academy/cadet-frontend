@@ -8,7 +8,7 @@ import {
 } from './AchievementTypes';
 import { type BooleanExpression, EventTypes } from './ExpressionTypes';
 
-export const OptionalAchievementDateSchema = z
+const OptionalAchievementDateSchema = z
   .union([
     z.date(),
     z
@@ -48,7 +48,7 @@ const BooleanExpressionSchema: z.ZodType<BooleanExpression> = z.lazy(() =>
   ]),
 );
 
-export const AchievementGoalMetaSchema = z.discriminatedUnion('type', [
+const AchievementGoalMetaSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal(GoalType.MANUAL), targetCount: count }),
   z.object({
     type: z.literal(GoalType.EVENT),
