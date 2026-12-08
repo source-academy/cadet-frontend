@@ -224,7 +224,7 @@ function GradingWorkspace(props: Props) {
       }
     }
 
-    // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
+    // TODO(#2455): Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
     handleEditorValueChange(0, answer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -270,12 +270,12 @@ function GradingWorkspace(props: Props) {
       }
     }
 
-    // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
+    // TODO(#2455): Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
     handleEditorUpdateBreakpoints(0, []);
     handleUpdateCurrentSubmissionId(submissionId, questionId);
     handleResetWorkspace({
       autogradingResults,
-      // TODO: Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
+      // TODO(#2455): Hardcoded to make use of the first editor tab. Rewrite after editor tabs are added.
       editorTabs: [
         {
           value: editorValue,
@@ -291,7 +291,7 @@ function GradingWorkspace(props: Props) {
     dispatch(resetSideContent(workspaceLocation));
     handleUpdateHasUnsavedChanges(false);
     if (editorValue) {
-      // TODO: Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
+      // TODO(#2455): Hardcoded to make use of the first editor tab. Refactoring is needed for this workspace to enable Folder mode.
       handleEditorValueChange(0, editorValue);
     }
   };

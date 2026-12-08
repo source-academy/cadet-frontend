@@ -83,7 +83,7 @@ export const exportGradingCSV = (gradingOverviews: GradingOverview[] | undefined
   }, 0);
 };
 
-// TODO: Two-way conversion function for frontend-backend parameter conversion
+// TODO(#4669): Two-way conversion function for frontend-backend parameter conversion
 export const convertFilterToBackendParams = (column: ColumnFilter) => {
   switch (column.id) {
     case ColumnFields.assessmentName:

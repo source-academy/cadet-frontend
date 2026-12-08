@@ -7,7 +7,7 @@ export const renderTree = async (element: React.ReactElement) => {
   return app.asFragment();
 };
 
-// TODO: Remove and replace with renderTree directly
+// TODO(#4671): Remove and replace with renderTree directly
 export const renderTreeJson = async (element: React.ReactElement) => {
   const app = await renderTree(element);
   return app;
@@ -42,7 +42,7 @@ export function deepFilter<T>(
   return matches;
 }
 
-// TODO: Fix type inference for this function,
+// TODO(#4671): Fix type inference for this function,
 // then use it in tests. We no longer need to
 // check the action type as everything gets migrated
 // to RTK and explicit action types are no longer needed.

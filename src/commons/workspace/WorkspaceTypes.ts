@@ -42,7 +42,7 @@ type GradingWorkspaceAttr = {
   readonly currentSubmission?: number;
   readonly currentQuestion?: number;
   readonly hasUnsavedChanges: boolean;
-  // TODO: The below should be a separate state
+  // TODO(#4676): The below should be a separate state
   // instead of using the grading workspace state
   readonly submissionsTableFilters: SubmissionsTableFilters;
   readonly requestCounter: number;

@@ -133,7 +133,7 @@ const newActions = createActions('workspace', {
     workspaceLocation: WorkspaceLocation,
     row: number,
     column: number,
-    callback: any, // TODO: define a type for this
+    callback: any, // TODO(#4676): define a type for this
   ) => ({ workspaceLocation, row, column, callback }),
   showMcqPane: (workspaceLocation: WorkspaceLocation, options: string[]) => ({
     workspaceLocation,

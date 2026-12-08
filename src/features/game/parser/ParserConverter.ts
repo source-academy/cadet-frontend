@@ -87,7 +87,7 @@ const stringToUserStateTypeMap = {
  * strings such as action types (eg 'show_dialogue') and
  * game modes (eg 'explore') are actually valid enums
  *
- * TODO: Investigate if the typing can be improved
+ * TODO(#4674): Investigate if the typing can be improved
  */
 export default class ParserConverter {
   public static stringToSize(str: string) {

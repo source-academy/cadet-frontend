@@ -46,7 +46,7 @@ function RootLayout() {
   useEffect(() => {
     if (!window.confirm) {
       // Polyfill confirm() to instead show as VS Code notification
-      // TODO: Pass text as a new Message to the webview
+      // TODO(#4670): Pass text as a new Message to the webview
       window.confirm = text => {
         console.log(`Confirmation automatically accepted: ${text ?? 'No text provided'}`);
         return true;
@@ -91,7 +91,7 @@ function RootLayout() {
           break;
         case MessageTypeNames.Navigate:
           window.location.pathname = message.route;
-          // TODO: Figure out why this doesn't work, this is faster in theory
+          // TODO(#4670): Figure out why this doesn't work, this is faster in theory
           // navigate(message.route);
           break;
         case MessageTypeNames.McqQuestion:

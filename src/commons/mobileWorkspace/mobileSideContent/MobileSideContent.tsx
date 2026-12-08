@@ -66,7 +66,7 @@ function MobileSideContent({
    * would force React.useMemo to recompute the nullary function anyway
    */
   const renderedPanels = (tabs: SideContentTab[], selectedTabId?: SideContentTabId) => {
-    // TODO: Fix the CSS of all the panels (e.g. subst_visualizer)
+    // TODO(#4672): Fix the CSS of all the panels (e.g. subst_visualizer)
     const renderPanel = (tab: SideContentTab, workspaceLocation?: SideContentLocation) => {
       if (!tab.body) {
         return;

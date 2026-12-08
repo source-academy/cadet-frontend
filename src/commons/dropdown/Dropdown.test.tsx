@@ -47,7 +47,7 @@ test('Dropdown does not mount Profile, DropdownCourses and DropdownCreateCourses
   const tree = await renderTreeJson(app);
   expect(tree).toMatchSnapshot();
 
-  // TODO: Expect the Profile component to NOT be mounted
+  // TODO(#4671): Expect the Profile component to NOT be mounted
 });
 
 test('Dropdown correctly mounts Profile and DropdownCourses components when a user is logged in', async () => {
@@ -60,7 +60,7 @@ test('Dropdown correctly mounts Profile and DropdownCourses components when a us
   const tree = await renderTreeJson(app);
   expect(tree).toMatchSnapshot();
 
-  // TODO: Expect the Profile component to be mounted
+  // TODO(#4671): Expect the Profile component to be mounted
 });
 
 const course = (courseId: number, role: Role): UserCourse => ({

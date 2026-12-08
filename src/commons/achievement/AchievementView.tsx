@@ -101,7 +101,7 @@ function AchievementView({ focusUuid, userState }: Props) {
         selectedAssessment &&
         selectedAssessmentConfig &&
         selectedAssessmentConfig.isManuallyGraded && (
-          // TODO: showToQuestion is currently used to disable the goto question button for admins,
+          // TODO(#4672): showToQuestion is currently used to disable the goto question button for admins,
           // as it has not been integrated with the grading view yet
           <AchievementCommentCard assessment={selectedAssessment} showToQuestion={!isAdminView} />
         )}

@@ -19,7 +19,7 @@ type OwnProps = {
 };
 
 function Profile(props: ProfileProps) {
-  // FIXME: `xp` is actually of type number | undefined here!
+  // FIXME(#4672): `xp` is actually of type number | undefined here!
   // Fix the session type, then remove the typecast below
   const {
     isLoggedIn,

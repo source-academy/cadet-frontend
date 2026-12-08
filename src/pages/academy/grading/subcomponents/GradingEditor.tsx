@@ -196,7 +196,7 @@ function GradingEditor(props: Props) {
       handleGradingSaveAndContinue(submissionId, questionId, xpAdjustment, comments!);
     };
     setCurrentlySaving(true);
-    // TODO: Check (not sure how) if this results in a regression.
+    // TODO(#4669): Check (not sure how) if this results in a regression.
     callback();
   };
 
@@ -224,7 +224,7 @@ function GradingEditor(props: Props) {
     if (!checkHasUnsavedChanges() || window.confirm('This will reset the editor. Are you sure?')) {
       setXpAdjustmentInput(props.xpAdjustment!.toString());
       setEditorValue(props.comments);
-      // TODO: Check (not sure how) if this results in a regression.
+      // TODO(#4669): Check (not sure how) if this results in a regression.
       showSuccessMessage('Discarded!', BRIEF_NOTIFICATION_TIMEOUT_MS);
     }
   };

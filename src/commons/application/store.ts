@@ -12,7 +12,7 @@ import { loadStoredState, type SavedState, saveState } from './storedState';
 const STORED_STATE_THROTTLE_MS = 1_000;
 const DEVTOOLS_HISTORY_LIMIT = 300;
 
-// FIXME: Hotfix: Disable auto freezing of states for RTK as this breaks the code evaluation sagas
+// FIXME(#3294): Hotfix: Disable auto freezing of states for RTK as this breaks the code evaluation sagas
 setAutoFreeze(false);
 
 export const store = createStore();
@@ -31,7 +31,7 @@ export function createStore(rootSaga?: Saga) {
     // We already provide the generic type argument, so we put
     // `as any` to prevent excessively long type inference
     preloadedState: initialStore as any,
-    // TODO: Sentry Redux integration once we update to RTK2
+    // TODO(#4676): Sentry Redux integration once we update to RTK2
   });
 
   if (rootSaga) {

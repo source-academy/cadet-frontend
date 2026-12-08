@@ -11,7 +11,7 @@ type Props =
   | { type: 'contest'; data: ContestLeaderboardRow[]; outputType: 'audio' };
 
 function LeaderboardPodium({ type, data, outputType }: Props) {
-  // TODO: Retrieval of rune image/audio files from backend to be displayed on the podium
+  // TODO(#4672): Retrieval of rune image/audio files from backend to be displayed on the podium
 
   return (
     <div className="top-three-podium">

@@ -118,7 +118,7 @@ function getOctokitInstanceMock() {
         contentResponse.data = [
           generateGitHubSubDirectory('TestFile', 'file', 'TestFile'),
           generateGitHubSubDirectory('TestFolder', 'dir', 'TestFolder'),
-          // TODO: Remove any
+          // TODO(#4671): Remove any
         ] as any;
         return contentResponse;
       }) as any,
@@ -157,7 +157,7 @@ function generateGetContentResponse() {
 
 function generateGitHubSubDirectory(name: string, type: 'file' | 'dir', path: string) {
   return {
-    type: type as 'file', // TODO: Fix
+    type: type as 'file', // TODO(#4671): Fix
     size: 0,
     name: name,
     path: path,
@@ -171,7 +171,7 @@ function generateGitHubSubDirectory(name: string, type: 'file' | 'dir', path: st
       git: null,
       html: null,
     },
-    // TODO: Remove partial
+    // TODO(#4671): Remove partial
   } satisfies Partial<GetResponseTypeFromEndpointMethod<Octokit['repos']['getContent']>['data']>;
 }
 
