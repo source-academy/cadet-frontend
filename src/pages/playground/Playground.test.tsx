@@ -1,5 +1,5 @@
 import type { Store } from '@reduxjs/toolkit';
-import { plugins } from '@sourceacademy/plugin-directory';
+import { plugins } from '@sourceacademy/language-directory';
 import { render } from '@testing-library/react';
 import { compressToEncodedURIComponent } from 'lz-string';
 import qs from 'query-string';

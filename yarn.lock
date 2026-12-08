@@ -3846,17 +3846,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sourceacademy/language-directory@https://github.com/source-academy/language-directory.git#0.0.42":
+"@sourceacademy/language-directory@https://github.com/source-academy/language-directory.git#0.1.0":
   version: 0.0.41
-  resolution: "@sourceacademy/language-directory@https://github.com/source-academy/language-directory.git#commit=f7aba954b788e7b23fb865f8e58d213336df8a60"
-  checksum: 10c0/438ce5e1e2c3267dfaa7961e70463a40dbb6358850794d555b460d64920aadd0d735f89f6ad193531fa3ea30f6583690f4351631c0aa26bdd5821cc0dc4b7d11
-  languageName: node
-  linkType: hard
-
-"@sourceacademy/plugin-directory@https://github.com/source-academy/plugin-directory.git#0.0.6":
-  version: 0.0.3
-  resolution: "@sourceacademy/plugin-directory@https://github.com/source-academy/plugin-directory.git#commit=b07689ab2e930ba5e8113518dd1bd74829d93d97"
-  checksum: 10c0/9b23e6e256001fd3ce833115e833d3b8102788ded5968fb4d623034f86569eb26fd3b3527f923e6d8de1af31379a940deab8744fe33a8123be135a515ddb19cb
+  resolution: "@sourceacademy/language-directory@https://github.com/source-academy/language-directory.git#commit=96c4a4cc336bc15086dbfd80f94e2d63150bc54c"
+  checksum: 10c0/24441574a0bb19fa540ccaf8f89dd7cf7115f5f74127a8ccb55ed2fffb0d44885ca546793e3703fa85bb3af847f1971cff6bb21241fd976faf78eece5185de1b
   languageName: node
   linkType: hard
 
@@ -7753,8 +7746,7 @@ __metadata:
     "@sourceacademy/common-autocomplete": "npm:^0.0.2"
     "@sourceacademy/common-tabs": "npm:^0.2.0"
     "@sourceacademy/conductor": "npm:^0.8.3"
-    "@sourceacademy/language-directory": "https://github.com/source-academy/language-directory.git#0.0.42"
-    "@sourceacademy/plugin-directory": "https://github.com/source-academy/plugin-directory.git#0.0.6"
+    "@sourceacademy/language-directory": "https://github.com/source-academy/language-directory.git#0.1.0"
     "@sourceacademy/sharedb-ace": "npm:2.1.1"
     "@sourceacademy/sling-client": "npm:^0.1.0"
     "@sourceacademy/web-autocomplete": "npm:^0.0.3"

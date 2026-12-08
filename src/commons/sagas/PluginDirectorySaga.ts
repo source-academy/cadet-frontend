@@ -1,4 +1,4 @@
-import type { IPluginDefinition } from '@sourceacademy/plugin-directory'; // importing from /dist/types fails for some reason
+import type { IPluginDefinition } from '@sourceacademy/language-directory/dist/types';
 import { call, fork, put, select } from 'redux-saga/effects';
 
 import { selectDirectoryPluginUrl } from '../../features/directory/flagDirectoryPluginUrl';

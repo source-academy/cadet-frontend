@@ -1,4 +1,4 @@
-import type { IPluginDefinition } from '@sourceacademy/plugin-directory/dist/types';
+import type { IPluginDefinition } from '@sourceacademy/language-directory/dist/types';
 import { describe, expect, test } from 'vitest';
 
 import { tabBehaviour, toolTabsOf } from './toolTabs';

@@ -1,6 +1,6 @@
 import { WEB_PLUGIN_ID } from '@sourceacademy/common-autocomplete';
 import type { IConduit } from '@sourceacademy/conductor/conduit';
-import { PluginType } from '@sourceacademy/plugin-directory';
+import { PluginType } from '@sourceacademy/language-directory';
 import { ModuleLoaderWebPlugin } from '@sourceacademy/web-module-loader';
 import type { SagaIterator } from 'redux-saga';
 import { call, select } from 'redux-saga/effects';
