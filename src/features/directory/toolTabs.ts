@@ -1,4 +1,4 @@
-import type { IPluginDefinition, IPluginTab } from '@sourceacademy/plugin-directory/dist/types';
+import type { IPluginDefinition, IPluginTab } from '@sourceacademy/language-directory/dist/types';
 
 import type { SideContentTabId } from '../../commons/sideContent/SideContentTypes';
 

@@ -1,6 +1,5 @@
-import { languages } from '@sourceacademy/language-directory';
-import { plugins } from '@sourceacademy/plugin-directory';
-import { generatePluginMap } from '@sourceacademy/plugin-directory/dist/util';
+import { languages, plugins } from '@sourceacademy/language-directory';
+import { generatePluginMap } from '@sourceacademy/language-directory/dist/util';
 import { describe, expect, test } from 'vitest';
 
 import { isToolEvaluator } from '../conductor/toolEvaluators';

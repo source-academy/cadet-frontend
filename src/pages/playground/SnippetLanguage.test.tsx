@@ -1,6 +1,9 @@
 import type { Store } from '@reduxjs/toolkit';
-import { getLanguageOfTextbookChapter, languages } from '@sourceacademy/language-directory';
-import { plugins } from '@sourceacademy/plugin-directory';
+import {
+  getLanguageOfTextbookChapter,
+  languages,
+  plugins,
+} from '@sourceacademy/language-directory';
 import { render, screen } from '@testing-library/react';
 import { compressToEncodedURIComponent } from 'lz-string';
 import { act } from 'react';

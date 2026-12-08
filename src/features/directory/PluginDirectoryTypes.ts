@@ -1,4 +1,4 @@
-import type { IPluginDefinition } from '@sourceacademy/plugin-directory/dist/types';
+import type { IPluginDefinition } from '@sourceacademy/language-directory/dist/types';
 
 export type PluginDirectoryState = {
   readonly plugins: IPluginDefinition[];
