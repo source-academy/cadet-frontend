@@ -11992,12 +11992,12 @@ __metadata:
   linkType: hard
 
 "react-simple-keyboard@npm:^3.6.27":
-  version: 3.8.297
-  resolution: "react-simple-keyboard@npm:3.8.297"
+  version: 3.8.304
+  resolution: "react-simple-keyboard@npm:3.8.304"
   peerDependencies:
     react: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/bba957f1eb390ed88f102ba38062cd080912bfd81ac87070a23095459898a595b4c519eb28330963bdefe3ce3e5ff778458fb114ca3e865a1dce1bd3bec12a7e
+  checksum: 10c0/b35bf14d0beac6c9e49e88c050331a8b6fb7e75c2db66e9ec17d45eae9f5a2af6268c04b2ad6c567ffc1be1b87f32c2e6d11734f0f9fa73c67bbda706b28f3b8
   languageName: node
   linkType: hard
 
