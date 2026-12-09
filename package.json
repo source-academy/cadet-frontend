@@ -80,7 +80,7 @@
     "query-string": "^9.0.0",
     "re-resizable": "^6.9.9",
     "react": "^19.2.4",
-    "react-ace": "^14.0.0",
+    "react-ace": "^15.0.0",
     "react-dom": "^19.2.4",
     "react-drag-drop-files": "^3.0.0",
     "react-draggable": "^4.4.5",
