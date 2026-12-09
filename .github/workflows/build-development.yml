@@ -80,5 +80,5 @@ jobs:
           external_repository: source-academy/sourceacademy.org
           deploy_key: ${{ secrets.DEPLOY_PRIVATE_KEY }}
           publish_dir: ./build
-          publish_branch: master
+          publish_branch: main
           force_orphan: true
