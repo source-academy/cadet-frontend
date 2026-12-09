@@ -3829,6 +3829,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sourceacademy/common-autocomplete@npm:^0.0.3":
+  version: 0.0.3
+  resolution: "@sourceacademy/common-autocomplete@npm:0.0.3"
+  checksum: 10c0/16abfa13c2f8649b3b9809a3cc880a67dd28696ed749904c46a4cd1ae6fcb99490a127dca390f2d32254c72131c56c92df3108ae4727fcd243ddd8936a161d58
+  languageName: node
+  linkType: hard
+
 "@sourceacademy/common-tabs@npm:^0.2.0":
   version: 0.2.0
   resolution: "@sourceacademy/common-tabs@npm:0.2.0"
@@ -7743,7 +7750,7 @@ __metadata:
     "@rsbuild/plugin-tailwindcss": "npm:^2.0.3"
     "@rsdoctor/rspack-plugin": "npm:^1.5.18"
     "@sentry/react": "npm:^11.0.0"
-    "@sourceacademy/common-autocomplete": "npm:^0.0.2"
+    "@sourceacademy/common-autocomplete": "npm:^0.0.3"
     "@sourceacademy/common-tabs": "npm:^0.2.0"
     "@sourceacademy/conductor": "npm:^0.8.3"
     "@sourceacademy/language-directory": "https://github.com/source-academy/language-directory.git#0.1.0"
