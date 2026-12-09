@@ -138,7 +138,7 @@
     "@types/redux-mock-store": "^1.0.3",
     "@types/showdown": "^2.0.1",
     "@types/xml2js": "^0.4.11",
-    "@vitejs/plugin-react": "6.1.2",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.0.5",
     "@vitest/ui": "5.0.5",
     "canvas": "^3.1.0",
