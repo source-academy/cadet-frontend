@@ -48,7 +48,7 @@
     "@octokit/rest": "^22.0.0",
     "@reduxjs/toolkit": "^1.9.7",
     "@sentry/react": "^11.0.0",
-    "@sourceacademy/common-autocomplete": "^0.0.2",
+    "@sourceacademy/common-autocomplete": "^0.0.3",
     "@sourceacademy/common-tabs": "^0.2.0",
     "@sourceacademy/conductor": "^0.8.3",
     "@sourceacademy/language-directory": "https://github.com/source-academy/language-directory.git#0.1.0",
