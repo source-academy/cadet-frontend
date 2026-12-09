@@ -1,8 +1,8 @@
 # Source Academy Frontend
 
 [![Build Status](https://github.com/source-academy/frontend/actions/workflows/build-development.yml/badge.svg)](https://github.com/source-academy/frontend/actions)
-[![Coverage Status](https://coveralls.io/repos/github/source-academy/frontend/badge.svg?branch=master)](https://coveralls.io/github/source-academy/frontend?branch=master)
-[![License](https://img.shields.io/github/license/source-academy/frontend)](https://github.com/source-academy/frontend/blob/master/LICENSE)
+[![Coverage Status](https://coveralls.io/repos/github/source-academy/frontend/badge.svg?branch=main)](https://coveralls.io/github/source-academy/frontend?branch=main)
+[![License](https://img.shields.io/github/license/source-academy/frontend)](https://github.com/source-academy/frontend/blob/main/LICENSE)
 
 The Source Academy (<https://sourceacademy.org/>) is an immersive online experiential environment for learning programming. It is developed by a community of learners (also called "Source Academy") who use the book [Structure and Interpretation of Computer Programs, JavaScript Adaptation](https://sourceacademy.org/sicpjs) (SICP JS). This repository houses the sources for the frontend of the Source Academy, written in ReactJS with Redux.
 

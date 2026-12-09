@@ -2,13 +2,13 @@ name: Build sourceacademy.org
 on:
   push:
     branches:
-      - master
+      - main
   workflow_dispatch:
     inputs:
       ref:
         description: Branch/Tag/SHA to checkout
         required: true
-        default: master
+        default: main
 
 # This workflow does not write with the built-in token (see the pull request that added this); read is enough.
 permissions:
