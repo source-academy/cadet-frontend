@@ -93,6 +93,8 @@ export default class RoomPreview extends Phaser.Scene {
     this.studentCode = SourceAcademyGame.getInstance().getRoomCode();
     this.shutDown = false;
     const onGone = () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, onGone);
+      this.events.off(Phaser.Scenes.Events.DESTROY, onGone);
       this.shutDown = true;
       this.disposeSession();
     };

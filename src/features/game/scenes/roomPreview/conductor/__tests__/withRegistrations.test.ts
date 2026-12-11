@@ -1,3 +1,4 @@
+import { parse } from 'acorn';
 import { describe, expect, it } from 'vitest';
 
 import { withRegistrations } from '../withRegistrations';
@@ -40,9 +41,10 @@ describe(withRegistrations, () => {
   });
 
   it('does not clash with a student binding that is named like the module function', () => {
-    expect(withRegistrations('const register_room_script = 1;\nfunction create() {}')).toContain(
-      '__register_room_script__',
-    );
+    const code = withRegistrations('const register_room_script = 1;\nfunction create() {}');
+
+    expect(code).toContain('__register_room_script__');
+    expect(() => parse(code, { ecmaVersion: 'latest', sourceType: 'module' })).not.toThrow();
   });
 
   it('leaves a program that cannot be parsed as it is, so that its syntax error is reported', () => {
