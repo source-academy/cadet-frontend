@@ -32,6 +32,9 @@ export class RoomScriptHost {
   private pending = 0;
   private lane: Promise<void> = Promise.resolve();
   private dead = false;
+  private stopped = false;
+  private cancelActive?: () => void;
+  private unsubscribeBatch?: () => void;
 
   constructor(
     private readonly link: RoomScriptLink,
@@ -53,13 +56,27 @@ export class RoomScriptHost {
     if (this.dead || this.pending > 0) {
       return false;
     }
-    this.call('update').catch(error => this.options.onError(toError(error)));
+    this.call('update').catch(error => this.report(error));
     return true;
   }
 
   /** Lets the student's listener run. */
   event(listenerId: number): void {
-    this.ask({ type: 'event', listenerId }).catch(error => this.options.onError(toError(error)));
+    this.ask({ type: 'event', listenerId }).catch(error => this.report(error));
+  }
+
+  /** Gives up on what is running, without reporting it, and refuses further work. */
+  stop(): void {
+    this.stopped = true;
+    this.dead = true;
+    this.unsubscribeBatch?.();
+    this.cancelActive?.();
+  }
+
+  private report(error: unknown): void {
+    if (!this.stopped) {
+      this.options.onError(toError(error));
+    }
   }
 
   private ask(message: GameHostMessage): Promise<void> {
@@ -74,8 +91,10 @@ export class RoomScriptHost {
     return new Promise(resolve => {
       const unsubscribe = this.link.subscribe(batch => {
         unsubscribe();
+        this.unsubscribeBatch = undefined;
         resolve(batch);
       });
+      this.unsubscribeBatch = unsubscribe;
     });
   }
 
@@ -104,13 +123,21 @@ export class RoomScriptHost {
         this.options.onTimeout();
         reject(new Error(`The room script ran for more than ${this.options.budgetMs} ms.`));
       }, this.options.budgetMs);
+      const settle = () => {
+        clearTimeout(timer);
+        this.cancelActive = undefined;
+      };
+      this.cancelActive = () => {
+        settle();
+        resolve();
+      };
       operation().then(
         value => {
-          clearTimeout(timer);
+          settle();
           resolve(value);
         },
         error => {
-          clearTimeout(timer);
+          settle();
           reject(error);
         },
       );

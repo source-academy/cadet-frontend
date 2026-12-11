@@ -78,6 +78,7 @@ export default class RoomPreview extends Phaser.Scene {
 
   private session?: RoomScriptSession;
   private sceneLoaded = false;
+  private shutDown = false;
 
   constructor() {
     super('RoomPreview');
@@ -90,7 +91,11 @@ export default class RoomPreview extends Phaser.Scene {
   public init() {
     SourceAcademyGame.getInstance().setCurrentSceneRef(this);
     this.studentCode = SourceAcademyGame.getInstance().getRoomCode();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeSession());
+    this.shutDown = false;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.shutDown = true;
+      this.disposeSession();
+    });
   }
 
   public preload() {
@@ -108,7 +113,13 @@ export default class RoomPreview extends Phaser.Scene {
      * called here: it only fills the maps of asset keys and paths that are loaded next.
      */
     await this.startRoomScript();
+    if (this.shutDown) {
+      return;
+    }
     await this.callRoomScript('preload');
+    if (this.shutDown) {
+      return;
+    }
 
     // Preload all necessary assets
     await Promise.all(
@@ -149,6 +160,9 @@ export default class RoomPreview extends Phaser.Scene {
       onOut: () => roomRefreshHover.setVisible(false),
     }).setPosition(RoomConstants.refreshButton.x, RoomConstants.refreshButton.y);
 
+    if (this.shutDown) {
+      return;
+    }
     await this.callRoomScript('create');
     SourceAcademyGame.getInstance().getSoundManager().playBgMusic(Constants.nullInteractionId);
 
@@ -178,7 +192,7 @@ export default class RoomPreview extends Phaser.Scene {
   /** The student's program runs in a worker, so a failure of it leaves the rest of the room usable. */
   private async startRoomScript() {
     try {
-      this.session = await RoomScriptSession.start({
+      const session = await RoomScriptSession.start({
         evaluatorPath: getSourceEvaluatorPath(),
         modulesDirectoryUrl: selectDirectoryModulesUrl(store.getState()),
         studentCode: this.studentCode,
@@ -203,6 +217,11 @@ export default class RoomPreview extends Phaser.Scene {
         onOutput: message => console.log(message),
         onError: reportRoomScriptError,
       });
+      if (this.shutDown) {
+        session.dispose();
+      } else {
+        this.session = session;
+      }
     } catch (error) {
       reportRoomScriptError(error);
     }

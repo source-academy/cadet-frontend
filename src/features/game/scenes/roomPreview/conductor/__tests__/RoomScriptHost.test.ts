@@ -151,4 +151,20 @@ describe(RoomScriptHost, () => {
     });
     expect(sent).toHaveLength(1);
   });
+
+  it('does not report a timeout for work that is cancelled by stop, and ignores later work', async () => {
+    const { host, onTimeout, errors } = setup(500);
+
+    host.tick();
+    await flushPromises();
+    host.stop();
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(onTimeout).not.toHaveBeenCalled();
+    expect(errors).toEqual([]);
+    expect(host.tick()).toBe(false);
+    host.event(1);
+    await flushPromises();
+    expect(errors).toEqual([]);
+  });
 });

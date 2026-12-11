@@ -4,6 +4,7 @@ import { GameCommandApplier, type RoomScene } from './GameCommandApplier';
 import { GameHostPlugin } from './GameHostPlugin';
 import type { GameInitMessage, RoomScriptName } from './protocol';
 import { RoomScriptHost } from './RoomScriptHost';
+import { withRegistrations } from './withRegistrations';
 
 export type RoomScriptSessionOptions<TObject> = {
   /** Where to fetch the Source evaluator that runs the student's program in a worker. */
@@ -13,8 +14,10 @@ export type RoomScriptSessionOptions<TObject> = {
   studentCode: string;
   scene: RoomScene<TObject>;
   init: GameInitMessage;
-  /** How long one chunk or event may run before the worker is given up on. */
+  /** How long one call or event may run before the worker is given up on. */
   budgetMs?: number;
+  /** How long loading the module and running the program's top level may take. */
+  startBudgetMs?: number;
   onError: (error: Error) => void;
   /** What the student's program displays. */
   onOutput?: (message: string) => void;
@@ -22,24 +25,22 @@ export type RoomScriptSessionOptions<TObject> = {
 
 const ENTRY_POINT = '/room.js';
 const DEFAULT_BUDGET_MS = 5000;
+const DEFAULT_START_BUDGET_MS = 30000;
 
-const ROOM_SCRIPT_NAMES: RoomScriptName[] = ['preload', 'create', 'update'];
-
-/**
- * A program with imports runs in a scope of its own, so later chunks cannot see its functions.
- * The program therefore registers the ones it defines with the `game` module, which calls them
- * when the host asks.
- */
-function withRegistrations(studentCode: string): string {
-  const defined = ROOM_SCRIPT_NAMES.filter(name =>
-    new RegExp(`(^|[^\\w$.])function\\s+${name}\\s*\\(`).test(studentCode),
-  );
-  const registrations = defined.map(name => `register_room_script('${name}', ${name});`);
-  return [
-    `${studentCode}\n`,
-    "import { register_room_script } from 'game';",
-    ...registrations,
-  ].join('\n');
+function withinTime<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${what} within ${ms} ms.`)), ms);
+    promise.then(
+      value => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      error => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
 }
 
 /**
@@ -71,37 +72,41 @@ export class RoomScriptSession {
       URL.revokeObjectURL(evaluatorUrl);
     };
 
-    await moduleLoaderPlugin.onModuleDirectoryURLChange(options.modulesDirectoryUrl);
-    const gamePlugin = hostPlugin.registerPlugin(GameHostPlugin);
-    const link = createRoomScriptLink(hostPlugin, gamePlugin, {
-      onOutput: options.onOutput,
-      onError: options.onError,
-    });
-
-    // The host and the applier refer to each other: events from the room go to the host, and
-    // what the host receives goes to the applier.
-    // eslint-disable-next-line prefer-const
-    let host: RoomScriptHost;
-    const applier = new GameCommandApplier(
-      options.scene,
-      listenerId => host.event(listenerId),
-      options.onError,
-    );
-    host = new RoomScriptHost(link, commands => applier.apply(commands), {
-      budgetMs: options.budgetMs ?? DEFAULT_BUDGET_MS,
-      onTimeout: terminate,
-      onError: options.onError,
-    });
-    gamePlugin.onError(message => options.onError(new Error(message)));
-    gamePlugin.onReady(() => host.init(options.init));
-
     try {
-      await link.start(ENTRY_POINT);
+      await moduleLoaderPlugin.onModuleDirectoryURLChange(options.modulesDirectoryUrl);
+      const gamePlugin = hostPlugin.registerPlugin(GameHostPlugin);
+      const link = createRoomScriptLink(hostPlugin, gamePlugin, {
+        onOutput: options.onOutput,
+        onError: options.onError,
+      });
+
+      // The host and the applier refer to each other: events from the room go to the host, and
+      // what the host receives goes to the applier.
+      // eslint-disable-next-line prefer-const
+      let host: RoomScriptHost;
+      const applier = new GameCommandApplier(
+        options.scene,
+        listenerId => host.event(listenerId),
+        options.onError,
+      );
+      host = new RoomScriptHost(link, commands => applier.apply(commands), {
+        budgetMs: options.budgetMs ?? DEFAULT_BUDGET_MS,
+        onTimeout: terminate,
+        onError: options.onError,
+      });
+      gamePlugin.onError(message => options.onError(new Error(message)));
+      gamePlugin.onReady(() => host.init(options.init));
+
+      await withinTime(
+        link.start(ENTRY_POINT),
+        options.startBudgetMs ?? DEFAULT_START_BUDGET_MS,
+        'The room script did not finish starting',
+      );
+      return new RoomScriptSession(host, applier as GameCommandApplier<unknown>, terminate);
     } catch (error) {
       terminate();
       throw error;
     }
-    return new RoomScriptSession(host, applier as GameCommandApplier<unknown>, terminate);
   }
 
   /** Calls `preload` or `create` and applies what it did to the room. */
@@ -115,6 +120,7 @@ export class RoomScriptSession {
   }
 
   dispose(): void {
+    this.host.stop();
     this.applier.dispose();
     this.terminate();
   }
