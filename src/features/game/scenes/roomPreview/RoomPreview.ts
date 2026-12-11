@@ -1,6 +1,5 @@
-import type { Context } from 'js-slang';
-import { createContext, runInContext } from 'js-slang';
-import { Chapter, Variant } from 'js-slang/dist/langs';
+import { store } from 'src/commons/application/store';
+import { selectDirectoryModulesUrl } from 'src/features/directory/flagDirectoryModulesUrl';
 
 import ImageAssets from '../../assets/ImageAssets';
 import { getAwardProp } from '../../awards/GameAwardsHelper';
@@ -23,8 +22,27 @@ import { createButton } from '../../utils/ButtonUtils';
 import { mandatory, toS3Path } from '../../utils/GameUtils';
 import { loadImage, loadSound, loadSpritesheet } from '../../utils/LoaderUtils';
 import { resizeOverflow } from '../../utils/SpriteUtils';
+import { createPhaserRoomScene } from './conductor/createPhaserRoomScene';
+import { RoomScriptSession } from './conductor/RoomScriptSession';
 import { RoomConstants, roomDefaultCode } from './RoomPreviewConstants';
 import { createCMRGamePhases, createVerifiedHoverContainer } from './RoomPreviewHelper';
+
+const SOURCE_LANGUAGE_ID = 'source4';
+
+function getSourceEvaluatorPath(): string {
+  const language = store
+    .getState()
+    .languageDirectory.languages.find(l => l.id === SOURCE_LANGUAGE_ID);
+  const evaluator = language?.evaluators.find(e => e.id === `${SOURCE_LANGUAGE_ID}Default`);
+  if (evaluator?.path === undefined) {
+    throw new Error('The language directory has no evaluator for Source §4.');
+  }
+  return evaluator.path;
+}
+
+function reportRoomScriptError(error: unknown) {
+  console.error('Room script:', error);
+}
 
 /**
  * This scene uses the students code as part of its code.
@@ -58,7 +76,7 @@ export default class RoomPreview extends Phaser.Scene {
 
   private verifCont: Phaser.GameObjects.Container | undefined;
 
-  private context?: Context;
+  private session?: RoomScriptSession;
   private sceneLoaded = false;
 
   constructor() {
@@ -72,7 +90,7 @@ export default class RoomPreview extends Phaser.Scene {
   public init() {
     SourceAcademyGame.getInstance().setCurrentSceneRef(this);
     this.studentCode = SourceAcademyGame.getInstance().getRoomCode();
-    this.createContext();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.disposeSession());
   }
 
   public preload() {
@@ -83,23 +101,14 @@ export default class RoomPreview extends Phaser.Scene {
   }
 
   public async create() {
-    // Run student code once to update the context
-    await this.eval(this.studentCode);
-
     this.renderDefaultBackground();
 
     /**
-     * We don't use .eval('preload();') at preload() as
-     * .eval() is not awaited by the preload() method i.e. it does not
-     * wait for student's preload function to finish.
-     *
-     * Instead, the students' 'preload()' function simply populate a map
-     * of assets key and path to be loaded.
-     *
-     * We await the students .eval('preload();') at create()
-     * to ensure that the .eval('preload();') is fully resolved.
+     * Phaser does not wait for an asynchronous preload(), so the student's `preload` is
+     * called here: it only fills the maps of asset keys and paths that are loaded next.
      */
-    await this.eval(`preload();`);
+    await this.startRoomScript();
+    await this.callRoomScript('preload');
 
     // Preload all necessary assets
     await Promise.all(
@@ -131,6 +140,7 @@ export default class RoomPreview extends Phaser.Scene {
         await SourceAcademyGame.getInstance().loadRoomCode();
         this.studentCode = SourceAcademyGame.getInstance().getRoomCode();
         this.getLayerManager().clearAllLayers();
+        this.disposeSession();
         this.sound.stopAll();
         this.sceneLoaded = false;
         this.scene.restart();
@@ -139,8 +149,7 @@ export default class RoomPreview extends Phaser.Scene {
       onOut: () => roomRefreshHover.setVisible(false),
     }).setPosition(RoomConstants.refreshButton.x, RoomConstants.refreshButton.y);
 
-    // Execute create
-    await this.eval(`create();`);
+    await this.callRoomScript('create');
     SourceAcademyGame.getInstance().getSoundManager().playBgMusic(Constants.nullInteractionId);
 
     // Initialise managers after students `create()`
@@ -161,38 +170,55 @@ export default class RoomPreview extends Phaser.Scene {
   }
 
   public update() {
-    /**
-     * runInContext appends new frame everytime it is run,
-     * which leads to out of memory error when we run
-     * runInContext as often as FPS of the game for `update()`.
-     *
-     * Hence, we replace the scope instead of appending
-     * new one each time.
-     */
     if (this.sceneLoaded) {
-      this.eval(`update();`);
+      this.session?.tick();
     }
   }
 
-  public createContext() {
-    this.context = createContext(Chapter.SOURCE_4, Variant.DEFAULT, undefined, [], 'playground');
-    this.context.moduleContexts.game = {
-      tabs: null,
-      state: {
-        scene: this,
-        preloadImageMap: this.preloadImageMap,
-        preloadSoundMap: this.preloadSoundMap,
-        preloadSpritesheetMap: this.preloadSpritesheetMap,
-        remotePath: (file: string) => toS3Path(file, true),
-        screenSize: screenSize,
-        createAward: (x: number, y: number, key: ItemId) => this.createAward(x, y, key),
-      },
-    };
+  /** The student's program runs in a worker, so a failure of it leaves the rest of the room usable. */
+  private async startRoomScript() {
+    try {
+      this.session = await RoomScriptSession.start({
+        evaluatorPath: getSourceEvaluatorPath(),
+        modulesDirectoryUrl: selectDirectoryModulesUrl(store.getState()),
+        studentCode: this.studentCode,
+        scene: createPhaserRoomScene(
+          this,
+          {
+            images: this.preloadImageMap,
+            sounds: this.preloadSoundMap,
+            spritesheets: this.preloadSpritesheetMap,
+          },
+          { createAward: (x, y, key) => this.createAward(x, y, key as ItemId) },
+        ),
+        init: {
+          type: 'init',
+          screenSize,
+          screenDisplaySize: {
+            x: this.scale.displaySize.width,
+            y: this.scale.displaySize.height,
+          },
+          remotePathPrefix: toS3Path('', true),
+        },
+        onOutput: message => console.log(message),
+        onError: reportRoomScriptError,
+      });
+    } catch (error) {
+      reportRoomScriptError(error);
+    }
   }
 
-  private async eval(code: string) {
-    // runInContext also automatically updates the context
-    await runInContext(code, this.context!);
+  private async callRoomScript(name: 'preload' | 'create') {
+    try {
+      await this.session?.call(name);
+    } catch (error) {
+      reportRoomScriptError(error);
+    }
+  }
+
+  private disposeSession() {
+    this.session?.dispose();
+    this.session = undefined;
   }
 
   /**
@@ -229,6 +255,7 @@ export default class RoomPreview extends Phaser.Scene {
    * Clean up on related managers
    */
   public cleanUp() {
+    this.disposeSession();
     this.getInputManager().clearListeners();
     this.getLayerManager().clearAllLayers();
   }

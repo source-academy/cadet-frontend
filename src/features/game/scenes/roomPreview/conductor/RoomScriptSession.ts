@@ -6,8 +6,8 @@ import type { GameInitMessage, RoomScriptName } from './protocol';
 import { RoomScriptHost } from './RoomScriptHost';
 
 export type RoomScriptSessionOptions<TObject> = {
-  /** Url of the Source evaluator that runs the student's program in a worker. */
-  evaluatorUrl: string;
+  /** Where to fetch the Source evaluator that runs the student's program in a worker. */
+  evaluatorPath: string;
   /** Url of `modules.json`, from which the `game` module is loaded. */
   modulesDirectoryUrl: string;
   studentCode: string;
@@ -55,8 +55,9 @@ export class RoomScriptSession {
 
   static async start<TObject>(options: RoomScriptSessionOptions<TObject>) {
     const files: Record<string, string> = { [ENTRY_POINT]: withRegistrations(options.studentCode) };
+    const evaluatorUrl = URL.createObjectURL(await (await fetch(options.evaluatorPath)).blob());
     const { hostPlugin, conduit, moduleLoaderPlugin } = createConductor(
-      options.evaluatorUrl,
+      evaluatorUrl,
       async fileName => files[fileName],
       async () => {},
     );
@@ -67,6 +68,7 @@ export class RoomScriptSession {
       }
       terminated = true;
       conduit.terminate();
+      URL.revokeObjectURL(evaluatorUrl);
     };
 
     await moduleLoaderPlugin.onModuleDirectoryURLChange(options.modulesDirectoryUrl);
@@ -93,7 +95,12 @@ export class RoomScriptSession {
     gamePlugin.onError(message => options.onError(new Error(message)));
     gamePlugin.onReady(() => host.init(options.init));
 
-    await link.start(ENTRY_POINT);
+    try {
+      await link.start(ENTRY_POINT);
+    } catch (error) {
+      terminate();
+      throw error;
+    }
     return new RoomScriptSession(host, applier as GameCommandApplier<unknown>, terminate);
   }
 

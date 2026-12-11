@@ -4,18 +4,63 @@ export const GAME_CHANNEL_ID = 'sourceacademy-game-channel';
 /** A game object the student holds. The Phaser object itself stays with the host. */
 export type GameObjectId = number;
 
-export type GameObjectKind = 'image' | 'text';
+export type GameObjectKind = 'image' | 'text' | 'rect' | 'ellipse' | 'container' | 'award';
+
+/**
+ * A configuration that the student built, as data. A function in it (a tween's `on_complete`) is
+ * `{ $callback: listenerId }`, which the host turns into a function that sends an `event`; the
+ * frames of a spritesheet are `{ $spritesheetFrames: key }`, which the host expands.
+ */
+export type ConfigValue =
+  | number
+  | string
+  | boolean
+  | null
+  | ConfigValue[]
+  | { [key: string]: ConfigValue };
+export type ObjectConfig = { [key: string]: ConfigValue };
 
 export type GameCommand =
   | { type: 'load_image'; key: string; url: string }
   | { type: 'load_sound'; key: string; url: string }
+  | { type: 'load_spritesheet'; key: string; url: string; config: ObjectConfig }
   | { type: 'create_image'; id: GameObjectId; x: number; y: number; assetKey: string }
-  | { type: 'create_text'; id: GameObjectId; x: number; y: number; text: string }
+  | {
+      type: 'create_text';
+      id: GameObjectId;
+      x: number;
+      y: number;
+      text: string;
+      config: ObjectConfig;
+    }
+  | {
+      type: 'create_rect' | 'create_ellipse';
+      id: GameObjectId;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      fill: number;
+      alpha: number;
+    }
+  | { type: 'create_container'; id: GameObjectId; x: number; y: number }
+  | { type: 'create_award'; id: GameObjectId; x: number; y: number; awardKey: string }
   | { type: 'add'; id: GameObjectId }
+  | { type: 'add_to_container'; container: GameObjectId; id: GameObjectId }
   | { type: 'destroy'; id: GameObjectId }
-  | { type: 'set_position'; id: GameObjectId; x: number; y: number }
+  | {
+      type: 'set_position' | 'set_display_size' | 'set_origin' | 'set_scale';
+      id: GameObjectId;
+      x: number;
+      y: number;
+    }
+  | { type: 'set_flip'; id: GameObjectId; x: boolean; y: boolean }
   | { type: 'set_alpha'; id: GameObjectId; alpha: number }
-  | { type: 'play_sound'; key: string }
+  | { type: 'set_rotation'; id: GameObjectId; rad: number }
+  | { type: 'set_interactive' | 'add_tween'; id: GameObjectId; config: ObjectConfig }
+  | { type: 'create_anim'; config: ObjectConfig }
+  | { type: 'play_anim'; id: GameObjectId; key: string }
+  | { type: 'play_sound'; key: string; config: ObjectConfig }
   | { type: 'add_listener'; listenerId: number; id: GameObjectId; event: string }
   | { type: 'add_keyboard_listener'; listenerId: number; key: string | number; event: string }
   | { type: 'remove_listener'; listenerId: number };
