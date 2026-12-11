@@ -134,7 +134,7 @@ describe('PERSISTENCE_OPEN_PICKER', () => {
                 return { body: FILE_DATA };
               }
               return {
-                result: { appProperties: { chapter: '2', variant: 'default', external: 'NONE' } },
+                result: { appProperties: { chapter: '2', external: 'NONE' } },
               };
             case 'ensureInitialisedAndAuthorised':
             case 'ensureInitialised':

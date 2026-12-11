@@ -1,4 +1,4 @@
-import { Chapter, Variant } from 'js-slang/dist/langs';
+import { Chapter } from 'js-slang/dist/langs';
 import { mockStudents } from 'src/commons/mocks/UserMocks';
 import { freshSortState } from 'src/features/grading/gradingSortState';
 import {
@@ -215,7 +215,6 @@ test('setCourseConfiguration generates correct action object', () => {
     enableGame: true,
     enableAchievements: true,
     sourceChapter: Chapter.SOURCE_1,
-    sourceVariant: Variant.DEFAULT,
     moduleHelpText: 'Help text',
     assessmentTypes: ['Missions', 'Quests', 'Paths', 'Contests', 'Others'],
   };
@@ -692,7 +691,6 @@ test('updateCourseConfig generates correct action object', () => {
     enableGame: true,
     enableAchievements: true,
     sourceChapter: Chapter.SOURCE_1,
-    sourceVariant: Variant.DEFAULT,
     moduleHelpText: 'Help text',
     assessmentTypes: ['Missions', 'Quests', 'Paths', 'Contests', 'Others'],
   };
