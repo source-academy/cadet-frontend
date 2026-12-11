@@ -75,7 +75,7 @@ jobs:
         run: |
           find -name '*.map' -print -delete
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           external_repository: source-academy/sourceacademy.org
           deploy_key: ${{ secrets.DEPLOY_PRIVATE_KEY }}
