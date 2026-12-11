@@ -2,6 +2,9 @@ import { parse, type Program } from 'acorn';
 
 import type { RoomScriptName } from './protocol';
 
+/** An alias that a student's own binding is unlikely to clash with. */
+const REGISTER = '__register_room_script__';
+
 const ROOM_SCRIPT_NAMES: RoomScriptName[] = ['preload', 'create', 'update'];
 
 /** The names the program declares at its top level, or undefined when it cannot be parsed. */
@@ -39,11 +42,11 @@ export function withRegistrations(studentCode: string): string {
     return studentCode;
   }
   const registrations = ROOM_SCRIPT_NAMES.filter(name => declared.has(name)).map(
-    name => `register_room_script('${name}', ${name});`,
+    name => `${REGISTER}('${name}', ${name});`,
   );
   return [
     `${studentCode}\n`,
-    "import { register_room_script } from 'game';",
+    `import { register_room_script as ${REGISTER} } from 'game';`,
     ...registrations,
   ].join('\n');
 }

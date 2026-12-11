@@ -5,7 +5,7 @@ import { withRegistrations } from '../withRegistrations';
 const registrationsOf = (code: string) =>
   withRegistrations(code)
     .split('\n')
-    .filter(line => line.startsWith('register_room_script('));
+    .filter(line => line.startsWith('__register_room_script__('));
 
 describe(withRegistrations, () => {
   it('registers the functions that the program declares, and imports what it needs', () => {
@@ -13,17 +13,19 @@ describe(withRegistrations, () => {
     const code = withRegistrations(source);
 
     expect(code.startsWith(source)).toBe(true);
-    expect(code).toContain("import { register_room_script } from 'game';");
+    expect(code).toContain(
+      "import { register_room_script as __register_room_script__ } from 'game';",
+    );
     expect(registrationsOf(source)).toEqual([
-      "register_room_script('preload', preload);",
-      "register_room_script('create', create);",
+      "__register_room_script__('preload', preload);",
+      "__register_room_script__('create', create);",
     ]);
   });
 
   it('registers functions that are declared as constants', () => {
     expect(registrationsOf('const update = () => 1;\nlet create = x => x;')).toEqual([
-      "register_room_script('create', create);",
-      "register_room_script('update', update);",
+      "__register_room_script__('create', create);",
+      "__register_room_script__('update', update);",
     ]);
   });
 
@@ -35,6 +37,12 @@ describe(withRegistrations, () => {
     ].join('\n');
 
     expect(registrationsOf(code)).toEqual([]);
+  });
+
+  it('does not clash with a student binding that is named like the module function', () => {
+    expect(withRegistrations('const register_room_script = 1;\nfunction create() {}')).toContain(
+      '__register_room_script__',
+    );
   });
 
   it('leaves a program that cannot be parsed as it is, so that its syntax error is reported', () => {

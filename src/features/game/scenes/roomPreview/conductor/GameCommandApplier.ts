@@ -103,8 +103,8 @@ export class GameCommandApplier<TObject> {
   private resolve(value: ConfigValue): unknown {
     if (Array.isArray(value)) {
       return value.flatMap(element => {
-        const frames = isSpritesheetFrames(element) ? this.resolve(element) : undefined;
-        return Array.isArray(frames) ? frames : [this.resolve(element)];
+        const resolved = this.resolve(element);
+        return isSpritesheetFrames(element) && Array.isArray(resolved) ? resolved : [resolved];
       });
     }
     if (typeof value !== 'object' || value === null) {
