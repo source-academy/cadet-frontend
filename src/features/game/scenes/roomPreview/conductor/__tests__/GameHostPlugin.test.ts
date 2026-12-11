@@ -42,6 +42,26 @@ describe(GameHostPlugin, () => {
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
+  it('tells its subscribers when the module reports that it has loaded', () => {
+    const { plugin, receive } = setup();
+    const ready = vi.fn();
+    plugin.onReady(ready);
+
+    receive({ type: 'ready' });
+
+    expect(ready).toHaveBeenCalledTimes(1);
+  });
+
+  it("passes on the error of the student's code", () => {
+    const { plugin, receive } = setup();
+    const onError = vi.fn();
+    plugin.onError(onError);
+
+    receive({ type: 'error', message: 'boom' });
+
+    expect(onError).toHaveBeenCalledWith('boom');
+  });
+
   it('ignores messages that are meant for the module', () => {
     const { plugin, receive } = setup();
     const handler = vi.fn();

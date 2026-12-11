@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { RoomScene } from './GameCommandApplier';
 
 export type RoomObject = Phaser.GameObjects.Sprite | Phaser.GameObjects.Text;

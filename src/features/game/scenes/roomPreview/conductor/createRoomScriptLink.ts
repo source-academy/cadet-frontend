@@ -7,14 +7,18 @@ import type { RoomScriptLink } from './RoomScriptHost';
 type Settle = { resolve: () => void; reject: (error: Error) => void };
 
 /**
- * Connects a `RoomScriptHost` to a conductor: chunks go through the host plugin and are settled
- * by the runner's status updates, and everything else goes through the `game` channel.
+ * Connects a `RoomScriptHost` to a conductor: the program is started through the host plugin and
+ * settled by the runner's status updates, and everything else goes through the `game` channel.
  */
 export function createRoomScriptLink(
   hostPlugin: BrowserHostPlugin,
   gamePlugin: GameHostPlugin,
+  diagnostics: { onOutput?: (message: string) => void; onError?: (error: Error) => void } = {},
 ): RoomScriptLink & { start(entryPoint: string): Promise<void> } {
   let waiting: Settle | undefined;
+
+  hostPlugin.receiveOutput = message => diagnostics.onOutput?.(message);
+  hostPlugin.receiveError = error => diagnostics.onError?.(new Error(error.message));
 
   hostPlugin.receiveStatusUpdate = (status, isActive) => {
     if (!isActive || waiting === undefined) {
@@ -40,11 +44,6 @@ export function createRoomScriptLink(
     start(entryPoint) {
       const done = settled();
       hostPlugin.startEvaluator(entryPoint);
-      return done;
-    },
-    runChunk(code) {
-      const done = settled();
-      hostPlugin.sendChunk(code);
       return done;
     },
     send: message => gamePlugin.send(message),

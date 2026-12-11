@@ -23,7 +23,10 @@ export type GameCommand =
 /** Sent by the module to the host: everything the student's code did since the last batch. */
 export type GameCommandBatch = { type: 'commands'; commands: GameCommand[] };
 
-/** Sent by the host once the module has loaded, before any student code runs. */
+/** Sent by the module when it has loaded; the host answers with `init`. */
+export type GameReadyMessage = { type: 'ready' };
+
+/** Sent by the host in answer to `ready`. */
 export type GameInitMessage = {
   type: 'init';
   screenSize: { x: number; y: number };
@@ -38,6 +41,23 @@ export type GameFlushMessage = { type: 'flush' };
 /** Sent by the host when a listener the module registered fires. */
 export type GameEventMessage = { type: 'event'; listenerId: number };
 
-export type GameHostMessage = GameInitMessage | GameFlushMessage | GameEventMessage;
+/** The functions of the student's program that the host calls. */
+export type RoomScriptName = 'preload' | 'create' | 'update';
 
-export type GameChannelMessage = GameCommandBatch | GameHostMessage;
+/** Sent by the host to call one of the functions the program registered with `register_room_script`. */
+export type GameCallMessage = { type: 'call'; name: RoomScriptName };
+
+/** Sent by the module, before the batch of commands, when the student's code failed. */
+export type GameErrorMessage = { type: 'error'; message: string };
+
+export type GameHostMessage =
+  | GameInitMessage
+  | GameFlushMessage
+  | GameEventMessage
+  | GameCallMessage;
+
+export type GameChannelMessage =
+  | GameCommandBatch
+  | GameReadyMessage
+  | GameErrorMessage
+  | GameHostMessage;
