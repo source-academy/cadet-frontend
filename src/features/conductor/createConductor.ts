@@ -13,7 +13,7 @@ export function createConductor(
   conduit: IConduit;
   moduleLoaderPlugin: ModuleLoaderWebPlugin;
 } {
-  const worker = new Worker(evaluatorPath);
+  const worker = new Worker(evaluatorPath, { type: 'module' });
   const conduit = new Conduit(worker, true);
   const hostPlugin = conduit.registerPlugin(BrowserHostPlugin, onRequestFile, onRequestLoadPlugin);
   // Captured directly (rather than read back later via the class's static `.instance`, which is
