@@ -105,7 +105,7 @@ class GameSimulatorMenu extends Phaser.Scene {
     ];
   }
 
-  private createOptButton(text: string, xPos: number, yPos: number, callback: any) {
+  private createOptButton(text: string, xPos: number, yPos: number, callback: () => void) {
     return createButton(this, {
       assetKey: gameSimulatorMenuAssets.invertedButton.key,
       message: text,

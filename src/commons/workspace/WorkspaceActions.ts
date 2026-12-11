@@ -1,3 +1,5 @@
+import type { Ace } from 'ace-builds';
+
 import type { AllColsSortStates } from '../../features/grading/GradingTypes';
 import type { HighlightedLines, Position } from '../editor/EditorTypes';
 import { createActions } from '../redux/utils';
@@ -133,7 +135,7 @@ const newActions = createActions('workspace', {
     workspaceLocation: WorkspaceLocation,
     row: number,
     column: number,
-    callback: any, // TODO: define a type for this
+    callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
   ) => ({ workspaceLocation, row, column, callback }),
   showMcqPane: (workspaceLocation: WorkspaceLocation, options: string[]) => ({
     workspaceLocation,

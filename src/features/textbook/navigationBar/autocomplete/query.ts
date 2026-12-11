@@ -2,7 +2,7 @@ import Constants from 'src/commons/utils/Constants';
 
 import type { SearchData, TrieNode } from './types';
 
-const emptyTrieNode: TrieNode = { children: {}, value: [] as any, key: '' };
+const emptyTrieNode: TrieNode = { children: {}, value: [], key: '' };
 
 export const emptySearchData: SearchData = {
   indexTrie: emptyTrieNode,

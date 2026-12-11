@@ -11,7 +11,7 @@ import { FilterStatus } from '../../../features/achievement/AchievementTypes';
 export const generateAchievementTasks = (
   taskUuids: string[],
   filterStatus: FilterStatus,
-  focusState: [string, any],
+  focusState: [string, React.Dispatch<React.SetStateAction<string>>],
 ) =>
   taskUuids.map(taskUuid => (
     <AchievementTask

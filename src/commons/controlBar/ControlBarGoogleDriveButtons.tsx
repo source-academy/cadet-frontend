@@ -19,11 +19,11 @@ type Props = {
   loggedInAs?: string;
   currentFile?: PersistenceFile;
   isDirty?: boolean;
-  onClickOpen?: () => any;
-  onClickSave?: () => any;
-  onClickSaveAs?: () => any;
-  onClickLogOut?: () => any;
-  onPopoverOpening?: () => any;
+  onClickOpen?: () => void;
+  onClickSave?: () => void;
+  onClickSaveAs?: () => void;
+  onClickLogOut?: () => void;
+  onPopoverOpening?: () => void;
 };
 
 function ControlBarGoogleDriveButtons(props: Props) {

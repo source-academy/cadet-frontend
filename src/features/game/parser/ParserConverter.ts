@@ -1,9 +1,10 @@
 import { GameActionType } from '../action/GameActionTypes';
 import { GamePosition, GameSize } from '../commons/CommonTypes';
-import { GameItemType } from '../location/GameMapTypes';
+import { GameItemType, type LocationItemType } from '../location/GameMapTypes';
 import { GameMode } from '../mode/GameModeTypes';
 import { GameStateStorage, UserStateType } from '../state/GameStateTypes';
 import { mandatory } from '../utils/GameUtils';
+import { GameBooleanSchema } from './ActionSchemas';
 
 const stringToSizeMap = {
   small: GameSize.Small,
@@ -126,8 +127,22 @@ export default class ParserConverter {
     );
   }
 
+  public static stringToLocationItemType(str: string): LocationItemType {
+    const type = this.stringToGameItemType(str);
+    switch (type) {
+      case GameItemType.navigation:
+      case GameItemType.talkTopics:
+      case GameItemType.objects:
+      case GameItemType.boundingBoxes:
+      case GameItemType.characters:
+        return type;
+      default:
+        throw new Error(`Invalid location item type, ${str}`);
+    }
+  }
+
   public static stringToBoolean(str: string) {
-    return str === 'false' ? false : true;
+    return GameBooleanSchema.parse(str);
   }
 
   public static stringToUserStateType(str: string) {

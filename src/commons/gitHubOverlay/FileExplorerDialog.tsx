@@ -85,7 +85,10 @@ function FileExplorerDialog(props: FileExplorerDialogProps) {
     </Dialog>
   );
 
-  async function setFirstLayerRepoFiles(repoName: string, setRepoFiles: any) {
+  async function setFirstLayerRepoFiles(
+    repoName: string,
+    setRepoFiles: React.Dispatch<React.SetStateAction<TreeNodeInfo<GitHubFileNodeData>[]>>,
+  ) {
     try {
       const initialRepoFiles = await GitHubTreeNodeCreator.getFirstLayerRepoFileNodes(repoName);
       setRepoFiles(initialRepoFiles);
@@ -259,15 +262,15 @@ function FileExplorerDialog(props: FileExplorerDialogProps) {
     return newTreeNodes;
   }
 
-  function handleFileNameChange(e: any) {
-    setFilePath(e.target.value);
+  function handleFileNameChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setFilePath(e.currentTarget.value);
   }
 
-  function handleCommitMessageChange(e: any) {
-    setCommitMessage(e.target.value);
+  function handleCommitMessageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    setCommitMessage(e.currentTarget.value);
   }
 
-  function handleClickFileNameBox(e: any) {
+  function handleClickFileNameBox() {
     if (filePath === '') {
       setFilePath('.js');
     }

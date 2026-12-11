@@ -1,9 +1,9 @@
-import { isEmpty } from 'lodash-es';
 import Constants from 'src/commons/utils/Constants';
 
 import SourceAcademyGame from '../SourceAcademyGame';
 import { courseId } from '../utils/GameUtils';
 import { createEmptySaveState } from './GameSaveHelper';
+import { FullSaveStateSchema, parseGameSaveResponse } from './GameSaveSchema';
 import type { FullSaveState } from './GameSaveTypes';
 
 /**
@@ -16,7 +16,7 @@ export async function saveData(fullSaveState: FullSaveState) {
     method: 'PUT',
     headers: createHeaders(SourceAcademyGame.getInstance().getAccountInfo().accessToken),
     body: JSON.stringify({
-      gameStates: fullSaveState,
+      gameStates: FullSaveStateSchema.parse(fullSaveState),
     }),
   };
 
@@ -41,10 +41,10 @@ export async function loadData(): Promise<FullSaveState> {
   };
 
   const resp = await fetch(`${Constants.backendUrl}/v2/user`, options);
-  const message = await resp.text();
-
-  const json = JSON.parse(message).courseRegistration?.gameStates;
-  return isEmpty(json) ? createEmptySaveState() : json;
+  if (!resp.ok) {
+    throw new Error('Unable to load game save. Your saved progress has not been changed.');
+  }
+  return parseGameSaveResponse(await resp.json()) ?? createEmptySaveState();
 }
 
 /**

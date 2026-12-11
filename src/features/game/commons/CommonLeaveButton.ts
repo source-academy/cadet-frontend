@@ -24,12 +24,12 @@ class CommonLeaveButton extends Phaser.GameObjects.Container {
    * @param scene scene for the button to be attached to
    * @param callback callback to be executed on onClick
    */
-  constructor(scene: Phaser.Scene, callback: any) {
+  constructor(scene: Phaser.Scene, callback: () => void) {
     super(scene, 0, 0);
     this.renderLeaveButton(callback, leaveMessage);
   }
 
-  private renderLeaveButton(callback: any, message: string) {
+  private renderLeaveButton(callback: () => void, message: string) {
     const leaveButton = createButton(this.scene, {
       assetKey: ImageAssets.topButton.key,
       message: message,

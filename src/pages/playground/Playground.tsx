@@ -690,7 +690,7 @@ function Playground(props: PlaygroundProps) {
   );
 
   const onCursorChangeMethod = useCallback(
-    (selection: any) => {
+    (selection: Ace.Selection) => {
       const input: Input = {
         time: Date.now(),
         type: 'cursorPositionChange',
@@ -703,7 +703,7 @@ function Playground(props: PlaygroundProps) {
   );
 
   const onSelectionChangeMethod = useCallback(
-    (selection: any) => {
+    (selection: Ace.Selection) => {
       const range: SelectionRange = selection.getRange();
       const isBackwards: boolean = selection.isBackwards();
       if (!isEqual(range.start, range.end)) {
@@ -735,8 +735,11 @@ function Playground(props: PlaygroundProps) {
 
   const editorContainerHandlers = useMemo(() => {
     return {
-      handlePromptAutocomplete: (row: number, col: number, callback: any) =>
-        dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
+      handlePromptAutocomplete: (
+        row: number,
+        col: number,
+        callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
+      ) => dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
       handleSendReplInputToOutput: (code: string) =>
         dispatch(WorkspaceActions.sendReplInputToOutput(code, workspaceLocation)),
       handleSetSharedbConnected: (connected: boolean) =>

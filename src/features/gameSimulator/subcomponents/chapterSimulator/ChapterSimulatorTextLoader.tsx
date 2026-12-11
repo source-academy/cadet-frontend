@@ -17,16 +17,16 @@ import {
 function ChapterSimulatorTextLoader({ storageName, s3TxtFiles }: StorageProps) {
   const [chosenFilename, setChosenFilename] = useState(s3TxtFiles[0]);
 
-  function onLoadTxt(e: any) {
-    if (!e.target.files) {
+  function onLoadTxt(e: React.ChangeEvent<HTMLInputElement>) {
+    if (!e.currentTarget.files) {
       return;
     }
-    const [file] = e.target.files;
+    const [file] = e.currentTarget.files;
     loadFileLocally(storageName, file);
   }
 
-  async function changeChosenFilename(e: any) {
-    const filename = e.target.value;
+  async function changeChosenFilename(e: React.ChangeEvent<HTMLSelectElement>) {
+    const filename = e.currentTarget.value;
     setChosenFilename(filename);
     const response = await fetch(toS3Path(`/stories/${filename}`, true), {
       headers: createHeadersWithCors(),

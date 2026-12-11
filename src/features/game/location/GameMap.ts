@@ -8,9 +8,18 @@ import type { GameMode } from '../mode/GameModeTypes';
 import type { ObjectProperty } from '../objects/GameObjectTypes';
 import type { Quiz } from '../quiz/GameQuizType';
 import { mandatory } from '../utils/GameUtils';
-import type { AnyId, GameLocation, LocationId } from './GameMapTypes';
+import type { AnyId, GameLocation, LocationId, LocationItemType } from './GameMapTypes';
 import { GameItemType } from './GameMapTypes';
 
+type GameMapItems = {
+  [GameItemType.locations]: GameLocation;
+  [GameItemType.dialogues]: Dialogue;
+  [GameItemType.objects]: ObjectProperty;
+  [GameItemType.boundingBoxes]: BBoxProperty;
+  [GameItemType.characters]: Character;
+  [GameItemType.actions]: GameAction;
+  [GameItemType.quizzes]: Quiz;
+};
 /**
  * Game map is the class that encapsulates data about
  * all the locations and items in the map in a checkpoint
@@ -30,27 +39,22 @@ import { GameItemType } from './GameMapTypes';
 class GameMap {
   private soundAssets: SoundAsset[];
   private mapAssets: Map<AssetKey, ImageAsset>;
-  private locations: Map<LocationId, GameLocation>;
-  private dialogues: Map<ItemId, Dialogue>;
-  private objects: Map<ItemId, ObjectProperty>;
-  private boundingBoxes: Map<ItemId, BBoxProperty>;
-  private characters: Map<ItemId, Character>;
-  private actions: Map<ItemId, GameAction>;
   private gameStartActions: ItemId[];
   private checkpointCompleteActions: ItemId[];
-  private quizzes: Map<ItemId, Quiz>;
+
+  private readonly items: { [Type in keyof GameMapItems]: Map<ItemId, GameMapItems[Type]> } = {
+    locations: new Map(),
+    dialogues: new Map(),
+    objects: new Map(),
+    boundingBoxes: new Map(),
+    characters: new Map(),
+    actions: new Map(),
+    quizzes: new Map(),
+  };
 
   constructor() {
     this.soundAssets = [];
     this.mapAssets = new Map<AssetKey, ImageAsset>();
-
-    this.locations = new Map<LocationId, GameLocation>();
-    this.dialogues = new Map<ItemId, Dialogue>();
-    this.objects = new Map<ItemId, ObjectProperty>();
-    this.boundingBoxes = new Map<ItemId, BBoxProperty>();
-    this.characters = new Map<ItemId, Character>();
-    this.actions = new Map<ItemId, GameAction>();
-    this.quizzes = new Map<ItemId, Quiz>();
 
     this.gameStartActions = [];
     this.checkpointCompleteActions = [];
@@ -69,7 +73,7 @@ class GameMap {
   }
 
   public addLocation(locationId: LocationId, location: GameLocation): void {
-    this.locations.set(locationId, location);
+    this.items.locations.set(locationId, location);
   }
 
   public setModesAt(id: LocationId, modes: GameMode[]) {
@@ -101,46 +105,54 @@ class GameMap {
   }
 
   public getLocations(): Map<LocationId, GameLocation> {
-    return this.locations;
+    return this.items.locations;
   }
 
   public getObjectPropMap(): Map<ItemId, ObjectProperty> {
-    return this.objects;
+    return this.items.objects;
   }
 
   public getBBoxPropMap(): Map<ItemId, BBoxProperty> {
-    return this.boundingBoxes;
+    return this.items.boundingBoxes;
   }
 
   public getDialogueMap(): Map<ItemId, Dialogue> {
-    return this.dialogues;
+    return this.items.dialogues;
   }
 
   public getCharacterMap(): Map<ItemId, Character> {
-    return this.characters;
+    return this.items.characters;
   }
 
   public getActionMap(): Map<ItemId, GameAction> {
-    return this.actions;
+    return this.items.actions;
   }
 
   public getQuizMap(): Map<ItemId, Quiz> {
-    return this.quizzes;
+    return this.items.quizzes;
   }
 
   public getSoundAssets(): SoundAsset[] {
     return this.soundAssets;
   }
 
-  public setItemInMap(gameItemType: GameItemType, itemId: string, item: any) {
-    // @ts-expect-error TS 5.0, violating abstraction of class and object using .set
-    this[gameItemType].set(itemId, item);
+  public hasItem(gameItemType: GameItemType, itemId: ItemId): boolean {
+    const collections: Partial<Record<GameItemType, ReadonlyMap<ItemId, unknown>>> = this.items;
+    return collections[gameItemType]?.has(itemId) ?? false;
   }
 
-  public addItemToLocation(locId: LocationId, gameItemType: GameItemType, itemId: string) {
+  public setItemInMap<Type extends keyof GameMapItems>(
+    gameItemType: Type,
+    itemId: ItemId,
+    item: GameMapItems[Type],
+  ) {
+    this.items[gameItemType].set(itemId, item);
+  }
+
+  public addItemToLocation(locId: LocationId, gameItemType: LocationItemType, itemId: string) {
     const location = this.getLocationAtId(locId);
-    const items = location[gameItemType as keyof typeof location];
-    (items as Set<any>).add(itemId);
+    const items = location[gameItemType];
+    items.add(itemId);
   }
 
   public setBGMusicAt(locId: LocationId, soundKey: AssetKey) {
@@ -148,18 +160,18 @@ class GameMap {
   }
 
   public getLocationAtId = (locId: LocationId) =>
-    mandatory(this.locations.get(locId), `Location ${locId} was not found!`);
+    mandatory(this.items.locations.get(locId), `Location ${locId} was not found!`);
 
   public getAssetByKey = (key: AssetKey) =>
     mandatory(this.mapAssets.get(key), `Asset ${key} not found!`);
 
   public getLocationIds(): LocationId[] {
-    return Array.from(this.locations.keys());
+    return Array.from(this.items.locations.keys());
   }
 
   public getAssetKeyFromId(id: AnyId): AssetKey {
     return mandatory(
-      this.objects.get(id)?.assetKey || this.locations.get(id)?.assetKey,
+      this.items.objects.get(id)?.assetKey || this.items.locations.get(id)?.assetKey,
       `Id ${id} not found!`,
     );
   }

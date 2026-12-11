@@ -9,7 +9,7 @@ import AchievementXp from './card/AchievementXp';
 
 type Props = {
   uuid: string;
-  focusState: [string, any];
+  focusState: [string, React.Dispatch<React.SetStateAction<string>>];
   isDropdownOpen?: boolean;
   shouldRender: boolean;
   toggleDropdown?: () => void;

@@ -1,7 +1,7 @@
 import type { TreeNodeInfo } from '@blueprintjs/core';
 import { set } from 'lodash-es';
 
-type Tree = Record<any, any> | string[] | any;
+type Tree = { [name: string]: Tree | 'FILE' };
 
 /**
  * This function takes a list of filepaths and returns blueprint core tree nodes.
@@ -27,21 +27,19 @@ export function convertAssetPathsToTree(
   assetPaths.forEach(assetPath => set(assetObj, assetPath.split('/'), 'FILE'));
   rootFolders.forEach(folder => {
     if (!assetObj[folder] || assetObj[folder] === 'FILE') {
-      assetObj[folder] = [];
+      assetObj[folder] = {};
     }
   });
 
   const convertAssetObjectsToTree = (parentFolders: string[], assetObj: Tree): TreeNodeInfo[] => {
-    return Object.keys(assetObj).map(file => {
+    return Object.entries(assetObj).map(([file, entry]) => {
       const shortPath = '/' + parentFolders.join('/') + '/' + file;
       return {
         id: shortPath,
         label: file,
         secondaryLabel: iconRenderer(shortPath),
         childNodes:
-          assetObj[file] === 'FILE'
-            ? undefined
-            : convertAssetObjectsToTree([...parentFolders, file], assetObj[file]),
+          entry === 'FILE' ? undefined : convertAssetObjectsToTree([...parentFolders, file], entry),
       };
     });
   };

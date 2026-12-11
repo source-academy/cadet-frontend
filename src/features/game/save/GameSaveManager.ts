@@ -3,6 +3,7 @@ import SourceAcademyGame from '../SourceAcademyGame';
 import { mandatory } from '../utils/GameUtils';
 import { createEmptyGameSaveState, createEmptySaveState, gameStateToJson } from './GameSaveHelper';
 import { loadData, saveData } from './GameSaveRequests';
+import { GameSettingsSchema } from './GameSaveSchema';
 import type { FullSaveState, GameSaveState, SettingsJson } from './GameSaveTypes';
 
 /**
@@ -13,11 +14,14 @@ import type { FullSaveState, GameSaveState, SettingsJson } from './GameSaveTypes
 export default class GameSaveManager {
   private fullSaveState: FullSaveState;
 
+  private hasLoadedSave = false;
+
   private chapterNum?: number;
   private checkpointNum?: number;
 
-  constructor() {
+  constructor(private readonly persistence: 'remote' | 'memory' = 'remote') {
     this.fullSaveState = createEmptySaveState();
+    this.hasLoadedSave = persistence === 'memory';
   }
 
   /**
@@ -25,7 +29,12 @@ export default class GameSaveManager {
    * and stores this internally as full save state
    */
   public async loadLastSaveState() {
+    if (this.persistence === 'memory') {
+      return;
+    }
+    this.hasLoadedSave = false;
     this.fullSaveState = await loadData();
+    this.hasLoadedSave = true;
   }
 
   /**
@@ -56,17 +65,19 @@ export default class GameSaveManager {
    * informtion from GameManager, GameStateManager, or other in-game managers,
    * and converts them into JSON format to be saved to backend.
    *
-   * Only called when playing the Game (not Game Simulator), because Game Simulator
-   * shouldn't save game state to backend.
+   * Simulator instances keep their snapshots in memory without backend writes.
    */
   public async saveGame() {
+    if (!this.hasLoadedSave) {
+      throw new Error('Game save must load successfully before saving.');
+    }
     if (SourceAcademyGame.getInstance().getCurrentSceneRef() instanceof GameManager) {
       this.fullSaveState = gameStateToJson(
         this.fullSaveState,
         this.getChapterNum(),
         this.getCheckpointNum(),
       );
-      await saveData(this.fullSaveState);
+      await this.persistSave();
     }
   }
 
@@ -78,11 +89,14 @@ export default class GameSaveManager {
    * @param completedChapter the number of the completed chapter
    */
   public async saveChapterComplete(completedChapter: number) {
+    if (!this.hasLoadedSave) {
+      throw new Error('Game save must load successfully before saving.');
+    }
     this.fullSaveState.gameSaveStates[completedChapter].chapterNewlyCompleted = true;
     if (completedChapter > this.getLargestCompletedChapterNum()) {
       this.fullSaveState.userSaveState.largestCompletedChapter = completedChapter;
     }
-    await saveData(this.fullSaveState);
+    await this.persistSave();
   }
 
   /**
@@ -92,8 +106,17 @@ export default class GameSaveManager {
    * @param settingsJson the newest settings of the user
    */
   public async saveSettings(settingsJson: SettingsJson) {
-    this.fullSaveState.userSaveState.settings = settingsJson;
-    await saveData(this.fullSaveState);
+    if (!this.hasLoadedSave) {
+      throw new Error('Game save must load successfully before saving.');
+    }
+    this.fullSaveState.userSaveState.settings = GameSettingsSchema.parse(settingsJson);
+    await this.persistSave();
+  }
+
+  private async persistSave() {
+    if (this.persistence === 'remote') {
+      await saveData(this.fullSaveState);
+    }
   }
 
   ///////////////////////////////

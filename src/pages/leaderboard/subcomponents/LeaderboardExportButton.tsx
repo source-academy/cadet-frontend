@@ -13,7 +13,7 @@ import type {
 } from 'src/features/leaderboard/LeaderboardTypes';
 
 type Props = {
-  type: string;
+  type: 'overall' | 'score' | 'popularvote';
   contest?: string;
   contestID?: number;
 };
@@ -46,47 +46,39 @@ function LeaderboardExportButton({ type, contest, contestID }: Props) {
     }
   };
 
-  const escapeCodeField = (value: any) => {
-    const str = value?.toString() ?? '';
-    const escaped = str.replace(/"/g, '""');
+  const escapeCodeField = (value: string) => {
+    const escaped = value.replace(/"/g, '""');
     return `"${escaped}"`;
   };
 
-  const exportCSV = (data: any[]) => {
+  const exportCSV = (data: LeaderboardRow[] | ContestLeaderboardRow[]) => {
+    const isLeaderboardRows = (
+      data: LeaderboardRow[] | ContestLeaderboardRow[],
+    ): data is LeaderboardRow[] => {
+      return type === 'overall';
+    };
+    const isLeaderboardRow = (
+      row: LeaderboardRow | ContestLeaderboardRow,
+    ): row is LeaderboardRow => {
+      return 'xp' in row;
+    };
     const headers = [
       'Rank',
       'Name',
       'Username',
-      type === 'overall' ? 'XP' : 'Score',
-      type === 'overall' ? 'Achievements' : 'Code',
+      isLeaderboardRows(data) ? 'XP' : 'Score',
+      isLeaderboardRows(data) ? 'Achievements' : 'Code',
     ];
-    const rows = data.map(
-      (player: {
-        rank: any;
-        name: any;
-        username: any;
-        xp?: number;
-        avatar?: string;
-        achievements?: string;
-        score?: number;
-        code?: string;
-        submissionId?: number;
-        votingId?: number;
-      }) => [
-        player.rank,
-        player.name,
-        player.username,
-        type === 'overall'
-          ? (player as LeaderboardRow).xp
-          : (player as ContestLeaderboardRow).score,
-        type === 'overall'
-          ? (player as LeaderboardRow).achievements
-          : escapeCodeField((player as ContestLeaderboardRow).code),
-      ],
-    );
+    const rows = data.map(player => [
+      player.rank,
+      player.name,
+      player.username,
+      isLeaderboardRow(player) ? player.xp : player.score,
+      isLeaderboardRow(player) ? player.achievements : escapeCodeField(player.code),
+    ]);
 
     // Combine headers and rows
-    const csvContent = [headers.join(','), ...rows.map((row: any[]) => row.join(','))].join('\n');
+    const csvContent = [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');

@@ -26,14 +26,16 @@ import Playground from './Playground';
 vi.mock('src/commons/utils/legacyUsage', () => ({ recordLegacyUsage: vi.fn() }));
 
 // Mock inspector
-(window as any).Inspector = vi.fn();
-(window as any).Inspector.highlightClean = vi.fn();
+const InspectorMock = Object.assign(vi.fn(), {
+  highlightClean: vi.fn(),
+});
+vi.stubGlobal('Inspector', InspectorMock);
 
 // Mock BlueprintJS Slider due to a bug in initial state causing invalid CSS
 // to be generated: `style="left: calc(-0px + (% * nan));"`
 vi.mock('@blueprintjs/core', async importOriginal => ({
   ...(await importOriginal()),
-  Slider: (props: any) => <div data-testid="mock-slider">{props.children}</div>,
+  Slider: (props: React.PropsWithChildren) => <div data-testid="mock-slider">{props.children}</div>,
 }));
 
 // Using @testing-library/react to render snapshot instead of react-test-renderer

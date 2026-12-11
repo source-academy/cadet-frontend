@@ -249,7 +249,7 @@ function AssessmentConfigPanel({ configs, onChange, onHasChangesChange, initialC
       },
       {
         headerName: 'Delete',
-        field: 'actions' as any,
+        colId: 'actions',
         cellRenderer: DeleteRowCell,
         cellRendererParams: {
           onRemove: handleRemoveRow,

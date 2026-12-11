@@ -52,7 +52,7 @@ function UserConfigPanel(props: Props) {
     },
     {
       headerName: 'Actions',
-      field: 'actions' as any,
+      colId: 'actions',
       cellRenderer: UserActionsCell,
       cellRendererParams: {
         handleDeleteUserFromCourse: props.handleDeleteUserFromCourse,

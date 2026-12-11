@@ -154,38 +154,34 @@ function ProgrammingQuestionTemplateTab(props: Props) {
     );
   };
 
-  const focusEditor =
-    (path: Array<string | number>) =>
-    (e: any): void => {
-      if (!templateFocused) {
-        setTemplateValue(getValueFromPath(path, props.assessment));
-        setTemplateFocused(true);
+  const focusEditor = (path: Array<string | number>) => (): void => {
+    if (!templateFocused) {
+      setTemplateValue(getValueFromPath(path, props.assessment));
+      setTemplateFocused(true);
+    }
+  };
+
+  const unFocusEditor = (path: Array<string | number>) => (): void => {
+    if (templateFocused) {
+      const value = getValueFromPath(path, props.assessment);
+      if (value !== templateValue) {
+        const assessmentVal = props.assessment;
+        assignToPath(path, templateValue, assessmentVal);
+        props.updateAssessment(assessmentVal);
       }
-    };
 
-  const unFocusEditor =
-    (path: Array<string | number>) =>
-    (e: any): void => {
-      if (templateFocused) {
-        const value = getValueFromPath(path, props.assessment);
-        if (value !== templateValue) {
-          const assessmentVal = props.assessment;
-          assignToPath(path, templateValue, assessmentVal);
-          props.updateAssessment(assessmentVal);
-        }
-
-        if (activeEditor.id === 'prepend') {
-          const programPrependValue = templateValue;
-          props.handleUpdateWorkspace({ programPrependValue });
-        } else if (activeEditor.id === 'postpend') {
-          const programPostpendValue = templateValue;
-          props.handleUpdateWorkspace({ programPostpendValue });
-        }
-
-        setTemplateValue('');
-        setTemplateFocused(false);
+      if (activeEditor.id === 'prepend') {
+        const programPrependValue = templateValue;
+        props.handleUpdateWorkspace({ programPrependValue });
+      } else if (activeEditor.id === 'postpend') {
+        const programPostpendValue = templateValue;
+        props.handleUpdateWorkspace({ programPostpendValue });
       }
-    };
+
+      setTemplateValue('');
+      setTemplateFocused(false);
+    }
+  };
 
   const handleCopyFromEditor = (path: Array<string | number>) => (): void => {
     const assessment = props.assessment;

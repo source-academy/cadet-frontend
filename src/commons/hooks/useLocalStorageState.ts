@@ -1,21 +1,38 @@
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
 
-const tryParse = <T>(value: string): T | null => {
+import { backupLocalStorage, canWriteLocalStorage } from '../utils/localStorageBackup';
+
+export const readLocalStorage = <T>(key: string, defaultValue: T, schema: z.ZodType<T>): T => {
   try {
-    return JSON.parse(value) as T;
-  } catch (error) {
-    console.warn(`Failed to parse localStorage value:`, error);
-    return null;
+    const original = window.localStorage.getItem(key);
+    if (original === null) {
+      return defaultValue;
+    }
+    try {
+      const result = schema.safeParse(JSON.parse(original));
+      if (result.success) {
+        return result.data;
+      }
+    } catch {
+      // Invalid JSON follows the same recovery path as an invalid value.
+    }
+    backupLocalStorage(key, original);
+  } catch {
+    console.warn('Unable to read or back up local storage');
   }
-};
-
-export const readLocalStorage = <T>(key: string, defaultValue: T) => {
-  const localStorageValue = window.localStorage.getItem(key);
-  return localStorageValue ? (tryParse<T>(localStorageValue) ?? defaultValue) : defaultValue;
+  return defaultValue;
 };
 
 export const setLocalStorage = <T>(key: string, value: T) => {
-  window.localStorage.setItem(key, JSON.stringify(value));
+  if (!canWriteLocalStorage(key)) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    console.warn('Unable to write local storage');
+  }
 };
 
 /**
@@ -28,8 +45,9 @@ export const setLocalStorage = <T>(key: string, value: T) => {
 export function useLocalStorageState<T>(
   key: string,
   defaultValue: T,
+  schema: z.ZodType<T>,
 ): [T, React.Dispatch<React.SetStateAction<T>>] {
-  const [value, setValue] = useState<T>(() => readLocalStorage(key, defaultValue));
+  const [value, setValue] = useState<T>(() => readLocalStorage(key, defaultValue, schema));
 
   useEffect(() => {
     setLocalStorage(key, value);

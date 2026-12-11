@@ -20,10 +20,9 @@ import 'ace-builds/src-noconflict/keybinding-emacs';
 import 'ace-builds/src-noconflict/keybinding-vim';
 
 import { Card } from '@blueprintjs/core';
-import * as AceBuilds from 'ace-builds';
 import { Ace, require as acequire } from 'ace-builds';
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import type { IAceEditorProps, IEditorProps } from 'react-ace';
+import type { IAceEditorProps } from 'react-ace';
 import AceEditor from 'react-ace';
 import type { IAceEditor } from 'react-ace/lib/types';
 import { EditorBinding } from '../WorkspaceSettingsContext';
@@ -35,9 +34,9 @@ import { moveCursor } from './moveCursor';
 // TODO: Should further refactor into EditorBase + different variants.
 // Ideally, hooks should be specified by the parent component instead.
 import type { SharedbAceUser } from '@sourceacademy/sharedb-ace/types';
-import useHighlighting from './UseHighlighting';
 import { loadAceModule } from './ace/loadAceModules';
 import { useActiveAceMode } from './useActiveAceMode';
+import useHighlighting from './UseHighlighting';
 import useNavigation from './UseNavigation';
 import useRefactor from './UseRefactor';
 import useShareAce from './UseShareAce';
@@ -60,7 +59,11 @@ type DispatchProps = {
   handleEditorEval: () => void;
   handleEditorValueChange: (editorTabIndex: number, newEditorValue: string) => void;
   handleEditorUpdateBreakpoints: (editorTabIndex: number, newBreakpoints: string[]) => void;
-  handlePromptAutocomplete: (row: number, col: number, callback: any) => void;
+  handlePromptAutocomplete: (
+    row: number,
+    col: number,
+    callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
+  ) => void;
   handleSendReplInputToOutput?: (newOutput: string) => void;
   handleSetSharedbConnected?: (connected: boolean) => void;
   handleUpdateHasUnsavedChanges?: (hasUnsavedChanges: boolean) => void;
@@ -87,21 +90,22 @@ type LocalStateProps = {
   session: Ace.EditSession;
 };
 
-type OnEvent = {
-  onSelectionChange?: (value: any, event?: any) => void;
-  onCursorChange?: (value: any, event?: any) => void;
-  onInput?: (event?: any) => void;
-  onLoad?: (editor: Ace.Editor) => void;
-  onValidate?: (annotations: Ace.Annotation[]) => void;
-  onBeforeLoad?: (ace: typeof AceBuilds) => void;
-  onChange?: (value: string, event?: any) => void;
-  onSelection?: (selectedText: string, event?: any) => void;
-  onCopy?: (value: string) => void;
-  onPaste?: (value: string) => void;
-  onFocus?: (event: any, editor?: Ace.Editor) => void;
-  onBlur?: (event: any, editor?: Ace.Editor) => void;
-  onScroll?: (editor: IEditorProps) => void;
-};
+type OnEvent = Pick<
+  IAceEditorProps,
+  | 'onSelectionChange'
+  | 'onCursorChange'
+  | 'onInput'
+  | 'onLoad'
+  | 'onValidate'
+  | 'onBeforeLoad'
+  | 'onChange'
+  | 'onSelection'
+  | 'onCopy'
+  | 'onPaste'
+  | 'onFocus'
+  | 'onBlur'
+  | 'onScroll'
+>;
 
 const EventT: Array<keyof OnEvent> = [
   'onSelectionChange',
@@ -302,7 +306,7 @@ const makeCompleter = (handlePromptAutocomplete: DispatchProps['handlePromptAuto
     session: Ace.EditSession,
     pos: Ace.Point,
     prefix: string,
-    callback: () => void,
+    callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
   ) => {
     // Don't prompt if prefix starts with number
     if (prefix && /\d/.test(prefix.charAt(0))) {
@@ -418,20 +422,18 @@ function EditorBase({
     // NOTE: Everything in this function is designed to run exactly ONCE per instance of react-ace.
     // The () => ref.current() are designed to use the latest instance only.
 
-    // NOTE: the two `any`s below are because the Ace editor typedefs are
-    // hopelessly incomplete
     const onGutterClick = makeHandleGutterClick(
       (...args) => handleEditorUpdateBreakpointsRef.current(...args),
       editorTabIndex,
     );
-    editor.on('gutterclick' as any, onGutterClick);
+    editor.on('gutterclick', onGutterClick);
 
     // Change all info annotations to error annotations
     const onAnnotationChange = makeHandleAnnotationChange(session);
-    session.on('changeAnnotation' as any, onAnnotationChange);
+    session.on('changeAnnotation', onAnnotationChange);
     return () => {
-      editor.off('gutterclick' as any, onGutterClick);
-      session.off('changeAnnotation' as any, onAnnotationChange);
+      editor.off('gutterclick', onGutterClick);
+      session.off('changeAnnotation', onAnnotationChange);
     };
   }, [editorTabIndex, session]);
 
@@ -479,7 +481,7 @@ function EditorBase({
         }
         const modeModule = acequire(loaded ? conductorMode : 'ace/mode/text');
         const modeId = modeModule.Mode.prototype?.$id ?? conductorMode;
-        if ((session.getMode() as any).$id === modeId) {
+        if ((session.getMode() as { $id?: string }).$id === modeId) {
           return;
         }
         session.setMode(new modeModule.Mode());
@@ -584,7 +586,7 @@ function EditorBase({
       exec: () => highlighting.keyBindings?.highlightScope?.(),
     },
   ];
-  const aceEditorProps: IAceEditorProps = {
+  let aceEditorProps: IAceEditorProps = {
     ...baseEditorProps,
     ...highlighting.editorProps,
     onChange: handleChange,
@@ -597,34 +599,28 @@ function EditorBase({
   // **triggered**
   for (const eventT of EventT) {
     const propFn = eventProps[eventT];
-    if (propFn) {
-      /* eslint-disable */
-
-      const currFn = aceEditorProps[eventT];
-      if (!currFn) {
-        // Typescript isn't smart enough to know that the types of both LHS/RHS are the same.
-        // @ts-ignore
-        aceEditorProps[eventT] = propFn;
-      } else {
-        aceEditorProps[eventT] = function (...args: any[]) {
-          // Impossible to define a function which takes in the arbitrary number of correct arguments...
-          // @ts-ignore
-          currFn(...args);
-          // @ts-ignore
-          propFn(...args);
-        };
-      }
-      /* eslint-enable */
+    if (!propFn) {
+      continue;
     }
+    const currFn = aceEditorProps[eventT];
+    aceEditorProps = {
+      ...aceEditorProps,
+      [eventT]: (...args: unknown[]) => {
+        if (currFn) {
+          Reflect.apply(currFn, undefined, args);
+        }
+        Reflect.apply(propFn, undefined, args);
+      },
+    };
   }
 
   // Override the overlayPage function to add an id to the overlay div.
   // This allows the overlay div to be referenced and removed when the editor is unmounted.
   // See https://github.com/source-academy/frontend/pull/2832
   acequire('ace/ext/menu_tools/overlay_page').overlayPage = function (
-    editor: any,
+    editor: Ace.Editor,
     contentElement: HTMLElement,
-    callback: any,
+    callback?: () => void,
   ) {
     let closer: HTMLElement | null = document.createElement('div');
     // Add id to the overlay div

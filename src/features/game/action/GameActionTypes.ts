@@ -1,5 +1,7 @@
-import type { ItemId, TrackInteraction } from '../commons/CommonTypes';
-import { GameStateStorage } from '../state/GameStateTypes';
+import type { GamePosition, GameSize, ItemId, TrackInteraction } from '../commons/CommonTypes';
+import type { LocationId, LocationItemType } from '../location/GameMapTypes';
+import type { GameMode } from '../mode/GameModeTypes';
+import { GameStateStorage, type UserStateType } from '../state/GameStateTypes';
 
 export enum GameActionType {
   MoveCharacter = 'MoveCharacter',
@@ -34,39 +36,78 @@ export enum GameActionType {
 /**
  * Interface for entities which can contain actions, including locations, objects, etc.
  */
-export interface IGameActionable {
+export type IGameActionable = {
   actionIds?: ItemId[];
-}
-/**
- * Condition object which encapsulates data about an action condition,
- * which is the condition that needs to be satisfied before an action
- * can be played
- *
- * @prop {GameStateStorage} state - the game state which needs to be checked to determine the truthiness of the condition
- * @prop {any} conditionParams - an object encapsulating more information about the condition,
- *                               such as itemId that needs to be checked for existence to satisfy the condition
- * @prop {boolean} boolean - whether the condition needs to match "true" or "false" before it is satisfied
- */
-export type ActionCondition = {
-  state: GameStateStorage;
-  conditionParams: any;
-  boolean: boolean;
+};
+type IdParameters = { id: ItemId };
+type LocationItemParameters = {
+  gameItemType: LocationItemType;
+  locationId: LocationId;
+  id: ItemId;
+};
+type LocationModeParameters = { locationId: LocationId; mode: GameMode };
+type ObjectEffectParameters = IdParameters & { turnOn: boolean };
+type NoParameters = Record<string, never>;
+
+type GameActionParameters = {
+  [GameActionType.MoveCharacter]: IdParameters & { locationId: LocationId; position: GamePosition };
+  [GameActionType.UpdateCharacter]: IdParameters & { expression: string };
+  [GameActionType.ObtainCollectible]: IdParameters;
+  [GameActionType.CompleteObjective]: IdParameters;
+  [GameActionType.CompleteTask]: IdParameters;
+  [GameActionType.ShowTask]: IdParameters;
+  [GameActionType.PreviewLocation]: IdParameters;
+  [GameActionType.AddItem]: LocationItemParameters;
+  [GameActionType.RemoveItem]: LocationItemParameters;
+  [GameActionType.ShowDialogue]: IdParameters;
+  [GameActionType.ChangeBackground]: IdParameters;
+  [GameActionType.StartAnimation]: IdParameters & {
+    startFrame: number;
+    frameRate: number;
+    assetCategory?: string;
+  };
+  [GameActionType.StopAnimation]: IdParameters;
+  [GameActionType.RemoveLocationMode]: LocationModeParameters;
+  [GameActionType.AddLocationMode]: LocationModeParameters;
+  [GameActionType.AddPopup]: IdParameters & {
+    position: GamePosition;
+    duration?: number;
+    size?: GameSize;
+  };
+  [GameActionType.MakeObjectBlink]: ObjectEffectParameters;
+  [GameActionType.MakeObjectGlow]: ObjectEffectParameters;
+  [GameActionType.PlayBGM]: IdParameters;
+  [GameActionType.PlaySFX]: IdParameters;
+  [GameActionType.ShowObjectLayer]: { show: boolean };
+  [GameActionType.NavigateToAssessment]: { assessmentId: string };
+  [GameActionType.UpdateAssessmentStatus]: NoParameters;
+  [GameActionType.Delay]: { duration: number };
+  [GameActionType.ShowQuiz]: IdParameters;
+  [GameActionType.ChangeLocationTo]: IdParameters;
+  [GameActionType.ShowTopics]: NoParameters;
 };
 
-/**
- * Action object which encapsulates data about an action,
- * that can be performed.
- *
- * See Command Pattern/Redux actions.
- *
- * @prop {GameActionType} actionType - the type of action that will be performed
- * @prop {any} actionParams - an object containing information about the parameters of the action such as which entity ID to perform this action on
- * @prop {Array<ActionCondition>} actionConditions - a list of conditions that need to be satisfied in order for the action to be executed
- * @prop {isRepeatable} boolean - whether or not the action can be performed again when it is triggerd.
- */
-export type GameAction = TrackInteraction & {
-  actionType: GameActionType;
-  actionParams: any;
-  actionConditions: ActionCondition[];
-  isRepeatable: boolean;
-};
+export type GameActionCommand = {
+  [Type in GameActionType]: { actionType: Type; actionParams: GameActionParameters[Type] };
+}[GameActionType];
+
+export type ActionCondition = { boolean: boolean } & (
+  | {
+      state: GameStateStorage.UserState;
+      conditionParams: IdParameters & { userStateType: UserStateType };
+    }
+  | { state: GameStateStorage.QuizScoreState; conditionParams: IdParameters & { score: number } }
+  | {
+      state: Exclude<
+        GameStateStorage,
+        GameStateStorage.UserState | GameStateStorage.QuizScoreState
+      >;
+      conditionParams: IdParameters;
+    }
+);
+
+export type GameAction = TrackInteraction &
+  GameActionCommand & {
+    actionConditions: ActionCondition[];
+    isRepeatable: boolean;
+  };

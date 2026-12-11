@@ -23,7 +23,10 @@ import AchievementViewGoal from './view/AchievementViewGoal';
 type Props = {
   focusUuid: string;
   assessments?: Map<number, Assessment>;
-  userState?: [AchievementUser | undefined, any];
+  userState?: [
+    AchievementUser | undefined,
+    React.Dispatch<React.SetStateAction<AchievementUser | undefined>>,
+  ];
 };
 
 function AchievementView({ focusUuid, userState }: Props) {

@@ -4,7 +4,7 @@ import { IconNames } from '@blueprintjs/icons';
 import ControlButton from '../ui/ControlButton';
 
 type Props = {
-  onClickSave?(): any;
+  onClickSave?(): void;
   key: string;
   hasUnsavedChanges?: boolean;
   isDisabled?: boolean;

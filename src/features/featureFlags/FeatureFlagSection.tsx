@@ -6,8 +6,8 @@ import { FeatureFlagsActions } from 'src/commons/featureFlags';
 import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 
 import type { FlagCardProps } from './FlagCardTypes';
-type Props = FlagCardProps<any> & { icon: BlueprintIcons_16Id };
-function FeatureFlagSection({ flag, modifiedFlag, children, icon }: Props) {
+type Props<T> = FlagCardProps<T> & { icon: BlueprintIcons_16Id };
+function FeatureFlagSection<T>({ flag, modifiedFlag, children, icon }: Props<T>) {
   const dispatch = useAppDispatch();
 
   const [isOpen, setIsOpen] = useState(false);

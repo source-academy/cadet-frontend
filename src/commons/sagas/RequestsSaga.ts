@@ -1,5 +1,9 @@
 import { call } from 'redux-saga/effects';
 import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/notificationConstants';
+import {
+  AchievementGoalsSchema,
+  AchievementItemsSchema,
+} from 'src/features/achievement/AchievementSchemas';
 import { backendParamsToProgressStatus } from 'src/features/grading/GradingUtils';
 import type {
   ContestLeaderboardRow,
@@ -38,8 +42,6 @@ import type { TeamFormationOverview } from '../../features/teamFormation/TeamFor
 import {
   backendifyAchievementItem,
   backendifyGoalDefinition,
-  frontendifyAchievementGoal,
-  frontendifyAchievementItem,
 } from '../achievement/utils/AchievementBackender';
 import { Role } from '../application/ApplicationTypes';
 import { store } from '../application/store';
@@ -237,7 +239,7 @@ export const getAchievements = async (tokens: Tokens): Promise<AchievementItem[]
 
   const achievements = await resp.json();
 
-  return achievements.map((achievement: any) => frontendifyAchievementItem(achievement));
+  return AchievementItemsSchema.parse(achievements);
 };
 
 /**
@@ -257,7 +259,7 @@ export const getGoals = async (
 
   const achievementGoals = await resp.json();
 
-  return achievementGoals.map((goal: any) => frontendifyAchievementGoal(goal));
+  return AchievementGoalsSchema.parse(achievementGoals);
 };
 
 /**
@@ -274,7 +276,7 @@ export const getOwnGoals = async (tokens: Tokens): Promise<AchievementGoal[] | n
 
   const achievementGoals = await resp.json();
 
-  return achievementGoals.map((goal: any) => frontendifyAchievementGoal(goal));
+  return AchievementGoalsSchema.parse(achievementGoals);
 };
 
 /**
@@ -689,7 +691,7 @@ export const getAssessment = async (
     // Make globals into an Array of (string, value)
     q.library.globals = Object.entries(q.library.globals as object).map(entry => {
       try {
-        entry[1] = (window as any).eval(entry[1]);
+        entry[1] = window.eval(entry[1]);
       } catch (e) {
         // Preserve the original value when it cannot be evaluated as JavaScript.
       }
@@ -775,13 +777,17 @@ export const postAssessment = async (id: number, tokens: Tokens): Promise<Respon
 export const getGradingOverviews = async (
   tokens: Tokens,
   group: boolean,
-  graded: Record<string, any> | undefined,
-  pageParams: Record<string, any>,
-  filterParams: Record<string, any>,
-  sortedBy: Record<string, any>,
+  graded: Record<string, string | number | boolean | undefined> | undefined,
+  pageParams: Record<string, string | number | boolean | undefined>,
+  filterParams: Record<string, string | number | boolean | undefined>,
+  sortedBy: Record<string, string | number | boolean | undefined>,
 ): Promise<GradingOverviews | null> => {
   // gradedQuery placed behind filterQuery to override progress filter if any
-  const params = new URLSearchParams({ ...pageParams, ...filterParams, ...graded, ...sortedBy });
+  const params = new URLSearchParams(
+    Object.entries({ ...pageParams, ...filterParams, ...graded, ...sortedBy }).map(
+      ([key, value]) => [key, String(value)],
+    ),
+  );
   params.append('group', `${group}`);
 
   const resp = await request(`${courseId()}/admin/grading?${params.toString()}`, 'GET', {

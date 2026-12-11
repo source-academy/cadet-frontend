@@ -93,7 +93,7 @@ class MainMenu extends Phaser.Scene {
    * @param yPos y position of the button
    * @param callback callback to be attached to the button
    */
-  private createOptionButton(text: string, xPos: number, yPos: number, callback: any) {
+  private createOptionButton(text: string, xPos: number, yPos: number, callback: () => void) {
     // Animation to trigger on Hover and off Hover
     const tweenOnHover = (target: Phaser.GameObjects.Container) => {
       this.tweens.add({

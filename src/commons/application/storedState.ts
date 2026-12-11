@@ -2,9 +2,11 @@ import { compressToUTF16, decompressFromUTF16 } from 'lz-string';
 
 import type { AchievementItem } from '../../features/achievement/AchievementTypes';
 import type { FeatureFlagsState } from '../featureFlags';
+import { backupLocalStorage, canWriteLocalStorage } from '../utils/localStorageBackup';
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 import type { EditorTabState } from '../workspace/WorkspaceTypes';
 import type { OverallState } from './ApplicationTypes';
+import { recoverStoredState, StoredStateSchema } from './StoredStateSchema';
 import type { SessionState } from './types/SessionTypes';
 
 // In JSON, missing keys & keys with the value 'null' are both
@@ -26,23 +28,46 @@ export type SavedState = {
 };
 
 export const loadStoredState = (): SavedState | undefined => {
+  let serializedState: string | null;
   try {
-    const serializedState = localStorage.getItem('storedState');
-    if (!serializedState) {
-      return undefined;
-    }
+    serializedState = localStorage.getItem('storedState');
+  } catch {
+    showWarningMessage('Error loading from local storage');
+    return undefined;
+  }
+  if (!serializedState) {
+    return undefined;
+  }
+  let parsed: unknown;
+  try {
     const decompressed = decompressFromUTF16(serializedState);
     if (!decompressed) {
-      return undefined;
+      throw new Error('Invalid compressed state');
     }
-    return JSON.parse(decompressed) as SavedState;
-  } catch (err) {
-    showWarningMessage('Error loading from local storage');
+    parsed = JSON.parse(decompressed);
+    const result = StoredStateSchema.safeParse(parsed);
+    if (result.success) {
+      return result.data;
+    }
+  } catch {
+    // Preserve the original even when decompression or JSON parsing fails.
+  }
+  try {
+    backupLocalStorage('storedState', serializedState);
+    showWarningMessage('Invalid local storage was backed up. Recovering valid editor tabs.');
+    return recoverStoredState(parsed);
+  } catch {
+    showWarningMessage(
+      'Unable to back up local storage. Automatic saves are disabled to preserve your data.',
+    );
     return undefined;
   }
 };
 
 export const saveState = (state: OverallState) => {
+  if (!canWriteLocalStorage('storedState')) {
+    return;
+  }
   try {
     const stateToBeSaved: SavedState = {
       session: {

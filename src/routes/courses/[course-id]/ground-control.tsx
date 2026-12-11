@@ -106,7 +106,7 @@ function GroundControl() {
       },
       {
         headerName: 'Published',
-        field: 'placeholderPublish' as any,
+        colId: 'placeholderPublish',
         cellRenderer: PublishCell,
         cellRendererParams: {
           handlePublishAssessment: (togglePublishAssessmentTo: boolean, id: number) =>
@@ -119,7 +119,7 @@ function GroundControl() {
       },
       {
         headerName: 'Grading',
-        field: 'placeholderReleaseGrading' as any,
+        colId: 'placeholderReleaseGrading',
         cellRenderer: ReleaseGradingCell,
         cellRendererParams: {
           handlePublishGradingAll: (id: number) =>
@@ -134,7 +134,7 @@ function GroundControl() {
       },
       {
         headerName: 'Actions',
-        field: 'placeholderDelete' as any,
+        colId: 'placeholderDelete',
         cellRenderer: ({ data }: { data: AssessmentOverview }) => {
           return (
             <>

@@ -11,6 +11,7 @@ import {
   SpinnerSize,
 } from '@blueprintjs/core';
 import { IconNames } from '@blueprintjs/icons';
+import type { Ace } from 'ace-builds';
 import classNames from 'classnames';
 import { isEqual } from 'lodash-es';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -444,7 +445,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
   );
 
   const onCursorChangeMethod = useCallback(
-    (selection: any) => {
+    (selection: Ace.Selection) => {
       const input: Input = {
         time: Date.now(),
         type: 'cursorPositionChange',
@@ -456,7 +457,7 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
   );
 
   const onSelectionChangeMethod = useCallback(
-    (selection: any) => {
+    (selection: Ace.Selection) => {
       const range: SelectionRange = selection.getRange();
       const isBackwards: boolean = selection.isBackwards();
       if (!isEqual(range.start, range.end)) {
@@ -925,8 +926,11 @@ function AssessmentWorkspace(props: AssessmentWorkspaceProps) {
         ),
       removeEditorTabByIndex: (editorTabIndex: number) =>
         dispatch(WorkspaceActions.removeEditorTab(workspaceLocation, editorTabIndex)),
-      handlePromptAutocomplete: (row: number, col: number, callback: any) =>
-        dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
+      handlePromptAutocomplete: (
+        row: number,
+        col: number,
+        callback: (error?: Error | null, completions?: Ace.Completion[]) => void,
+      ) => dispatch(WorkspaceActions.promptAutocomplete(workspaceLocation, row, col, callback)),
     };
   }, [dispatch]);
 

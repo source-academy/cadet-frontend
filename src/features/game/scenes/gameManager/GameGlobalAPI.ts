@@ -10,6 +10,7 @@ import { GamePosition, GameSize } from '../../commons/CommonTypes';
 import type { Dialogue } from '../../dialogue/GameDialogueTypes';
 import { displayMiniMessage } from '../../effects/MiniMessage';
 import type { Layer } from '../../layer/GameLayerTypes';
+import type { LocationItemType } from '../../location/GameMapTypes';
 import type { AnyId, GameLocation, LocationId } from '../../location/GameMapTypes';
 import { GameItemType } from '../../location/GameMapTypes';
 import type { GameMode } from '../../mode/GameModeTypes';
@@ -117,15 +118,15 @@ class GameGlobalAPI {
     return this.getGameManager().getStateManager().getGameMap();
   }
 
-  public getGameItemsInLocation(gameItemType: GameItemType, locationId: LocationId): ItemId[] {
+  public getGameItemsInLocation(gameItemType: LocationItemType, locationId: LocationId): ItemId[] {
     return this.getGameManager().getStateManager().getGameItemsInLocation(gameItemType, locationId);
   }
 
-  public addItem(gameItemType: GameItemType, locationId: LocationId, itemId: ItemId): void {
+  public addItem(gameItemType: LocationItemType, locationId: LocationId, itemId: ItemId): void {
     this.getGameManager().getStateManager().addItem(gameItemType, locationId, itemId);
   }
 
-  public removeItem(gameItemType: GameItemType, locationId: LocationId, itemId: ItemId): void {
+  public removeItem(gameItemType: LocationItemType, locationId: LocationId, itemId: ItemId): void {
     return this.getGameManager().getStateManager().removeItem(gameItemType, locationId, itemId);
   }
 

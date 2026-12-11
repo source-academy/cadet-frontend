@@ -16,8 +16,8 @@ function AssetViewerPreview({ assetPath }: AssetProps) {
       src={toS3Path(displayAssetPath, !!assetPath)}
       width="150px"
       onError={e => {
-        (e.target as any).onerror = null;
-        (e.target as any).src = toS3Path(Constants.defaultAssetPath, false);
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = toS3Path(Constants.defaultAssetPath, false);
       }}
     />
   );

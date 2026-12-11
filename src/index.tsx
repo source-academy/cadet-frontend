@@ -25,6 +25,12 @@ import { createInBrowserFileSystem } from './bootstrap/fileSystem';
 import { startApplicationSagas } from './bootstrap/sagas';
 import { initializeSentryLogging } from './bootstrap/sentry';
 
+declare global {
+  interface Window {
+    __REDUX_STORE__: typeof store;
+  }
+}
+
 SyntaxHighlighter.registerLanguage('javascript', javascript);
 SyntaxHighlighter.registerLanguage('python', python);
 
@@ -34,8 +40,8 @@ startApplicationSagas();
 
 const rootContainer = document.getElementById('root') as HTMLElement;
 const root = createRoot(rootContainer);
-// Exposed on `window` for code outside this bundle and for debugging; nothing in this repository reads it.
-(window as any).__REDUX_STORE__ = store;
+// Exposed on window for external integrations and debugging.
+window.__REDUX_STORE__ = store;
 console.log(
   `%cSource Academy ${Constants.sourceAcademyEnvironment}-${Constants.sourceAcademyVersion}; ` +
     `Please visit ${Links.githubIssues} to report bugs or issues.`,

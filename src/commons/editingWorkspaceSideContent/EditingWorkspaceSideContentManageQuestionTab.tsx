@@ -76,7 +76,7 @@ function ManageQuestionTab(props: Props) {
     }
   };
 
-  const makeQuestion = (template: () => any, index: number) => () => {
+  const makeQuestion = (template: () => Assessment['questions'][number], index: number) => () => {
     const assessment = props.assessment;
     index = index + 1;
     const questions = assessment.questions;
@@ -162,7 +162,7 @@ function ManageQuestionTab(props: Props) {
   );
 }
 
-const deepCopy = (arr: any) => {
+const deepCopy = <T,>(arr: T): T => {
   return JSON.parse(JSON.stringify(arr));
 };
 

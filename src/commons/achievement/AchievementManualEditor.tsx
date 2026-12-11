@@ -26,8 +26,11 @@ const userPredicate: ItemPredicate<AchievementUser> = (query, item) =>
   );
 
 type Props = {
-  hiddenState: [boolean, any];
-  userState: [AchievementUser | undefined, any];
+  hiddenState: [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+  userState: [
+    AchievementUser | undefined,
+    React.Dispatch<React.SetStateAction<AchievementUser | undefined>>,
+  ];
   studio: string;
   users: AchievementUser[];
   getUsers: () => void;

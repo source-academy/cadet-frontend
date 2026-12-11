@@ -37,7 +37,7 @@ export const fetchContributors = async (endpoints: Repo[]) => {
     }),
   );
   const results = await Promise.all(
-    responses.map((res: any) => {
+    responses.map(res => {
       return res.json();
     }),
   );

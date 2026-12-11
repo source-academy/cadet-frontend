@@ -16,7 +16,7 @@ import { BRIEF_NOTIFICATION_TIMEOUT_MS } from 'src/commons/utils/notifications/n
 import { showWarningMessage } from '../utils/notifications/NotificationsHelper';
 
 export type RepositoryDialogProps = {
-  userRepos: any[];
+  userRepos: { id: number; name: string }[];
   onSubmit: (repoName: string) => void;
 };
 
@@ -34,7 +34,7 @@ function RepositoryDialog(props: RepositoryDialogProps) {
           onChange={handleSelect}
           selectedValue={repoName}
         >
-          {props.userRepos.map((repo: any) => (
+          {props.userRepos.map(repo => (
             <Radio label={repo.name} key={repo.id} value={repo.name} />
           ))}
         </RadioGroup>
@@ -52,8 +52,8 @@ function RepositoryDialog(props: RepositoryDialogProps) {
     </Dialog>
   );
 
-  function handleSelect(e: any) {
-    setRepoName(e.target.value);
+  function handleSelect(e: React.FormEvent<HTMLInputElement>) {
+    setRepoName(e.currentTarget.value);
   }
 
   function handleClose() {

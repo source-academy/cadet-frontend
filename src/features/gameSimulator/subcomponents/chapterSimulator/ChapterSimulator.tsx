@@ -23,7 +23,7 @@ function ChapterSimulator() {
     ).simulateCheckpoint();
   }
 
-  function clearSessionStorage(e: any) {
+  function clearSessionStorage() {
     sessionStorage.setItem(gameSimulatorMenuConstants.gameTxtStorageName.checkpointTxt, '');
     sessionStorage.setItem(gameSimulatorMenuConstants.gameTxtStorageName.defaultChapter, '');
   }

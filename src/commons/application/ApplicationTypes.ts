@@ -1,3 +1,4 @@
+export { Role } from './types/Role';
 import { WORKSPACE_BASE_PATHS } from 'src/commons/fileSystem/workspacePaths';
 
 import type { AchievementState } from '../../features/achievement/AchievementTypes';
@@ -106,12 +107,6 @@ export type InterpreterOutput =
   | ResultOutput
   | ErrorOutput
   | NotificationOutput;
-
-export enum Role {
-  Student = 'student',
-  Staff = 'staff',
-  Admin = 'admin',
-}
 
 export const defaultRouter: RouterState = null;
 

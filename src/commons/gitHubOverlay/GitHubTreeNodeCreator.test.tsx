@@ -1,6 +1,5 @@
 import { Octokit } from '@octokit/rest';
 import type { GetResponseTypeFromEndpointMethod } from '@octokit/types';
-import type { DeepPartial } from 'src/commons/utils/TypeHelper';
 import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 
@@ -111,22 +110,16 @@ function getOctokitInstanceReturnUndefined() {
 }
 
 function getOctokitInstanceMock() {
-  return {
-    repos: {
-      getContent: vi.fn().mockImplementation(async () => {
-        const contentResponse = generateGetContentResponse();
-        contentResponse.data = [
-          generateGitHubSubDirectory('TestFile', 'file', 'TestFile'),
-          generateGitHubSubDirectory('TestFolder', 'dir', 'TestFolder'),
-          // TODO: Remove any
-        ] as any;
-        return contentResponse;
-      }) as any,
-    },
-    users: {
-      getAuthenticated: vi.fn().mockResolvedValue(generateGetAuthenticatedResponse()) as any,
-    },
-  } satisfies DeepPartial<Octokit>;
+  const octokit = new Octokit();
+  vi.spyOn(octokit.repos, 'getContent').mockResolvedValue({
+    ...generateGetContentResponse(),
+    data: [
+      generateGitHubSubDirectory('TestFile', 'file', 'TestFile'),
+      generateGitHubSubDirectory('TestFolder', 'dir', 'TestFolder'),
+    ],
+  });
+  vi.spyOn(octokit.users, 'getAuthenticated').mockResolvedValue(generateGetAuthenticatedResponse());
+  return octokit;
 }
 
 function generateGetContentResponse() {

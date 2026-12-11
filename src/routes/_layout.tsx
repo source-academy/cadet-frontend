@@ -4,11 +4,8 @@ import { useAppDispatch } from 'src/commons/hooks/useAppDispatch';
 import { useLocalStorageState } from 'src/commons/hooks/useLocalStorageState';
 import { useOrientationChangeHandler } from 'src/commons/hooks/useOrientationChangeHandler';
 import { useSession } from 'src/commons/hooks/useSession';
-import Messages, {
-  type MessageType,
-  MessageTypeNames,
-  sendToWebview,
-} from 'src/features/vscode/messages';
+import Messages, { MessageTypeNames, sendToWebview } from 'src/features/vscode/messages';
+import { parseVscodeTokens, VscodeMessageSchema } from 'src/features/vscode/MessageSchemas';
 
 import SessionActions from '../commons/application/actions/SessionActions';
 import VscodeActions from '../commons/application/actions/VscodeActions';
@@ -18,6 +15,7 @@ import WorkspaceActions from '../commons/workspace/WorkspaceActions';
 import {
   defaultWorkspaceSettings,
   WorkspaceSettingsContext,
+  WorkspaceSettingsSchema,
 } from '../commons/WorkspaceSettingsContext';
 
 const VSCODE_WEBVIEW_ORIGIN_PREFIX = 'vscode-webview://';
@@ -29,6 +27,7 @@ function RootLayout() {
   const [workspaceSettings, setWorkspaceSettings] = useLocalStorageState(
     Constants.workspaceSettingsLocalStorageKey,
     defaultWorkspaceSettings,
+    WorkspaceSettingsSchema,
   );
 
   // Effect to fetch the latest user info and course configurations from the backend on refresh,
@@ -57,20 +56,26 @@ function RootLayout() {
     sendToWebview(message);
 
     const handleMessage = (event: MessageEvent) => {
-      const message: MessageType = event.data;
       // Only accept messages from the vscode webview
       if (!event.origin.startsWith(VSCODE_WEBVIEW_ORIGIN_PREFIX)) {
         return;
       }
-      // console.log(`FRONTEND: Message from ${event.origin}: ${JSON.stringify(message)}`);
+      const result = VscodeMessageSchema.safeParse(event.data);
+      if (!result.success) {
+        return;
+      }
+      const message = result.data;
       switch (message.type) {
         case MessageTypeNames.ExtensionPong:
           console.log('Received WebviewStarted message, will set vsc');
           dispatch(VscodeActions.setVscode());
 
           if (message.token) {
-            const token = JSON.parse(message.token.trim());
-            console.log(`FRONTEND: WebviewStarted: ${token}`);
+            const result = parseVscodeTokens(message.token);
+            if (!result.success) {
+              return;
+            }
+            const token = result.data;
             dispatch(
               SessionActions.setTokens({
                 accessToken: token.accessToken,

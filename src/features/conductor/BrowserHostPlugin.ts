@@ -12,7 +12,7 @@ export class BrowserHostPlugin extends BasicHostPlugin {
     // Fallback identity resolution; host can still load explicit plugin URLs/IDs.
     return { [pluginId]: pluginId };
   }
-  receiveResult?(result: any): void;
+  receiveResult?(result: unknown): void;
 
   private __onRequestFile: (fileName: string) => Promise<string | undefined>;
   private __onRequestLoadPlugin: (pluginName: string) => Promise<void>;

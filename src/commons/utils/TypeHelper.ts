@@ -4,14 +4,16 @@ type MaybePromise<T, U = T> = T extends Promise<infer V> ? V : U;
 
 type PromiseResolveType<T> = MaybePromise<T, never>;
 
-export type AsyncReturnType<T extends (...args: any) => any> = PromiseResolveType<ReturnType<T>>;
+export type AsyncReturnType<T extends (...args: never[]) => unknown> = PromiseResolveType<
+  ReturnType<T>
+>;
 
 export type KeysOfType<O, T> = {
   [K in keyof O]: O[K] extends T ? K : never;
 }[keyof O];
 
 // Adapted from https://github.com/piotrwitek/typesafe-actions/blob/a1fe54bb150ac1b935bb9ca78361d2d024d2efaf/src/type-helpers.ts#L117-L130
-export type ActionType<T extends Record<string, any>> = {
+export type ActionType<T extends Record<string, (...args: never[]) => unknown>> = {
   [k in keyof T]: ReturnType<T[k]>;
 }[keyof T];
 
@@ -30,7 +32,7 @@ export type DeepPartial<T> = {
  * type of the object.
  */
 export const assertType =
-  <S extends Record<string, any>>() =>
+  <S extends object>() =>
   // Currying to allow for TS 4.7 instantion expressions to make this generic function specific
   <
     T extends {
@@ -46,7 +48,7 @@ export const assertType =
       // `--exactOptionalPropertyTypes` flag in tsconfig.json,
       // but this allows us to only enforce it when we want to.
       [key in keyof T]: key extends keyof S ? S[key] : never;
-    } = any,
+    },
   >(
     obj: T,
     // Keep the original type as inferred by TS
@@ -56,7 +58,7 @@ export const assertType =
 /**
  * Type safe `Object.keys`
  */
-export function objectKeys<T extends string | number | symbol>(obj: Record<T, any>): T[] {
+export function objectKeys<T extends string | number | symbol>(obj: Record<T, unknown>): T[] {
   return Object.keys(obj) as T[];
 }
 
@@ -64,7 +66,7 @@ export function objectKeys<T extends string | number | symbol>(obj: Record<T, an
  * Utility type for getting the key-value tuple types
  * of a record
  */
-type DeconstructRecord<T extends Record<any, any>> = Exclude<
+type DeconstructRecord<T extends object> = Exclude<
   {
     [K in keyof T]: [K, T[K]];
   }[keyof T],
@@ -74,7 +76,7 @@ type DeconstructRecord<T extends Record<any, any>> = Exclude<
 /**
  * Type safe `Object.entries`
  */
-export function objectEntries<T extends Record<any, any>>(obj: T) {
+export function objectEntries<T extends object>(obj: T) {
   return Object.entries(obj) as DeconstructRecord<T>;
 }
 
@@ -84,5 +86,5 @@ export function objectEntries<T extends Record<any, any>>(obj: T) {
  */
 export type ActionTypeToCreator<T extends SourceActionType['type']> = Extract<
   (typeof actions)[keyof typeof actions],
-  (...args: any[]) => { type: T }
+  (...args: never[]) => { type: T }
 >;

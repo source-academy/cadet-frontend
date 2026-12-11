@@ -11,7 +11,7 @@ import AchievementCard from './AchievementCard';
 type Props = {
   uuid: string;
   filterStatus: FilterStatus;
-  focusState: [string, any];
+  focusState: [string, React.Dispatch<React.SetStateAction<string>>];
 };
 
 function AchievementTask({ uuid, filterStatus, focusState }: Props) {

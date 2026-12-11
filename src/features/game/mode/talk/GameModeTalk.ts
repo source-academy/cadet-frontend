@@ -111,7 +111,7 @@ class GameModeTalk implements IGameUI {
    * @param yPos y position of the button
    * @param callback callback to be executed on click
    */
-  private createTalkTopicButton(text: string, xPos: number, yPos: number, callback: any) {
+  private createTalkTopicButton(text: string, xPos: number, yPos: number, callback: () => void) {
     const gameManager = GameGlobalAPI.getInstance().getGameManager();
     return createButton(gameManager, {
       assetKey: ImageAssets.talkOptButton.key,

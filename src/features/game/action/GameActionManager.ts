@@ -20,8 +20,8 @@ export default class GameActionManager {
       return;
     }
     for (const actionId of actionIds) {
-      const { actionType, actionParams } = GameGlobalAPI.getInstance().getActionById(actionId);
-      await GameActionExecuter.executeGameAction(actionType, actionParams);
+      const action = GameGlobalAPI.getInstance().getActionById(actionId);
+      await GameActionExecuter.executeGameAction(action);
     }
   }
 
@@ -51,11 +51,11 @@ export default class GameActionManager {
    * @param actionId id of the action
    */
   public async processGameAction(actionId: ItemId) {
-    const { actionType, actionParams, actionConditions, isRepeatable, interactionId } =
-      GameGlobalAPI.getInstance().getActionById(actionId);
+    const action = GameGlobalAPI.getInstance().getActionById(actionId);
+    const { actionType, actionConditions, isRepeatable, interactionId } = action;
 
     if (await this.checkCanPlayAction(isRepeatable, interactionId, actionConditions)) {
-      await GameActionExecuter.executeGameAction(actionType, actionParams);
+      await GameActionExecuter.executeGameAction(action);
       if (GameActionExecuter.isStateChangeAction(actionType)) {
         GameGlobalAPI.getInstance().triggerStateChangeAction(actionId);
       }

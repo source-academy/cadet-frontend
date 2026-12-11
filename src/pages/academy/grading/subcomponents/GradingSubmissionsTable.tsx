@@ -148,11 +148,12 @@ function GradingSubmissionTable({
 
   // Converts the columnFilters array into backend query parameters.
   const backendFilterParams = useMemo(() => {
-    const filters: Array<{ [key: string]: any }> = [...columnFilters, ...cellFilters].map(
-      convertFilterToBackendParams,
-    );
+    const filters: Array<{ [key: string]: string | number | boolean | undefined }> = [
+      ...columnFilters,
+      ...cellFilters,
+    ].map(convertFilterToBackendParams);
 
-    const params: Record<string, any> = {};
+    const params: Record<string, string | number | boolean | undefined> = {};
     filters.forEach(e => {
       Object.keys(e).forEach(key => {
         params[key] = e[key];

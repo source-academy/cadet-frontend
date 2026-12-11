@@ -41,7 +41,7 @@ const useHighlighting: EditorHook = (inProps, outProps, reactAceRef) => {
       }
       const editor = reactAceRef.current.editor;
       const session: Ace.EditSession = editor.session;
-      if (!session || !(session as any).bgTokenizer) {
+      if (!session || !('bgTokenizer' in session && session.bgTokenizer)) {
         return;
       }
       const asked = captureAnalysisRequest(editor, analysis);
@@ -94,14 +94,14 @@ const useHighlighting: EditorHook = (inProps, outProps, reactAceRef) => {
 
   const { onChange: prevOnChange, onCursorChange: prevOnCursorChange } = outProps;
   const onChange = useCallback(
-    (value: string, event?: any) => {
+    (value: string, event?: unknown) => {
       handleVariableHighlighting();
       prevOnChange?.(value, event);
     },
     [handleVariableHighlighting, prevOnChange],
   );
   const onCursorChange = useCallback(
-    (value: any, event?: any) => {
+    (value: import('react-ace').IEditorProps, event?: unknown) => {
       handleVariableHighlighting();
       prevOnCursorChange?.(value, event);
     },

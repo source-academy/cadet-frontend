@@ -148,13 +148,13 @@ export const generateApiCallHeadersAndFetchOptions = (
   const fetchOpts: {
     method: RequestMethod;
     headers: Headers;
-    body?: any;
+    body?: BodyInit;
     credentials?: RequestCredentials;
   } = { method, headers };
   if (opts.body) {
     if (opts.noContentType) {
       // Content Type is not needed for sending multipart data
-      fetchOpts.body = opts.body as any;
+      fetchOpts.body = opts.body as BodyInit;
     } else {
       headers.append('Content-Type', 'application/json');
       fetchOpts.body = JSON.stringify(opts.body);
