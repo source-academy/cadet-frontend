@@ -4,8 +4,6 @@ export const GAME_CHANNEL_ID = 'sourceacademy-game-channel';
 /** A game object the student holds. The Phaser object itself stays with the host. */
 export type GameObjectId = number;
 
-export type GameObjectKind = 'image' | 'text' | 'rect' | 'ellipse' | 'container' | 'award';
-
 /**
  * A configuration that the student built, as data. A function in it (a tween's `on_complete`) is
  * `{ $callback: listenerId }`, which the host turns into a function that sends an `event`; the
@@ -69,7 +67,7 @@ export type GameCommand =
 export type GameCommandBatch = { type: 'commands'; commands: GameCommand[] };
 
 /** Sent by the module when it has loaded; the host answers with `init`. */
-export type GameReadyMessage = { type: 'ready' };
+type GameReadyMessage = { type: 'ready' };
 
 /** Sent by the host in answer to `ready`. */
 export type GameInitMessage = {
@@ -81,19 +79,19 @@ export type GameInitMessage = {
 };
 
 /** Sent by the host after it has evaluated a chunk such as `update();`. */
-export type GameFlushMessage = { type: 'flush' };
+type GameFlushMessage = { type: 'flush' };
 
 /** Sent by the host when a listener the module registered fires. */
-export type GameEventMessage = { type: 'event'; listenerId: number };
+type GameEventMessage = { type: 'event'; listenerId: number };
 
 /** The functions of the student's program that the host calls. */
 export type RoomScriptName = 'preload' | 'create' | 'update';
 
 /** Sent by the host to call one of the functions the program registered with `register_room_script`. */
-export type GameCallMessage = { type: 'call'; name: RoomScriptName };
+type GameCallMessage = { type: 'call'; name: RoomScriptName };
 
 /** Sent by the module, before the batch of commands, when the student's code failed. */
-export type GameErrorMessage = { type: 'error'; message: string };
+type GameErrorMessage = { type: 'error'; message: string };
 
 export type GameHostMessage =
   | GameInitMessage
