@@ -212,7 +212,7 @@ describe(GameCommandApplier, () => {
         config: {
           x: 100,
           nested: [{ onDone: { $callback: 3 } }],
-          frames: { $spritesheetFrames: 'walk' },
+          frames: [{ $spritesheetFrames: 'walk' }, { key: 'idle' }],
         },
       },
     ]);
