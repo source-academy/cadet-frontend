@@ -1,7 +1,7 @@
 import { RunnerStatus } from '@sourceacademy/conductor/types';
 import type { ILanguageDefinition } from '@sourceacademy/language-directory/dist/types';
 import type { SagaIterator } from 'redux-saga';
-import { call, cancel, delay, fork } from 'redux-saga/effects';
+import { call, cancel, delay, fork, put } from 'redux-saga/effects';
 import { expectSaga } from 'redux-saga-test-plan';
 import type { Matcher } from 'redux-saga-test-plan/matchers';
 import * as matchers from 'redux-saga-test-plan/matchers';
@@ -580,6 +580,223 @@ describe('Conductor runtime errors keep the output printed before them (source-a
 
     expect(shown).toEqual(printed);
     expect(terminatedAfter).toBe(printed.length);
+  });
+});
+
+type Delivery =
+  | { output: string }
+  | { result: unknown }
+  | { error: unknown }
+  | { after: Promise<void> };
+
+/**
+ * A fake runner that delivers one chunk's messages in the given order, one macrotask apart (as
+ * separate MessagePorts can), then the chunk's status with the RunnerPlugin's sentCount. `after`
+ * models pending work (set_timeout) that sends more output later in the same chunk, once the
+ * promise resolves; with `status: false` that pending work never settles, so no status is sent.
+ */
+function makeScriptedConductor(deliveries: Delivery[], { status = true } = {}) {
+  const terminate = vi.fn();
+  let markDelivered = () => {};
+  const delivered = new Promise<void>(resolve => (markDelivered = resolve));
+  const hostPlugin: any = {
+    startEvaluator: vi.fn(() => {
+      void (async () => {
+        let sentCount = 0;
+        for (const d of deliveries) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if ('after' in d) {
+            await d.after;
+            continue;
+          }
+          if ('output' in d) {
+            hostPlugin.receiveOutput?.(d.output);
+          } else if ('result' in d) {
+            hostPlugin.receiveResult?.(d.result);
+          } else {
+            hostPlugin.receiveError?.(d.error);
+          }
+          sentCount++;
+        }
+        markDelivered();
+        if (status) {
+          hostPlugin.receiveStatusUpdate?.(RunnerStatus.STOPPED, true, sentCount);
+        }
+      })();
+    }),
+  };
+  return { hostPlugin, conduit: { terminate } as any, terminate, delivered };
+}
+
+/** Records what the REPL is given, in order: output lines, `result <value>`, `error <text>`. */
+function recordRepl(shown: string[]) {
+  return {
+    put(effect: any, next: () => unknown) {
+      const { type, payload } = effect.action;
+      if (type === InterpreterActions.handleConsoleLog.type) {
+        shown.push(...payload.logString);
+      } else if (type === InterpreterActions.appendInterpreterResult.type) {
+        shown.push(`result ${payload.value}`);
+      } else if (type === InterpreterActions.appendInterpreterError.type) {
+        shown.push(`error ${payload.errors[0].explain()}`);
+      }
+      return next();
+    },
+  };
+}
+
+/** Resolves once the REPL has been given `entry` (as recordRepl names it); stops checking after
+ * 2 s, longer than any run here, leaving the promise pending. */
+function whenShown(shown: string[], entry: string): Promise<void> {
+  const deadline = Date.now() + 2000;
+  return new Promise(resolve => {
+    const check = () => {
+      if (shown.includes(entry)) {
+        resolve();
+      } else if (Date.now() < deadline) {
+        setTimeout(check, 1);
+      }
+    };
+    check();
+  });
+}
+
+/** Runs one chunk against `deliveries` and returns what the REPL was given, in order. */
+async function replOrder(
+  deliveries: Delivery[] | ((shown: string[]) => Delivery[]),
+): Promise<string[]> {
+  const shown: string[] = [];
+  const fake = makeScriptedConductor(
+    typeof deliveries === 'function' ? deliveries(shown) : deliveries,
+  );
+  await expectSaga(
+    evalCodeConductorSaga,
+    { '/code.js': 'program' },
+    '/code.js',
+    'playground',
+    WorkspaceActions.evalEditor.type,
+  )
+    .withState(generateDefaultState('playground'))
+    .provide([
+      [matchers.call.fn(getEvaluatorDefinitionSaga), { path: 'fake-evaluator-path' }],
+      [matchers.call.fn(getPreparedConductorSaga), fake],
+      [matchers.spawn.fn(preloadConductorEvaluatorSaga), undefined],
+      recordRepl(shown),
+    ])
+    .silentRun(1000);
+  return shown;
+}
+
+/**
+ * Runs a chunk whose result arrives while pending work keeps it from settling, lets `takeOver`
+ * act on the workspace the moment the result is in, and returns what the REPL was given. A later
+ * run gets a different evaluator and a conductor that sends nothing.
+ */
+async function replAfterTakeover(takeOver: () => SagaIterator): Promise<string[]> {
+  const fake = makeScriptedConductor([{ output: '1' }, { result: 42 }], { status: false });
+  const laterFake = makeScriptedConductor([]);
+  let definitions = 0;
+  let prepared = 0;
+  const shown: string[] = [];
+  function* runThenTakeOver(): SagaIterator {
+    const run = yield fork(
+      evalCodeConductorSaga,
+      { '/code.js': 'program' },
+      '/code.js',
+      'playground',
+      WorkspaceActions.evalEditor.type,
+    );
+    yield call(() => fake.delivered);
+    yield* takeOver();
+    yield delay(100);
+    yield cancel(run);
+  }
+  await expectSaga(runThenTakeOver)
+    .withState(generateDefaultState('playground'))
+    .provide([
+      {
+        call(effect, next) {
+          if (effect.fn === getEvaluatorDefinitionSaga) {
+            return { path: definitions++ === 0 ? 'evaluator-a' : 'evaluator-b' };
+          }
+          if (effect.fn === getPreparedConductorSaga) {
+            return prepared++ === 0 ? fake : laterFake;
+          }
+          return next();
+        },
+      },
+      [matchers.spawn.fn(preloadConductorEvaluatorSaga), undefined],
+      recordRepl(shown),
+    ])
+    .silentRun(1000);
+  return shown;
+}
+
+describe('Conductor shows a result or error after the output printed before it (source-academy/frontend#3746)', () => {
+  test('a result that overtakes the output is shown after it', async () => {
+    const order = await replOrder([
+      { result: 42 },
+      { output: '1' },
+      { output: '2' },
+      { output: '3' },
+    ]);
+    expect(order).toEqual(['1', '2', '3', 'result 42']);
+  });
+
+  test('output that pending work prints after the result stays after the result', async () => {
+    // set_timeout(() => display("later"), ...); display(1); display(2); 42;
+    // The timer fires only once the result is shown, so the test does not depend on how long
+    // the quiet window takes; a design that holds the result until the status never shows it.
+    const order = await replOrder(shown => [
+      { output: '1' },
+      { result: 42 },
+      { output: '2' },
+      { after: whenShown(shown, 'result 42') },
+      { output: 'later' },
+    ]);
+    expect(order).toEqual(['1', '2', 'result 42', 'later']);
+  });
+
+  test('an error that overtakes the output is shown after it', async () => {
+    const order = await replOrder([
+      { error: new Error('division by zero') },
+      { output: 'abc' },
+      { output: 'abc' },
+    ]);
+    expect(order).toEqual(['abc', 'abc', 'error division by zero']);
+  });
+
+  test('an error followed by an undefined result keeps its place and shows no result', async () => {
+    // What an evaluator that reports its own error and then returns nothing sends.
+    const order = await replOrder([
+      { error: new Error('out of bounds') },
+      { result: undefined },
+      { output: '0' },
+    ]);
+    expect(order).toEqual(['0', 'error out of bounds']);
+  });
+
+  test('a held result is dropped when the run is interrupted (Stop, or a new Run)', async () => {
+    // A new Run interrupts the old session, then clears the REPL before the session is torn
+    // down: a result still held then must not land in the new run's output.
+    const shown = await replAfterTakeover(function* () {
+      yield put(InterpreterActions.beginInterruptExecution('playground'));
+    });
+    expect(shown).toEqual(['1']);
+  });
+
+  test('a held result is dropped when a newer run takes over the workspace', async () => {
+    // A REPL line for another evaluator starts a new session without interrupting the old one.
+    const shown = await replAfterTakeover(function* () {
+      yield fork(
+        evalCodeConductorSaga,
+        { '/code.js': 'x' },
+        '/code.js',
+        'playground',
+        WorkspaceActions.evalRepl.type,
+      );
+    });
+    expect(shown).toEqual(['1']);
   });
 });
 
