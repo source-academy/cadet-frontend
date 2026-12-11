@@ -35,7 +35,7 @@ function ControlBarSessionButtons(props: Props) {
   };
 
   const handleStartInvite = () => {
-    // FIXME this handler should be a Saga action or at least in a controller
+    // FIXME(#4670) this handler should be a Saga action or at least in a controller
     if (props.editorSessionId === '') {
       createNewSession(props.getEditorValue()).then(resp => {
         setSessionId(resp.sessionId);
@@ -51,7 +51,7 @@ function ControlBarSessionButtons(props: Props) {
       event.preventDefault();
       const joinElemValue = joinElemRef.current;
 
-      // FIXME this handler should be a Saga action or at least in a controller
+      // FIXME(#4670) this handler should be a Saga action or at least in a controller
       getDocInfoFromSessionId(joinElemValue).then(
         docInfo => {
           if (docInfo !== null) {
@@ -90,7 +90,7 @@ function ControlBarSessionButtons(props: Props) {
       label="Leave"
       icon={IconNames.LOG_OUT}
       onClick={() => {
-        // FIXME: this handler should be a Saga action or at least in a controller
+        // FIXME(#4670): this handler should be a Saga action or at least in a controller
         props.handleSetEditorSessionId!('');
         joinElemRef.current = '';
         setSessionId('');

@@ -66,7 +66,7 @@ const makeAssessmentOverview = (result: any, maxXpVal: number): AssessmentOvervi
   const rawOverview: XmlParseStrOverview = task.$;
   return {
     type: capitalizeFirstLetter(rawOverview.kind) as AssessmentType,
-    isManuallyGraded: true, // TODO: This is temporarily hardcoded to true. To be redone when overhauling MissionControl
+    isManuallyGraded: true, // TODO(#4669): This is temporarily hardcoded to true. To be redone when overhauling MissionControl
     isPublished: false,
     closeAt: rawOverview.duedate,
     coverImage: rawOverview.coverimage,
@@ -187,8 +187,8 @@ const makeQuestions = (task: XmlParseStrTask): [Question[], number] => {
 const makeMCQ = (problem: XmlParseStrCProblem, question: BaseQuestion): IMCQQuestion => {
   const choicesVal: MCQChoice[] = [];
   const snippet = problem.SNIPPET;
-  // FIXME: I think `XmlParseStrCProblem` type definition is incorrect
-  // FIXME: Remove `as unknown as keyof typeof snippet` when fixed
+  // FIXME(#4669): I think `XmlParseStrCProblem` type definition is incorrect
+  // FIXME(#4669): Remove `as unknown as keyof typeof snippet` when fixed
   // @ts-expect-error broken type definition to be fixed above
   const solution = snippet ? snippet[0 as unknown as keyof typeof snippet].SOLUTION : undefined;
   let solutionVal = 0;
@@ -301,7 +301,7 @@ const exportLibrary = (library: Library) => {
         name: library.external.name,
       },
     },
-    // FIXME: Replace any with proper type
+    // FIXME(#4669): Replace any with proper type
   } as any;
 
   if (library.external.symbols.length !== 0) {
@@ -365,7 +365,7 @@ export const assessmentToXml = (
       },
       TEXT: question.content,
       CHOICE: [] as any[],
-      // FIXME: Replace any with proper type
+      // FIXME(#4669): Replace any with proper type
     } as any;
 
     if (isConfigured(question.library)) {

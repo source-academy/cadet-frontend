@@ -213,7 +213,7 @@ export const defaultWorkspaceManager: WorkspaceManagerState = {
     currentSubmission: undefined,
     currentQuestion: undefined,
     hasUnsavedChanges: false,
-    // TODO: The below should be a separate state
+    // TODO(#4676): The below should be a separate state
     // instead of using the grading workspace state
     requestCounter: 0,
     allColsSortStates: {

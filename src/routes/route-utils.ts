@@ -4,7 +4,7 @@ export function createRoutes(
   routeMap: Record<
     string,
     RouteObject['lazy']
-    // TODO: Uncomment this if we want to add middleware support
+    // TODO(#4670): Uncomment this if we want to add middleware support
     // | [RouteObject['lazy'], ...MiddlewareFunction[]]
   >,
 ): RouteObject[] {

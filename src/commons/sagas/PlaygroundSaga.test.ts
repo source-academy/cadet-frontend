@@ -22,7 +22,7 @@ describe('Playground saga tests', () => {
   const defaultPlaygroundFilePath = getDefaultFilePath('playground');
 
   // This test relies on BrowserFS which works in browser environments and not Node.js.
-  // FIXME: Uncomment this test if BrowserFS adds support for running in Node.js.
+  // FIXME(#4671): Uncomment this test if BrowserFS adds support for running in Node.js.
   // test('puts changeQueryString action with correct string argument when passed a dummy program', () => {
   //   const dummyFiles: Record<string, string> = {
   //     [defaultPlaygroundFilePath]: '1 + 1;'

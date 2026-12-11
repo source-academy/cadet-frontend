@@ -21,7 +21,7 @@ export const mockFetchRole = (accessToken: string, role: Role = Role.Staff): Rol
 
 /**
  * Represents the information for a student.
- * TODO move this to a separate file once API specs are confirmed.
+ * TODO(#4671) move this to a separate file once API specs are confirmed.
  */
 export type StudentInfo = {
   id: number;

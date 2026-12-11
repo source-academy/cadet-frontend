@@ -44,7 +44,7 @@ const workspaceSettingsLocalStorageKey = 'workspace-settings';
 const collabSessionIdLocalStorageKey = 'playground-session-id';
 
 // For achievements feature (CA - Continual Assessment)
-// TODO: remove dependency of the ca levels on the env file
+// TODO(#4672): remove dependency of the ca levels on the env file
 const caFulfillmentLevel = isTest
   ? 24
   : parseInt(process.env.REACT_APP_CA_FULFILLMENT_LEVEL || '0');

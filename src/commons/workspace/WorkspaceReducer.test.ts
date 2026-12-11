@@ -2537,5 +2537,3 @@ describe('UPDATE_SAVE_STATUS', () => {
     expect(result.assessment.saveStatus).toEqual('saveFailed');
   });
 });
-
-// TODO: Add toggleusingcse

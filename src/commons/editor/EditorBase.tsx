@@ -32,7 +32,7 @@ import type { AceMouseEvent, HighlightedLines, Position } from './EditorTypes';
 import { moveCursor } from './moveCursor';
 
 // =============== Hooks ===============
-// TODO: Should further refactor into EditorBase + different variants.
+// TODO(#4670): Should further refactor into EditorBase + different variants.
 // Ideally, hooks should be specified by the parent component instead.
 import type { SharedbAceUser } from '@sourceacademy/sharedb-ace/types';
 import useHighlighting from './UseHighlighting';

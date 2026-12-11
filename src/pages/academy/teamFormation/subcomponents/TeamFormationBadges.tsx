@@ -4,7 +4,7 @@ import type { ColumnFilter } from '@tanstack/react-table';
 
 import { getBadgeColorFromLabelLegacy } from '../../grading/subcomponents/gradingBadges/gradingBadgeColors';
 
-// TODO: Remove after migration is completed
+// TODO(#4672): Remove after migration is completed
 const TREMOR_TO_BLUEPRINT_INTENT: Record<string, Intent> = {
   indigo: Intent.PRIMARY,
   emerald: Intent.SUCCESS,

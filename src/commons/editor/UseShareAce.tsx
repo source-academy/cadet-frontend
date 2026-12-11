@@ -55,7 +55,7 @@ const useShareAce: EditorHook = (inProps, _outProps, reactAceRef) => {
 
     const editor = reactAceRef.current!.editor;
     const session = editor.getSession();
-    // TODO: Hover over the indicator to show the username as well
+    // TODO(#4670): Hover over the indicator to show the username as well
     const cursorManager = new AceMultiCursorManager(session);
     const selectionManager = new AceMultiSelectionManager(session);
     const radarManager = new AceRadarView('ace-radar-view', editor);
