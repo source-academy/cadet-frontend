@@ -92,10 +92,14 @@ export default class RoomPreview extends Phaser.Scene {
     SourceAcademyGame.getInstance().setCurrentSceneRef(this);
     this.studentCode = SourceAcademyGame.getInstance().getRoomCode();
     this.shutDown = false;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    const onGone = () => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, onGone);
+      this.events.off(Phaser.Scenes.Events.DESTROY, onGone);
       this.shutDown = true;
       this.disposeSession();
-    });
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, onGone);
+    this.events.once(Phaser.Scenes.Events.DESTROY, onGone);
   }
 
   public preload() {
@@ -164,6 +168,9 @@ export default class RoomPreview extends Phaser.Scene {
       return;
     }
     await this.callRoomScript('create');
+    if (this.shutDown) {
+      return;
+    }
     SourceAcademyGame.getInstance().getSoundManager().playBgMusic(Constants.nullInteractionId);
 
     // Initialise managers after students `create()`

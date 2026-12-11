@@ -27,19 +27,15 @@ const ENTRY_POINT = '/room.js';
 const DEFAULT_BUDGET_MS = 5000;
 const DEFAULT_START_BUDGET_MS = 30000;
 
-function withinTime<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+function untilAborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`${what} within ${ms} ms.`)), ms);
-    promise.then(
-      value => {
-        clearTimeout(timer);
-        resolve(value);
-      },
-      error => {
-        clearTimeout(timer);
-        reject(error);
-      },
-    );
+    const onAbort = () => reject(signal.reason);
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', onAbort));
   });
 }
 
@@ -54,9 +50,32 @@ export class RoomScriptSession {
     private readonly terminate: () => void,
   ) {}
 
+  /** Rejects, and gives up on the worker, when starting takes longer than `startBudgetMs`. */
   static async start<TObject>(options: RoomScriptSessionOptions<TObject>) {
+    const startBudgetMs = options.startBudgetMs ?? DEFAULT_START_BUDGET_MS;
+    const controller = new AbortController();
+    const timer = setTimeout(
+      () =>
+        controller.abort(
+          new Error(`The room script did not finish starting within ${startBudgetMs} ms.`),
+        ),
+      startBudgetMs,
+    );
+    try {
+      return await RoomScriptSession.setUp(options, controller.signal);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private static async setUp<TObject>(
+    options: RoomScriptSessionOptions<TObject>,
+    signal: AbortSignal,
+  ) {
     const files: Record<string, string> = { [ENTRY_POINT]: withRegistrations(options.studentCode) };
-    const evaluatorUrl = URL.createObjectURL(await (await fetch(options.evaluatorPath)).blob());
+    const evaluatorUrl = URL.createObjectURL(
+      await (await fetch(options.evaluatorPath, { signal })).blob(),
+    );
     const { hostPlugin, conduit, moduleLoaderPlugin } = createConductor(
       evaluatorUrl,
       async fileName => files[fileName],
@@ -72,8 +91,12 @@ export class RoomScriptSession {
       URL.revokeObjectURL(evaluatorUrl);
     };
 
+    signal.addEventListener('abort', terminate, { once: true });
     try {
-      await moduleLoaderPlugin.onModuleDirectoryURLChange(options.modulesDirectoryUrl);
+      await untilAborted(
+        moduleLoaderPlugin.onModuleDirectoryURLChange(options.modulesDirectoryUrl),
+        signal,
+      );
       const gamePlugin = hostPlugin.registerPlugin(GameHostPlugin);
       const link = createRoomScriptLink(hostPlugin, gamePlugin, {
         onOutput: options.onOutput,
@@ -97,11 +120,7 @@ export class RoomScriptSession {
       gamePlugin.onError(message => options.onError(new Error(message)));
       gamePlugin.onReady(() => host.init(options.init));
 
-      await withinTime(
-        link.start(ENTRY_POINT),
-        options.startBudgetMs ?? DEFAULT_START_BUDGET_MS,
-        'The room script did not finish starting',
-      );
+      await untilAborted(link.start(ENTRY_POINT), signal);
       return new RoomScriptSession(host, applier as GameCommandApplier<unknown>, terminate);
     } catch (error) {
       terminate();
