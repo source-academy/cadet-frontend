@@ -49,6 +49,15 @@ export type RoomScene<TObject> = {
   addKeyListener(key: string | number, event: string, callback: () => void): () => void;
 };
 
+function isSpritesheetFrames(value: ConfigValue): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    '$spritesheetFrames' in value
+  );
+}
+
 /**
  * Applies the commands that the student's script recorded in its worker to the room. A command
  * that cannot be applied is reported and skipped; the rest of the batch still runs, because the
@@ -93,7 +102,10 @@ export class GameCommandApplier<TObject> {
   /** Turns the callbacks and the spritesheet frames of a config back into what the engine needs. */
   private resolve(value: ConfigValue): unknown {
     if (Array.isArray(value)) {
-      return value.map(element => this.resolve(element));
+      return value.flatMap(element => {
+        const frames = isSpritesheetFrames(element) ? this.resolve(element) : undefined;
+        return Array.isArray(frames) ? frames : [this.resolve(element)];
+      });
     }
     if (typeof value !== 'object' || value === null) {
       return value;

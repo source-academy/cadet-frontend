@@ -220,7 +220,7 @@ describe(GameCommandApplier, () => {
     expect(errors).toEqual([]);
     const [, , config] = calls[0] as [string, string, any];
     expect(config.x).toBe(100);
-    expect(config.frames).toEqual(['frames of walk']);
+    expect(config.frames).toEqual(['frames of walk', { key: 'idle' }]);
     config.nested[0].onDone();
     expect(fired).toHaveBeenCalledWith(3);
   });
