@@ -23,9 +23,8 @@ export function selectedEv3EvaluatorPath(): string {
 }
 
 /**
- * Classic (non-module) Workers - which is what Conductor's own worker protocol requires - enforce
- * same-origin loading for their script URL in every major browser, regardless of CORS headers.
- * That's different from a plain <script> tag or fetch(), which do respect CORS - so a cross-origin
+ * Workers enforce same-origin loading for their script URL in every major browser, regardless of
+ * CORS headers. That's different from a plain <script> tag or fetch(), which do respect CORS - so a cross-origin
  * evaluator URL (the language directory serves these from source-academy.github.io/py-slang/,
  * not this frontend's own origin) can't be passed to `new Worker(url)` directly; it silently fails
  * to load. Fetching the script ourselves (which does respect CORS) and constructing the Worker
@@ -35,7 +34,7 @@ async function createWorkerFromUrl(url: string): Promise<Worker> {
   if (url.startsWith('/')) {
     // Same-origin path (e.g. a local-dev directory pointing at a locally served py-slang build) -
     // no cross-origin issue, load directly.
-    return new Worker(url);
+    return new Worker(url, { type: 'module' });
   }
   const response = await fetch(url);
   if (!response.ok) {
@@ -45,7 +44,7 @@ async function createWorkerFromUrl(url: string): Promise<Worker> {
   }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
-  return new Worker(objectUrl);
+  return new Worker(objectUrl, { type: 'module' });
 }
 
 export async function createEv3Conductor(
