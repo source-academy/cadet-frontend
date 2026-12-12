@@ -422,16 +422,13 @@ function Playground(props: PlaygroundProps) {
 
   const selectedLanguageId = useAppSelector(state => state.languageDirectory.selectedLanguageId);
   const selectedEvaluatorId = useAppSelector(state => state.languageDirectory.selectedEvaluatorId);
+  const languageDirectory = useAppSelector(state => state.languageDirectory);
 
   const shareButton = useMemo(() => {
     const qs = isSicpEditor
       ? Links.playground +
         '#' +
-        snippetShareHash(
-          props.initialEditorValueHash ?? '',
-          selectedLanguageId,
-          selectedEvaluatorId,
-        )
+        snippetShareHash(props.initialEditorValueHash ?? '', languageDirectory)
       : queryString;
     return (
       <ControlBarShareButton
@@ -448,9 +445,8 @@ function Playground(props: PlaygroundProps) {
     dispatch,
     isSicpEditor,
     props.initialEditorValueHash,
+    languageDirectory,
     queryString,
-    selectedEvaluatorId,
-    selectedLanguageId,
     shareLink,
   ]);
 

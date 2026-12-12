@@ -1,3 +1,4 @@
+import type { LanguageDirectoryState } from '../directory/LanguageDirectoryTypes';
 import { languageShareFields } from '../directory/languageIdCodec';
 
 /** The fields of a share link that name the language of its program, in either scheme. */
@@ -13,21 +14,17 @@ const LANGUAGE_FIELDS = ['chap', 'language', 'variant', 'evaluator'];
  * The segments are edited as they are, not parsed and written again: a compressed program has `+`
  * in it, which a query string parser takes for a space.
  */
-export function snippetShareHash(
-  hash: string,
-  selectedLanguageId: string | null,
-  selectedEvaluatorId: string | null,
-): string {
+export function snippetShareHash(hash: string, directory: LanguageDirectoryState): string {
   // The directory loads after the editor mounts. Until a language is selected there is nothing to
   // name it by, and the snippet's own link, which may name one, is the better link.
-  if (!selectedLanguageId) {
+  if (!directory.selectedLanguageId) {
     return hash;
   }
   const kept = hash.split('&').filter(segment => {
     const name = segment.split('=')[0];
     return segment !== '' && !LANGUAGE_FIELDS.includes(name);
   });
-  const fields = languageShareFields(selectedLanguageId, selectedEvaluatorId);
+  const fields = languageShareFields(directory);
   const named = Object.entries(fields)
     .filter((entry): entry is [string, string] => entry[1] !== undefined)
     .map(([name, value]) => `${name}=${encodeURIComponent(value)}`);

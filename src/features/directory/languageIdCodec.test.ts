@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { joinEvaluatorId, languageShareFields, splitEvaluatorId } from './languageIdCodec';
+import { directoryWith } from './testDirectory';
 
 describe('splitEvaluatorId', () => {
   test('strips the language id prefix', () => {
@@ -21,17 +22,24 @@ describe('joinEvaluatorId', () => {
 
 describe('languageShareFields', () => {
   test('names the language by its id and the evaluator by its suffix', () => {
-    expect(languageShareFields('source4', 'source4Cse')).toEqual({
-      language: 'source4',
+    expect(languageShareFields(directoryWith('source3', 'source3Cse'))).toEqual({
+      language: 'source3',
       evaluator: 'Cse',
     });
-    expect(languageShareFields('pythonFull', null)).toEqual({
+  });
+
+  test('leaves out the evaluator when it is the first of the language, the default', () => {
+    expect(languageShareFields(directoryWith('python2', 'python2Py2js'))).toEqual({
+      language: 'python2',
+      evaluator: undefined,
+    });
+    expect(languageShareFields(directoryWith('pythonFull', null))).toEqual({
       language: 'pythonFull',
       evaluator: undefined,
     });
   });
 
   test('is empty without a selected language', () => {
-    expect(languageShareFields(null, null)).toEqual({});
+    expect(languageShareFields(directoryWith(null, null))).toEqual({});
   });
 });
