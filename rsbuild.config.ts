@@ -22,13 +22,6 @@ export default defineConfig({
         chunks: 'all',
         enforce: true,
       },
-      // Split js-slang's ts-morph dependency into a separate chunk to avoid bloating the main bundle with ts-morph's large TypeScript compiler dependency.
-      'ts-morph': {
-        test: /[\\/]node_modules[\\/]@ts-morph[\\/]/,
-        name: 'ts-morph',
-        chunks: 'all',
-        enforce: true,
-      },
     },
   },
   performance: {},
@@ -108,24 +101,6 @@ export default defineConfig({
       // };
       // config.output.webassemblyModuleFilename = 'static/[hash].module.wasm';
 
-      config.ignoreWarnings = [
-        (warning: any) => {
-          // Ignore the warnings that occur because js-slang uses dynamic imports
-          // to load Source modules
-          const moduleName = warning.moduleDescriptor?.name;
-          if (!moduleName) {
-            return false;
-          }
-
-          if (!/js-slang\/dist\/modules\/loader\/loaders.js/.test(moduleName)) {
-            return false;
-          }
-          return /Critical dependency: the request of a dependency is an expression/.test(
-            warning.message,
-          );
-        },
-      ];
-
       config.plugins = [
         ...config.plugins,
         // `ace-builds/esm-resolver` (see src/commons/editor/ace/loadAceModules.ts) lets Ace load any
@@ -141,11 +116,6 @@ export default defineConfig({
           maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
         }),
       ];
-
-      // Workaround to suppress warnings caused by ts-morph in js-slang
-      if (config.module) {
-        config.module.noParse = /node_modules\/@ts-morph\/common\/dist\/typescript\.js$/;
-      }
 
       return config;
     },

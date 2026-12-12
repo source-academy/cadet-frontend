@@ -1,4 +1,3 @@
-import { Chapter } from 'js-slang/dist/langs';
 import { expect, test, vi } from 'vitest';
 
 import type { GradingOverview, GradingQuery } from '../../../features/grading/GradingTypes';
@@ -86,7 +85,7 @@ test('SET_COURSE_CONFIGURATION works correctly', () => {
     viewable: true,
     enableGame: true,
     enableAchievements: true,
-    sourceChapter: Chapter.SOURCE_1,
+    sourceChapter: 1,
     moduleHelpText: 'Help text',
     assessmentTypes: ['Missions', 'Quests', 'Paths', 'Contests', 'Others'],
   };

@@ -51,7 +51,6 @@ jobs:
           REACT_APP_PLAYGROUND_ONLY: 'TRUE'
           REACT_APP_VERSION: ${{ format('{0}-{1}', github.sha, steps.get-time.outputs.time) }}
           REACT_APP_ENVIRONMENT: 'pages'
-          REACT_APP_MODULE_BACKEND_URL: https://source-academy.github.io/modules
           REACT_APP_SHAREDB_BACKEND_URL: ${{ secrets.REACT_APP_SHAREDB_BACKEND_URL }}
           PUBLIC_URL: 'https://sourceacademy.org'
           REACT_APP_GITHUB_OAUTH_PROXY_URL: ${{ secrets.REACT_APP_GITHUB_OAUTH_PROXY_URL }}

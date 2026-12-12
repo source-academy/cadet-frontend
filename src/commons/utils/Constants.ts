@@ -29,7 +29,6 @@ const maxBrowseIndex = 50;
 const mobileBreakpoint = 768;
 const urlShortenerBase = process.env.REACT_APP_URL_SHORTENER_BASE;
 const urlShortenerSignature = process.env.REACT_APP_URL_SHORTENER_SIGNATURE;
-const moduleBackendUrl = process.env.REACT_APP_MODULE_BACKEND_URL || 'modules';
 const sharedbBackendUrl = process.env.REACT_APP_SHAREDB_BACKEND_URL || '';
 const playgroundOnly = !isTest && isTrue(process.env.REACT_APP_PLAYGROUND_ONLY, true);
 const sentryDsn = process.env.REACT_APP_SENTRY_DSN;
@@ -146,7 +145,6 @@ const Constants = {
   mobileBreakpoint,
   urlShortenerBase,
   urlShortenerSignature,
-  moduleBackendUrl,
   authProviders,
   hasNusAuthProviders,
   nusAuthProviders,
