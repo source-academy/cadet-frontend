@@ -77,10 +77,10 @@ export async function handleHash(
   dispatch(WorkspaceActions.updateActiveEditorTabIndex(workspaceLocation, activeEditorTabIndex));
   const legacyChapter = convertParamToInt(qs.chap);
   if (qs.language) {
-    // Conductor-based languages (e.g. Python) aren't part of the js-slang Chapter enum, so
-    // they're shared via separate `language`/`variant`/`evaluator` params instead of
-    // `chap`/`variant`. Reassemble the directory's compound ids from those three fields.
-    const languageId = joinLanguageId(qs.language, qs.variant);
+    // A link names the language by `language`/`chapter`/`evaluator`; reassemble the directory's
+    // compound ids from those. Links written before `chapter` existed carry the chapter in
+    // `variant`.
+    const languageId = joinLanguageId(qs.language, qs.chapter ?? qs.variant);
     const evaluatorId = qs.evaluator ? joinEvaluatorId(languageId, qs.evaluator) : undefined;
     dispatch(LanguageDirectoryActions.setSelectedLanguage(languageId, evaluatorId));
   } else if (legacyChapter !== null && legacyChapter >= 1 && legacyChapter <= 4) {

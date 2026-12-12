@@ -9,8 +9,8 @@ import {
 
 describe('splitLanguageId', () => {
   test('splits a chaptered language id into language and variant', () => {
-    expect(splitLanguageId('python2')).toEqual({ language: 'python', variant: '2' });
-    expect(splitLanguageId('source1')).toEqual({ language: 'source', variant: '1' });
+    expect(splitLanguageId('python2')).toEqual({ language: 'python', chapter: '2' });
+    expect(splitLanguageId('source1')).toEqual({ language: 'source', chapter: '1' });
   });
 
   test('leaves a non-chaptered language id as-is', () => {
