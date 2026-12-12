@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { IBaseScene } from '../commons/CommonTypes';
 import DashboardConstants from '../dashboard/GameDashboardConstants';
 import type { DashboardPageManager } from '../dashboard/GameDashboardTypes';

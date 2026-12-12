@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import FontAssets from '../assets/FontAssets';
 import ImageAssets from '../assets/ImageAssets';
 import SoundAssets from '../assets/SoundAssets';

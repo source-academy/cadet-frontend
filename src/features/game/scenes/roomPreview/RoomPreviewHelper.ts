@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import type { Assessment, IProgrammingQuestion } from 'src/commons/assessment/AssessmentTypes';
 import { getAssessment, getAssessmentOverviews } from 'src/commons/sagas/RequestsSaga';
 

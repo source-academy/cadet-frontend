@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { getAssessmentOverviews } from 'src/commons/sagas/RequestsSaga';
 
 import type { GameAction } from '../../action/GameActionTypes';

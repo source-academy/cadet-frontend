@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import type { AssetKey, AssetPath } from 'src/features/game/commons/CommonTypes';
 
 /**

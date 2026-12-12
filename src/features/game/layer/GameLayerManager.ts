@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import GameGlobalAPI from 'src/features/game/scenes/gameManager/GameGlobalAPI';
 
 import { Constants } from '../commons/CommonConstants';

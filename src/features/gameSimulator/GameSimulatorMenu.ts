@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import FontAssets from 'src/features/game/assets/FontAssets';
 import ImageAssets from 'src/features/game/assets/ImageAssets';
 import SoundAssets from 'src/features/game/assets/SoundAssets';

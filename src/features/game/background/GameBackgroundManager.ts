@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { ImageAsset } from '../assets/AssetsTypes';
 import { screenSize } from '../commons/CommonConstants';
 import type { AssetKey } from '../commons/CommonTypes';

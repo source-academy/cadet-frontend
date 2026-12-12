@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { AssetMap, SoundAsset } from '../assets/AssetsTypes';
 import { Constants } from '../commons/CommonConstants';
 import type { AssetKey, AssetPath } from '../commons/CommonTypes';

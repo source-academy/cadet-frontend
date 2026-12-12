@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import { createDialogueBox } from '../dialogue/GameDialogueHelper';
 import { fadeAndDestroy } from '../effects/FadeEffect';
 import GameGlobalAPI from '../scenes/gameManager/GameGlobalAPI';

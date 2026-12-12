@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { screenCenter, screenSize } from 'src/features/game/commons/CommonConstants';
 import { mandatory, toS3Path } from 'src/features/game/utils/GameUtils';
 

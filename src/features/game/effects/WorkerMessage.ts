@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import SoundAssets from '../assets/SoundAssets';
 import { Constants, screenCenter } from '../commons/CommonConstants';
 import type { ILayeredScene } from '../commons/CommonTypes';

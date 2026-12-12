@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import { Color, HexColor } from '../utils/StyleUtils';
 
 const textPad = 10;

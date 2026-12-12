@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import UtilConstants, { Links } from 'src/commons/utils/Constants';
 
 import FontAssets from '../assets/FontAssets';

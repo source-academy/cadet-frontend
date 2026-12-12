@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../../assets/ImageAssets';
 import type { AwardProperty } from '../../awards/GameAwardsTypes';
 import { HexColor } from '../../utils/StyleUtils';

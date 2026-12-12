@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import CommonTextHover from '../commons/CommonTextHover';
 import type { ItemId } from '../commons/CommonTypes';
 import SourceAcademyGame from '../SourceAcademyGame';

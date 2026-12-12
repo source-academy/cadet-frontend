@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import { Constants, screenCenter, screenSize } from '../commons/CommonConstants';
 import type { IBaseScene } from '../commons/CommonTypes';
 import { Layer } from '../layer/GameLayerTypes';

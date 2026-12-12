@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 export const keyboardShortcuts = {
   Dashboard: Phaser.Input.Keyboard.KeyCodes.TAB,
   Menu: Phaser.Input.Keyboard.KeyCodes.ESC,

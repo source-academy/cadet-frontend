@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import SoundAssets from '../assets/SoundAssets';
 import DialogueGenerator from '../dialogue/GameDialogueGenerator';
 import DialogueRenderer from '../dialogue/GameDialogueRenderer';

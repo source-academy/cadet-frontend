@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import SoundAssets from '../assets/SoundAssets';
 import SourceAcademyGame from '../SourceAcademyGame';
 import { calcTableFormatPos, HexColor } from '../utils/StyleUtils';

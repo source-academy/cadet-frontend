@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import FontAssets from '../assets/FontAssets';
 import SoundAssets from '../assets/SoundAssets';
 import { Constants, screenCenter } from '../commons/CommonConstants';

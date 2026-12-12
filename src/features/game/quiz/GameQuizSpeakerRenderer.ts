@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../assets/ImageAssets';
 import type { SpeakerDetail } from '../character/GameCharacterTypes';
 import { screenCenter, screenSize } from '../commons/CommonConstants';
