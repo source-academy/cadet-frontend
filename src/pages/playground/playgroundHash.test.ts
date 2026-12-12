@@ -13,21 +13,15 @@ async function languageSelectedBy(hash: string) {
 }
 
 describe('handleHash', () => {
-  test('reads the language from language, chapter and evaluator', async () => {
-    expect(await languageSelectedBy('language=source&chapter=4&evaluator=Cse')).toEqual([
+  test('reads the language id from language and the evaluator suffix from evaluator', async () => {
+    expect(await languageSelectedBy('language=source4&evaluator=Cse')).toEqual([
       { languageId: 'source4', evaluatorId: 'source4Cse', isDefault: false },
     ]);
   });
 
-  test('reads the chapter of a link from before the field was renamed from variant', async () => {
+  test('reads a link that split the language id into language and variant', async () => {
     expect(await languageSelectedBy('language=python&variant=2')).toEqual([
       { languageId: 'python2', evaluatorId: undefined, isDefault: false },
-    ]);
-  });
-
-  test('prefers chapter over variant', async () => {
-    expect(await languageSelectedBy('language=python&chapter=3&variant=2')).toEqual([
-      { languageId: 'python3', evaluatorId: undefined, isDefault: false },
     ]);
   });
 

@@ -6,7 +6,7 @@ import { recordLegacyUsage } from 'src/commons/utils/legacyUsage';
 import WorkspaceActions from 'src/commons/workspace/WorkspaceActions';
 import type { WorkspaceLocation } from 'src/commons/workspace/WorkspaceTypes';
 import LanguageDirectoryActions from 'src/features/directory/LanguageDirectoryActions';
-import { joinEvaluatorId, joinLanguageId } from 'src/features/directory/languageIdCodec';
+import { joinEvaluatorId } from 'src/features/directory/languageIdCodec';
 
 import { getDefaultFilePath } from '../../commons/application/ApplicationTypes';
 import { ensureLeadingSlash, overwriteFilesInWorkspace } from '../../commons/fileSystem/utils';
@@ -77,10 +77,10 @@ export async function handleHash(
   dispatch(WorkspaceActions.updateActiveEditorTabIndex(workspaceLocation, activeEditorTabIndex));
   const legacyChapter = convertParamToInt(qs.chap);
   if (qs.language) {
-    // A link names the language by `language`/`chapter`/`evaluator`; reassemble the directory's
-    // compound ids from those. Links written before `chapter` existed carry the chapter in
-    // `variant`.
-    const languageId = joinLanguageId(qs.language, qs.chapter ?? qs.variant);
+    // A link names the language of the directory by `language` and its evaluator by `evaluator`
+    // (the evaluator id without the language id). Earlier links split the language id into
+    // `language` and `variant` (`language=python&variant=2`).
+    const languageId = `${qs.language}${qs.variant ?? ''}`;
     const evaluatorId = qs.evaluator ? joinEvaluatorId(languageId, qs.evaluator) : undefined;
     dispatch(LanguageDirectoryActions.setSelectedLanguage(languageId, evaluatorId));
   } else if (legacyChapter !== null && legacyChapter >= 1 && legacyChapter <= 4) {
@@ -88,8 +88,6 @@ export async function handleHash(
     // directory's Source languages are named after them. The old variants (typed, native, ...)
     // have no directory counterpart, so they open the chapter's default.
     recordLegacyUsage('share-link-chapter');
-    dispatch(
-      LanguageDirectoryActions.setSelectedLanguage(joinLanguageId('source', `${legacyChapter}`)),
-    );
+    dispatch(LanguageDirectoryActions.setSelectedLanguage(`source${legacyChapter}`));
   }
 }

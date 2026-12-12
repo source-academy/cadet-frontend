@@ -1,12 +1,12 @@
 import { languageShareFields } from '../directory/languageIdCodec';
 
 /** The fields of a share link that name the language of its program, in either scheme. */
-const LANGUAGE_FIELDS = ['chap', 'language', 'chapter', 'variant', 'evaluator'];
+const LANGUAGE_FIELDS = ['chap', 'language', 'variant', 'evaluator'];
 
 /**
  * The share link of a snippet of the textbook: the snippet's own link (as the textbook has it),
  * naming the language that the snippet runs in by the fields of today's links (`language`,
- * `chapter`, `evaluator`), whatever it named it by, if at all (a Source chapter as `chap`, from
+ * `evaluator`), whatever it named it by, if at all (a Source chapter as `chap`, from
  * before the language directory, or nothing, for a snippet that runs in the language of its
  * chapter). Legacy links are still *read* (see `handleHash`); the links that are made are not.
  *

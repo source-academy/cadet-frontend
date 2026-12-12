@@ -126,7 +126,7 @@ describe('a snippet of the textbook', () => {
     const link = screen.getAllByTestId('share-link')[0].getAttribute('data-link');
     // Compared as plain text: the program, compressed, can have characters that a pattern would take
     // for its own.
-    const start = `${Links.playground}#prgrm=${program}&language=source&variant=3`;
+    const start = `${Links.playground}#prgrm=${program}&language=source3`;
     expect(link?.slice(0, start.length)).toBe(start);
     expect(link).not.toContain('chap=');
   });
