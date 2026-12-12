@@ -99,7 +99,7 @@ describe('a snippet of the textbook', () => {
 
   test("whose link names a language runs in that one, not the chapter's", async () => {
     await renderSnippet('/sicpjs/3.2', `chap=1&prgrm=${program}`);
-    expect(selectedLanguageId()).toBe('source1');
+    expect(selectedLanguageId()).toBe('javascript1');
   });
 
   test('is given the language once the directory has loaded, without erasing what the reader typed', async () => {
@@ -126,7 +126,7 @@ describe('a snippet of the textbook', () => {
     const link = screen.getAllByTestId('share-link')[0].getAttribute('data-link');
     // Compared as plain text: the program, compressed, can have characters that a pattern would take
     // for its own.
-    const start = `${Links.playground}#prgrm=${program}&language=source&variant=3`;
+    const start = `${Links.playground}#prgrm=${program}&language=javascript&variant=3`;
     expect(link?.slice(0, start.length)).toBe(start);
     expect(link).not.toContain('chap=');
   });

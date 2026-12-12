@@ -1084,7 +1084,7 @@ exports[`Playground tests > Playground with a legacy share link (chap=2) still l
               <span
                 class="bp6-button-text"
               >
-                Default
+                js2js
               </span>
               <span
                 aria-hidden="true"
@@ -1646,7 +1646,7 @@ exports[`Playground tests > Playground with a legacy share link (chap=2) still l
                             <p>
                               You have chosen the 
                               <strong>
-                                Default
+                                js2js
                               </strong>
                                evaluator for JavaScript §2, which compiles your program to JavaScript and runs it on the browser's own JavaScript engine.
                             </p>
