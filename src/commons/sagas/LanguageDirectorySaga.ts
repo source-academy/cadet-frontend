@@ -13,6 +13,7 @@ import {
 import { deriveLanguageFromChapter } from '../../features/directory/chapterLanguage';
 import LanguageDirectoryActions from '../../features/directory/LanguageDirectoryActions';
 import type { LanguageDirectoryState } from '../../features/directory/LanguageDirectoryTypes';
+import { resolveLegacyIds } from '../../features/directory/legacyLanguageIds';
 import SessionActions from '../application/actions/SessionActions';
 import type { OverallState } from '../application/ApplicationTypes';
 import { defaultEditorValue } from '../application/ApplicationTypes';
@@ -193,7 +194,16 @@ export const languageDirectoryHandlers = combineSagaHandlers({
     if (!language) {
       return;
     }
-    const requestedEvaluatorId = action.payload.evaluatorId;
+    // The reducer selected the language by its current id; the evaluator that was requested may
+    // still carry the id that it had before a rename.
+    const directory: LanguageDirectoryState = yield select(
+      (state: OverallState) => state.languageDirectory,
+    );
+    const { evaluatorId: requestedEvaluatorId } = resolveLegacyIds(
+      directory.languages,
+      action.payload.languageId,
+      action.payload.evaluatorId,
+    );
     const evaluatorId = language.evaluators.some(
       (e: IEvaluatorDefinition) => e.id === requestedEvaluatorId,
     )
