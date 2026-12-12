@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 /**
  * Manager that keeps track of all the event listeners.
  * This manager allow clearing of all listeners at once,

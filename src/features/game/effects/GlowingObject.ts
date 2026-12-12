@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import { AssetType } from '../assets/AssetsTypes';
 import GameGlobalAPI from '../scenes/gameManager/GameGlobalAPI';
 import { resize } from '../utils/SpriteUtils';

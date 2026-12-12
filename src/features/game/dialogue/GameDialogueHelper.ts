@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../assets/ImageAssets';
 import { screenCenter } from '../commons/CommonConstants';
 import Typewriter from '../effects/Typewriter';

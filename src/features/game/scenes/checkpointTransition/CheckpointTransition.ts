@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { GameChapter } from '../../chapter/GameChapterTypes';
 import SourceAcademyGame, { GameType } from '../../SourceAcademyGame';
 import { sleep } from '../../utils/GameUtils';

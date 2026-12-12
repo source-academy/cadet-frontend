@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { Layer } from 'src/features/game/layer/GameLayerTypes';
 import GameGlobalAPI from 'src/features/game/scenes/gameManager/GameGlobalAPI';
 

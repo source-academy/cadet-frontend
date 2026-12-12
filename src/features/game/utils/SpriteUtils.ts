@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 /**
  * Resize a displayed object to given width and height
  * if both dimensions are specified.

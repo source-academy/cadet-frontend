@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import GameActionManager from '../../action/GameActionManager';
 import GameAnimationManager from '../../animations/GameAnimationManager';
 import type { ImageAsset } from '../../assets/AssetsTypes';

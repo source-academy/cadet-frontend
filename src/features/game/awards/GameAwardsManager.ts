@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../assets/ImageAssets';
 import { Constants } from '../commons/CommonConstants';
 import type { IBaseScene } from '../commons/CommonTypes';

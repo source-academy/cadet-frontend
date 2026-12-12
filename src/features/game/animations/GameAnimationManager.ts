@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { ImageAsset } from '../assets/AssetsTypes';
 import { AnimType, AssetType } from '../assets/AssetsTypes';
 import type { AssetKey } from '../commons/CommonTypes';

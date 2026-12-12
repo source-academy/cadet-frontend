@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../assets/ImageAssets';
 import { screenSize } from '../commons/CommonConstants';
 import { blink, fadeAndDestroy } from '../effects/FadeEffect';

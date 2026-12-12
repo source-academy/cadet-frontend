@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../../assets/ImageAssets';
 import CommonBackButton from '../../commons/CommonBackButton';
 import { screenCenter, screenSize } from '../../commons/CommonConstants';

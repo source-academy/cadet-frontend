@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import FontAssets from '../assets/FontAssets';
 import type { BitmapFontStyle, ILayeredScene, TextConfig } from '../commons/CommonTypes';
 import { createBitmapText } from '../utils/TextUtils';

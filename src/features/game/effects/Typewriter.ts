@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 /**
  * Properties describing a typewriter.
  * @prop {number} x - x coordinate of the left edge of the typewriter

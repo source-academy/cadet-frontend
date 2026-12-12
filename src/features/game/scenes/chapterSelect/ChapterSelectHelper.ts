@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import ImageAssets from '../../assets/ImageAssets';
 import type { GameChapter } from '../../chapter/GameChapterTypes';
 import { screenCenter, screenSize } from '../../commons/CommonConstants';

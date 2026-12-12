@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 /**
  * Generates a tween configuration for making objects open like a scroll,
  * ie stretch open downwards from zero-height to full height.

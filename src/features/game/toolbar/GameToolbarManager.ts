@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { IBaseScene } from '../commons/CommonTypes';
 import { Layer } from '../layer/GameLayerTypes';
 import { createButton } from '../utils/ButtonUtils';

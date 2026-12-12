@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import SoundAssets from '../assets/SoundAssets';
 import { Constants } from '../commons/CommonConstants';
 import type { AssetKey, BitmapFontStyle, TextConfig } from '../commons/CommonTypes';

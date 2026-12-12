@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import { screenCenter } from '../commons/CommonConstants';
 import { blackScreen } from './FadeEffect';
 

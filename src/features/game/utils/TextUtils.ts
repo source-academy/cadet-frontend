@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import type { BitmapFontStyle, TextConfig } from '../commons/CommonTypes';
 
 /**

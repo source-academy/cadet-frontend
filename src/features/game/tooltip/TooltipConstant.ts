@@ -1,3 +1,5 @@
+import * as Phaser from 'phaser';
+
 import FontAssets from '../assets/FontAssets';
 import { screenCenter } from '../commons/CommonConstants';
 import type { BitmapFontStyle } from '../commons/CommonTypes';
