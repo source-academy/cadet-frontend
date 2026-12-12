@@ -27,7 +27,7 @@ import { RoomScriptSession } from './conductor/RoomScriptSession';
 import { RoomConstants, roomDefaultCode } from './RoomPreviewConstants';
 import { createCMRGamePhases, createVerifiedHoverContainer } from './RoomPreviewHelper';
 
-const SOURCE_LANGUAGE_ID = 'source4';
+const SOURCE_LANGUAGE_ID = 'javascript4';
 
 function getSourceEvaluatorPath(): string {
   const language = store
@@ -35,7 +35,7 @@ function getSourceEvaluatorPath(): string {
     .languageDirectory.languages.find(l => l.id === SOURCE_LANGUAGE_ID);
   const evaluator = language?.evaluators.find(e => e.id === `${SOURCE_LANGUAGE_ID}Default`);
   if (evaluator?.path === undefined) {
-    throw new Error('The language directory has no evaluator for Source §4.');
+    throw new Error('The language directory has no evaluator for JavaScript §4.');
   }
   return evaluator.path;
 }

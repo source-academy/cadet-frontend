@@ -34,7 +34,7 @@ const commonRoutes: RouteObject = {
     {
       path: 'sicpjs',
       lazy: () => import('./sicpjs/_layout'),
-      middleware: [selectTextbookLanguageMiddleware('source1')],
+      middleware: [selectTextbookLanguageMiddleware('javascript1')],
       children: [{ path: ':section', lazy: () => import('./sicpjs/[section]') }],
     },
     {

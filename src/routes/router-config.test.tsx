@@ -13,7 +13,7 @@ import { selectTextbookLanguageMiddleware } from './router-config';
 const routes: RouteObject[] = [
   {
     path: 'sicpjs',
-    middleware: [selectTextbookLanguageMiddleware('source1')],
+    middleware: [selectTextbookLanguageMiddleware('javascript1')],
     children: [{ path: ':section', Component: () => null }],
   },
   {
@@ -41,7 +41,7 @@ describe('textbook route language middleware', () => {
   });
 
   test('switches the selected language to Python when visiting the SICPy textbook', async () => {
-    store.dispatch(LanguageDirectoryActions.setSelectedLanguage('source1'));
+    store.dispatch(LanguageDirectoryActions.setSelectedLanguage('javascript1'));
 
     renderAtPath('/sicpy/index');
 
@@ -56,7 +56,7 @@ describe('textbook route language middleware', () => {
     renderAtPath('/sicpjs/index');
 
     await waitFor(() =>
-      expect(store.getState().languageDirectory.selectedLanguageId).toBe('source1'),
+      expect(store.getState().languageDirectory.selectedLanguageId).toBe('javascript1'),
     );
   });
 });
