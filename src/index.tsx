@@ -4,7 +4,6 @@ import 'src/styles/index.scss';
 import 'src/bootstrap/conductorSharedDeps';
 
 import { Button, OverlaysProvider } from '@blueprintjs/core';
-import { setModulesStaticURL } from 'js-slang/dist/modules/loader';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -41,9 +40,6 @@ console.log(
     `Please visit ${Links.githubIssues} to report bugs or issues.`,
   'font-weight: bold;',
 );
-
-setModulesStaticURL(Constants.moduleBackendUrl);
-console.log(`Using module backend: ${Constants.moduleBackendUrl}`);
 
 // Initialise the browser file system before rendering to avoid race conditions on the file system.
 createInBrowserFileSystem(store)

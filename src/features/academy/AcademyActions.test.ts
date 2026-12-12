@@ -1,4 +1,3 @@
-import { Chapter } from 'js-slang/dist/langs';
 import { Role } from 'src/commons/application/ApplicationTypes';
 import type { UpdateCourseConfiguration } from 'src/commons/application/types/SessionTypes';
 import type { UsernameRoleGroup } from 'src/features/adminPanel/subcomponents/AddUserPanel';
@@ -32,7 +31,7 @@ test('createCourse generates correct action object', () => {
     enableAchievements: true,
     enableOverallLeaderboard: true,
     enableContestLeaderboard: true,
-    sourceChapter: Chapter.SOURCE_1,
+    sourceChapter: 1,
     moduleHelpText: 'Help Text',
   };
 

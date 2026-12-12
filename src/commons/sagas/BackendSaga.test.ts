@@ -1,5 +1,4 @@
 import type { ILanguageDefinition } from '@sourceacademy/language-directory/dist/types';
-import { Chapter } from 'js-slang/dist/langs';
 import { createMemoryRouter } from 'react-router';
 import { call } from 'redux-saga/effects';
 import { expectSaga } from 'redux-saga-test-plan';
@@ -148,7 +147,7 @@ const mockCourseConfiguration1: CourseConfiguration = {
   enableContestLeaderboard: true,
   topLeaderboardDisplay: 100,
   topContestLeaderboardDisplay: 10,
-  sourceChapter: Chapter.SOURCE_1,
+  sourceChapter: 1,
   moduleHelpText: 'Help text',
   assetsPrefix: '',
 };
@@ -180,7 +179,7 @@ const mockCourseConfiguration2: CourseConfiguration = {
   enableContestLeaderboard: true,
   topLeaderboardDisplay: 100,
   topContestLeaderboardDisplay: 10,
-  sourceChapter: Chapter.SOURCE_4,
+  sourceChapter: 4,
   moduleHelpText: 'Help text',
   assetsPrefix: '',
 };
@@ -646,7 +645,7 @@ describe('Test FETCH_ASSESSMENT action', () => {
 
   test('selects the Conductor language derived from the first question chapter', () => {
     const mockId = mockAssessment.id;
-    // mockAssessment's first question has library.chapter === Chapter.SOURCE_1 (1), which under
+    // mockAssessment's first question has library.chapter === 1 (1), which under
     // the language directory index scheme (see chapterLanguage.ts) is python1.
     const languages = [
       makeMockLanguageDefinition('python1', ['python1Py2js', 'python1Pvml']),
@@ -1069,7 +1068,7 @@ describe('Test UPDATE_COURSE_CONFIG action', () => {
     enableContestLeaderboard: true,
     topLeaderboardDisplay: 100,
     topContestLeaderboardDisplay: 10,
-    sourceChapter: Chapter.SOURCE_4,
+    sourceChapter: 4,
     moduleHelpText: 'Help',
     assetsPrefix: '',
   };
@@ -1166,7 +1165,7 @@ describe('Test CREATE_COURSE action', () => {
     enableAchievements: true,
     enableOverallLeaderboard: true,
     enableContestLeaderboard: true,
-    sourceChapter: Chapter.SOURCE_1,
+    sourceChapter: 1,
     moduleHelpText: 'Help Text',
   };
   const user = mockUser;
