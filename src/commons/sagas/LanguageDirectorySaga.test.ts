@@ -181,3 +181,39 @@ describe('setSelectedEvaluator: the default program', () => {
       .silentRun();
   });
 });
+
+describe('setSelectedLanguage: a language that was renamed', () => {
+  const renamed = [
+    {
+      ...makeMockLanguageDefinition('javascript4', ['javascript4Default', 'javascript4Stepper']),
+      legacyIds: ['source4'],
+    } as ILanguageDefinition,
+  ];
+
+  const state = {
+    session: { sourceChapter: 1 },
+    languageDirectory: {
+      ...defaultLanguageDirectory,
+      languages: renamed,
+      languageMap: Object.fromEntries(renamed.map(l => [l.id, l])),
+      selectedLanguageId: 'javascript4',
+    },
+    workspaces: { playground: { activeEditorTabIndex: 0, editorTabs: [{ value: '' }] } },
+  };
+
+  test('keeps the evaluator that the legacy id names, when it is not the first one', () => {
+    return expectSaga(languageDirectoryHandlers)
+      .withState(state)
+      .put(LanguageDirectoryActions.setSelectedEvaluator('javascript4Stepper'))
+      .dispatch(LanguageDirectoryActions.setSelectedLanguage('source4', 'source4Stepper'))
+      .silentRun();
+  });
+
+  test('falls back on the first evaluator when the legacy id names none of them', () => {
+    return expectSaga(languageDirectoryHandlers)
+      .withState(state)
+      .put(LanguageDirectoryActions.setSelectedEvaluator('javascript4Default'))
+      .dispatch(LanguageDirectoryActions.setSelectedLanguage('source4', 'source4Gone'))
+      .silentRun();
+  });
+});
