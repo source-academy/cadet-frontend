@@ -6,7 +6,11 @@ import LanguageDirectoryActions from './LanguageDirectoryActions';
 import { LanguageDirectoryReducer } from './LanguageDirectoryReducer';
 
 const languages = [
-  { id: 'javascript4', legacyIds: ['source4'], evaluators: [{ id: 'javascript4Cse' }] },
+  {
+    id: 'javascript4',
+    legacyIds: ['source4'],
+    evaluators: [{ id: 'javascript4Default' }, { id: 'javascript4Cse' }],
+  },
   { id: 'python2', evaluators: [{ id: 'python2Pvml' }] },
 ] as unknown as ILanguageDefinition[];
 
