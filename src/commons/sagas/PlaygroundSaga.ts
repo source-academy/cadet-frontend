@@ -3,6 +3,7 @@ import { compressToEncodedURIComponent } from 'lz-string';
 import qs from 'query-string';
 import type { SagaIterator } from 'redux-saga';
 import { call, delay, put, race, select, takeEvery, takeLatest } from 'redux-saga/effects';
+import type { LanguageDirectoryState } from 'src/features/directory/LanguageDirectoryTypes';
 import { languageShareFields } from 'src/features/directory/languageIdCodec';
 
 import PlaygroundActions from '../../features/playground/PlaygroundActions';
@@ -84,13 +85,13 @@ function* updateQueryString() {
   const { activeEditorTabIndex, editorTabs, isFolderModeEnabled } =
     yield* selectWorkspace('playground');
 
-  const { selectedLanguageId, selectedEvaluatorId } = yield select(
+  const languageDirectory: LanguageDirectoryState = yield select(
     (state: OverallState) => state.languageDirectory,
   );
 
   // Decompose the compound directory ids (e.g. "python2" / "python2Pvml") into the three
   // fields a share link exposes, instead of leaking the raw id-concatenation convention.
-  const languageFields = languageShareFields(selectedLanguageId, selectedEvaluatorId);
+  const languageFields = languageShareFields(languageDirectory);
 
   const editorTabFilePaths = editorTabs
     .map(editorTab => editorTab.filePath)

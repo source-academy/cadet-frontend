@@ -1,23 +1,9 @@
-// Language directory ids follow an unenforced but consistent convention (see
-// @sourceacademy/language-directory's directory.json): a language id is an optional trailing
-// chapter/variant number appended to a base name (e.g. "python2", "source1", "pythonFull" has
-// none), and an evaluator id is always its language id followed by a PascalCase suffix (e.g.
-// "python2Pvml"). Share links encode these as three separate fields (language/variant/evaluator)
-// instead of the raw compound ids, so this module is the single place that (de)composes them.
+import type { LanguageDirectoryState } from './LanguageDirectoryTypes';
 
-const LANGUAGE_ID_VARIANT_PATTERN = /^(.+?)(\d+)$/;
-
-export function splitLanguageId(languageId: string): { language: string; variant?: string } {
-  const match = languageId.match(LANGUAGE_ID_VARIANT_PATTERN);
-  if (!match) {
-    return { language: languageId };
-  }
-  return { language: match[1], variant: match[2] };
-}
-
-export function joinLanguageId(language: string, variant?: string): string {
-  return variant ? `${language}${variant}` : language;
-}
+// An evaluator id of the language directory is its language id followed by a PascalCase suffix
+// (e.g. "python2Pvml" for the language "python2"). Share links name the language by its id and the
+// evaluator by the suffix (`language=python2&evaluator=Pvml`), so this module is the single place
+// that (de)composes evaluator ids.
 
 export function splitEvaluatorId(languageId: string, evaluatorId: string): string | undefined {
   return evaluatorId.startsWith(languageId) ? evaluatorId.slice(languageId.length) : undefined;
@@ -27,20 +13,31 @@ export function joinEvaluatorId(languageId: string, evaluatorSuffix: string): st
   return `${languageId}${evaluatorSuffix}`;
 }
 
+/** What `languageShareFields` needs of the state of the language directory. */
+type SelectedLanguage = Pick<
+  LanguageDirectoryState,
+  'selectedLanguageId' | 'selectedEvaluatorId' | 'languageMap'
+>;
+
 /**
- * The three fields that a share link names a language by (`language`, `variant`, `evaluator`), for
- * the selected language and evaluator of the directory; all of them absent when there is none.
+ * The two fields that a share link names a language by (`language`, `evaluator`), for the selected
+ * language and evaluator of the directory; both absent when there is none. The first evaluator of a
+ * language is its default, so a link leaves it out and keeps its meaning if the evaluators are
+ * reordered.
  */
-export function languageShareFields(
-  selectedLanguageId: string | null,
-  selectedEvaluatorId: string | null,
-): { language?: string; variant?: string; evaluator?: string } {
+export function languageShareFields({
+  selectedLanguageId,
+  selectedEvaluatorId,
+  languageMap,
+}: SelectedLanguage): { language?: string; evaluator?: string } {
   if (!selectedLanguageId) {
     return {};
   }
-  const { language, variant } = splitLanguageId(selectedLanguageId);
-  const evaluator = selectedEvaluatorId
-    ? splitEvaluatorId(selectedLanguageId, selectedEvaluatorId)
-    : undefined;
-  return { language, variant, evaluator };
+  const isDefaultEvaluator =
+    languageMap[selectedLanguageId]?.evaluators[0]?.id === selectedEvaluatorId;
+  const evaluator =
+    selectedEvaluatorId && !isDefaultEvaluator
+      ? splitEvaluatorId(selectedLanguageId, selectedEvaluatorId)
+      : undefined;
+  return { language: selectedLanguageId, evaluator };
 }
